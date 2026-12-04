@@ -4,7 +4,11 @@ English · [简体中文](README.md)
 
 A local performance assistant for Sky, written in Kotlin with Jetpack Compose. It is offline by default: no sign-in, no telemetry, and no network access unless the user enables the optional cloud library plugin.
 
-> This is an independent third-party tool. It is not affiliated with, authorized by, endorsed by, or sponsored by the developers or publishers of Sky. Automated playing may violate the game's terms of service; use at your own risk.
+## Overview
+
+Skyfire breaks playing into three parts: reading local sheets, delivering notes along a timeline, and controlling playback from an overlay. No account is required and sheets never need to be uploaded. The library, key layouts, instruments and settings all stay on the device.
+
+The app is written in Kotlin with Jetpack Compose, with UI and playback kept separate. Cloud libraries use declarative plugins that never execute code. The source is released under GPL-3.0, and you are welcome to build and modify it for your own device.
 
 ## Features
 
@@ -32,7 +36,7 @@ Authentication is declared with `authTemplate` / `authAlgorithm` and supports md
 
 An instrument plugin is a zip containing an optional `instrument.json` and fifteen samples named `0.wav` through `14.wav`, matching Sky's 15-key layout. A single zip may contain multiple instruments in subfolders. `instrument.json` currently exposes only a `name` field.
 
-Samples should be PCM WAV, 16-bit, mono, 44.1 kHz, and 0.2–2 seconds long. Put plugin zips in `Sky音乐/乐器插件/` for batch import, or select a zip directly from the instrument page. The bundled piano is a minimal synthesized set provided only so the editor has something to preview; import your own packs for real instruments. See [`docs/INSTRUMENT_PLUGIN_SPEC.md`](docs/INSTRUMENT_PLUGIN_SPEC.md).
+Samples should be PCM WAV, 16-bit, mono, 44.1 kHz, and 0.2–2 seconds long. Put plugin zips in `Sky音乐/乐器插件/` for batch import, or select a zip directly from the instrument page. A piano sample set is bundled so the editor can preview out of the box; import your own packs for other instruments. See [`docs/INSTRUMENT_PLUGIN_SPEC.md`](docs/INSTRUMENT_PLUGIN_SPEC.md).
 
 ## Building
 
@@ -65,6 +69,26 @@ app/src/main/java/com/skyfire/piano/
  app/src/main/jni/            JNI sources
  docs/                        plugin specs and examples
 ```
+
+## Compatibility
+
+Android 12 (API 31) or later, primarily arm64-v8a; x86_64 is intended for emulators. Vendor background limits, accessibility implementations and input-device permissions can affect the experience. Accessibility is the baseline backend; Root / Shizuku are optional and only needed for more stable injection or the volume-key backend.
+
+## Contributing
+
+Issues and pull requests are welcome. Run the unit tests before submitting, and make sure no real server addresses, keys, device information or third-party plugins are included in the commit.
+
+## Disclaimer
+
+This is an independent third-party project. It has no employment, partnership, authorization, endorsement or sponsorship relationship with the developers, publishers or affiliates of Sky. The project name, UI and documentation do not represent an official position.
+
+Automated playing may violate the game's terms of service or user agreement and may lead to account restrictions, bans or other penalties. Whether and how to use it, and the consequences, are the user's own responsibility.
+
+The app uses accessibility, overlay, Root or Shizuku capabilities. These can affect device stability, battery life or other apps. Grant them only after understanding the risks, and avoid trying them first on important devices or accounts.
+
+Cloud-library plugins are provided by third parties. The app does not review their content, legality, security or availability; the servers, sheet copyright and downloads are the responsibility of the plugin authors and users.
+
+The software is provided under GPL-3.0 "as is", without any express or implied warranty. Back up your library, key layouts and settings; the authors and contributors are not liable for loss caused by using or being unable to use the software.
 
 ## License
 

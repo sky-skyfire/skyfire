@@ -143,11 +143,19 @@ private val LIBS = listOf(
     ),
 )
 
+private const val REPO_URL = "https://github.com/sky-skyfire/skyfire"
+private const val ISSUES_URL = "https://github.com/sky-skyfire/skyfire/issues"
+private const val LICENSE_URL = "https://github.com/sky-skyfire/skyfire/blob/main/LICENSE"
+
 @Composable
 internal fun AboutScreen(state: MainState, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val colors = MiuixTheme.colorScheme
+    fun openUrl(url: String) {
+        runCatching { uriHandler.openUri(url) }
+            .onFailure { state.toast("没有能打开链接的应用") }
+    }
     val packageInfo = runCatching {
         ctx.packageManager.getPackageInfo(ctx.packageName, 0)
     }.getOrNull()
@@ -198,13 +206,46 @@ internal fun AboutScreen(state: MainState, onBack: () -> Unit) {
                 )
                 DividerLine()
                 SettingRow(
+                    title = "开源仓库",
+                    subtitle = "github.com/sky-skyfire/skyfire",
+                    trailing = {
+                        Box(Modifier.size(14.dp)) {
+                            Glyphs.ArrowUpRight(colors.onSurfaceVariantSummary)
+                        }
+                    },
+                    onClick = { openUrl(REPO_URL) },
+                )
+                DividerLine()
+                SettingRow(
+                    title = "问题反馈",
+                    subtitle = "提交 issue 或查看已知问题",
+                    trailing = {
+                        Box(Modifier.size(14.dp)) {
+                            Glyphs.ArrowUpRight(colors.onSurfaceVariantSummary)
+                        }
+                    },
+                    onClick = { openUrl(ISSUES_URL) },
+                )
+                DividerLine()
+                SettingRow(
+                    title = "许可证",
+                    subtitle = "GNU General Public License v3.0",
+                    trailing = {
+                        Box(Modifier.size(14.dp)) {
+                            Glyphs.ArrowUpRight(colors.onSurfaceVariantSummary)
+                        }
+                    },
+                    onClick = { openUrl(LICENSE_URL) },
+                )
+                DividerLine()
+                SettingRow(
                     title = "萤火琴匣",
-                    subtitle = "面向游戏内演奏的本地自动演奏工具，支持 15 / 21 键布局，并提供谱面编辑与音色试听。",
+                    subtitle = "面向 Sky 的本地演奏辅助工具，支持 14 / 15 / 21 键布局、谱面编辑与音色试听。",
                 )
                 DividerLine()
                 SettingRow(
                     title = "运行方式",
-                    subtitle = "谱面解析、键位标定、触摸注入与采样播放均在本机完成。",
+                    subtitle = "谱面解析、键位标定、触摸注入与采样播放均在本机完成；源代码以 GPL-3.0 开源。",
                 )
                 DividerLine()
                 SettingRow(
@@ -317,7 +358,7 @@ internal fun AboutScreen(state: MainState, onBack: () -> Unit) {
             GroupCard {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
                     Text(
-                        "本应用是本地演奏辅助工具，与任何游戏及其官方无关联，也未获得其授权、认可或赞助。",
+                        "本应用是独立的本地演奏辅助工具，与 Sky 及其官方无关联，也未获得其授权、认可或赞助。",
                         fontSize = 12.sp,
                         lineHeight = 19.sp,
                         color = colors.onSurface,
@@ -338,7 +379,7 @@ internal fun AboutScreen(state: MainState, onBack: () -> Unit) {
                     )
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "© 2026 萤火琴匣。开源组件版权归各自作者所有，许可证见上。感谢开源社区与云曲库插件作者。",
+                        "© 2026 Skyfire contributors。本项目以 GPL-3.0 开源；开源组件版权归各自作者所有，许可证见上。感谢开源社区与云曲库插件作者。",
                         fontSize = 12.sp,
                         lineHeight = 19.sp,
                         color = colors.onSurface,
@@ -370,7 +411,7 @@ internal fun AboutScreen(state: MainState, onBack: () -> Unit) {
 
             Spacer(Modifier.height(20.dp))
             Text(
-                "使用中如遇问题，可先查阅设置中的诊断工具与内存页。",
+                "使用中如遇问题，可在项目仓库提交 issue，或先查阅设置中的帮助信息。",
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.onSurfaceVariantSummary,
