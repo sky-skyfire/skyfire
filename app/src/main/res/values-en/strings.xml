@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Skyfire</string>
+    <string name="a11y_service_label">Skyfire · Playback service</string>
+    <string name="share_import_label">Import sheet or plugin</string>
+    <string name="a11y_desc">Injects touch input along a sheet\'s timeline while you play in game. This service never reads the screen and never uploads any data; touches are only injected at the calibrated coordinates after you press Play.</string>
+    <string name="notif_channel_play">Now playing</string>
+    <string name="notif_channel_service">Overlay panel</string>
+    <string name="notif_channel_keepalive">Background protection</string>
+    <string name="notif_keepalive_title">Background protection is on</string>
+    <string name="notif_keepalive_text">Volume keys and the overlay stay available in the background</string>
+    <string name="notif_keepalive_stop">Turn off</string>
+    <string name="notif_playing">Playing: %1$s</string>
+</resources>

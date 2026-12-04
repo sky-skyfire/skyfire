@@ -1,0 +1,24 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+*.hprof
+.kotlin/
+keystore.properties
+keystore/
+*.jks
+*.keystore
+
+# 构建产物 / 分发包
+dist/
+*.apk
+
+# 调试残留（uiautomator dump、一次性补丁脚本）
+bub.xml
+cache_*.xml
+patch_*.py

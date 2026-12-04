@@ -1,0 +1,7 @@
+*.wav binary
+*.png binary
+*.jpg binary
+
+*.pcm binary
+*.so binary
+*.zip binary

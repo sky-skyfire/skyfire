@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">萤火琴匣</string>
+    <string name="a11y_service_label">萤火琴匣 · 演奏服务</string>
+    <string name="share_import_label">导入乐谱/插件</string>
+    <string name="a11y_desc">用于在游戏中按乐谱时间轴注入按键触摸。本服务不读取屏幕内容，也不会上传任何数据；只有在你按下播放后才会在标定好的坐标上注入触摸。</string>
+    <string name="notif_channel_play">演奏中</string>
+    <string name="notif_channel_service">悬浮面板</string>
+    <string name="notif_channel_keepalive">后台保护</string>
+    <string name="notif_keepalive_title">后台保护已开启</string>
+    <string name="notif_keepalive_text">音量键和悬浮窗在后台保持可用</string>
+    <string name="notif_keepalive_stop">关闭保护</string>
+    <string name="notif_playing">正在演奏：%1$s</string>
+</resources>

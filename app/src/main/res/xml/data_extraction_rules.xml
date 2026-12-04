@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  云曲库插件目录里有 Keystore 加密的密钥、TLS 客户端证书和口令。
+  Keystore 主密钥不参与备份，恢复备份后这些密文也解不开，只会得到一堆坏插件；
+  插件包本身可以重新导入，所以整体排除。曲库/云曲库/谱面不在这个目录，照常备份。
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="cloud_plugins/" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="cloud_plugins/" />
+    </device-transfer>
+</data-extraction-rules>

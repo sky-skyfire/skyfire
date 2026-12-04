@@ -1,0 +1,17 @@
+{
+  "id": "example",
+  "name": "示例曲库",
+  "api": "http",
+  "base": "https://cloud.example.com",
+  "indexPath": "/api/list",
+  "songPath": "/api/song",
+  "indexListPath": "data",
+  "songField": "data",
+  "indexNameField": "name",
+  "indexIdField": "id",
+  "songIdParam": "id",
+  "indexPageParam": "page",
+  "indexLimitParam": "limit",
+  "searchParam": "q",
+  "description": "替换成自己的接口；安装前先用 App 里的自检。"
+}

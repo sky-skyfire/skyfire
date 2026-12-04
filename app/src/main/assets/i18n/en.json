@@ -1,0 +1,2917 @@
+{
+ "meta": {
+  "code": "en",
+  "name": "English",
+  "nativeName": "English",
+  "version": 1
+ },
+ "strings": {
+  " · 内置": " · Built-in",
+  " · 固定颜色": " · Fixed color",
+  " · 密钥": " · Key",
+  " · 跟随系统取色": " · Follow system color",
+  " 副本": " Copy",
+  " 等": " etc.",
+  "1. 本应用是本地单机工具，只提供谱面解析、键位标定和触摸注入功能，不提供游戏账号、代练、外挂或破解。默认不联网；安装并打开云曲库插件时，会访问插件声明的第三方接口。": "1. This app is a local offline tool that only provides sheet parsing, key calibration, and touch injection. It does not provide game accounts, boosting, cheats, or cracks. It is offline by default; when the Cloud Library plugin is installed and opened, it will access third-party interfaces declared by the plugin.",
+  "14 / 15 / 21 键预设，或自定义 1–32 键": "14 / 15 / 21 key presets, or custom 1–32 keys",
+  "14 键": "14 keys",
+  "15 键": "15 keys",
+  "2. 自动弹琴可能违反游戏运营方的用户协议。使用本工具可能导致账号被限制、封禁或其他处罚，风险由使用者自行承担。": "2. Auto-playing may violate the game operator's user agreement. Using this tool may result in account restriction, ban, or other penalties, and the risk is borne by the user.",
+  "21 键": "21 keys",
+  "3. 请只在个人设备、个人账号上用于学习、研究和单机娱乐，不要用于商业代练、破坏游戏公平或其他违法用途。": "3. Please use it only on personal devices and personal accounts for learning, research, and offline entertainment. Do not use it for commercial boosting, undermining game fairness, or other illegal purposes.",
+  "4. 未成年人应在监护人指导下使用；是否使用、如何使用由使用者及其监护人决定。": "4. Minors should use it under guardian supervision; whether and how to use it is decided by the user and their guardian.",
+  "5. 本应用不收集、不上传本地谱面、账号或使用数据。云曲库插件只会向插件声明的服务器请求曲名/谱面，下载内容写入本机曲库。": "5. This app does not collect or upload local sheets, accounts, or usage data. The Cloud Library plugin only requests song names/sheets from the server declared by the plugin, and downloaded content is written to the local library.",
+  "6. 因使用或无法使用本应用造成的任何直接或间接损失，开发者不承担责任。继续使用即表示你已阅读、理解并同意以上条款。": "6. The developer is not liable for any direct or indirect losses caused by using or being unable to use this app. Continuing to use it means you have read, understood, and agreed to the above terms.",
+  "7z 和 rar 解不开（缺解压库），先解压或转成 zip 再导。": "7z and rar cannot be extracted (missing decompression library). Extract them first or convert to zip before importing.",
+  "7z 暂时解不开，先解压或转成 zip": "7z cannot be extracted for now. Extract it first or convert to zip.",
+  "ABC 文本谱、纯方格谱（.txt、.abc）": "ABC text sheet, plain grid sheet (.txt, .abc)",
+  "ADB 注入": "ADB injection",
+  "AES IV 必须是 16 字节": "AES IV must be 16 bytes",
+  "AES 密钥长度必须是 16/24/32 字节": "AES key length must be 16/24/32 bytes",
+  "AMOLED 纯黑背景": "AMOLED pure black background",
+  "Aa 主题色": "Aa theme color",
+  "Activity 结果回调、预测性返回（Predictive Back）": "Activity result callback, predictive back",
+  "Android 13+ 桌面会按壁纸给图标染色；关掉保持原色": "Android 13+ launcher tints icons based on wallpaper; turn off to keep original colors",
+  "Android 的 dex": "Android dex",
+  "AutoJs 弹琴脚本（.js）": "AutoJs piano script (.js)",
+  "CA 已导入，仅对这个插件生效": "CA imported, applies only to this plugin",
+  "COUI 胶囊底栏": "COUI capsule bottom bar",
+  "ColorOS 17 引擎：分组卡、设置行、开关、滑条、锚点菜单与浮动底栏。": "ColorOS 17 engine: grouped cards, setting rows, switches, sliders, anchor menus, and floating bottom bar.",
+  "ColorOS 引擎使用 COUI 自带的浮动底栏，样式由组件库控制": "ColorOS engine uses COUI's built-in floating bottom bar, style controlled by the component library",
+  "Compose 里的生命周期感知": "Lifecycle-aware in Compose",
+  "Google Material 3 风格": "Google Material 3 style",
+  "HCT 调色盘生成（materialkolor 的 Kotlin 移植）": "HCT palette generation (Kotlin port of materialkolor)",
+  "HMAC 密钥": "HMAC key",
+  "HTTP 403：鉴权密钥可能已变更，请在插件页更新密钥后重试": "HTTP 403: auth key may have changed, update the key on the plugin page and retry",
+  "JSON 解析失败": "JSON parse failed",
+  "JSON 解析失败: \\u 不完整": "JSON parse failed: incomplete \\u",
+  "JSON 解析失败: 字符串未闭合": "JSON parse failed: unclosed string",
+  "JSON 解析失败: 对象未闭合": "JSON parse failed: unclosed object",
+  "JSON 解析失败: 意外结束": "JSON parse failed: unexpected end",
+  "JSON 解析失败: 数组未闭合": "JSON parse failed: unclosed array",
+  "JSON 解析失败: 转义未结束": "JSON parse failed: unterminated escape",
+  "JSON 里既没有 songNotes 也没有 first/second": "JSON has neither songNotes nor first/second",
+  "JVM 已用 / 上限": "JVM used / limit",
+  "Kotlin、Compose、Miuix、COUI 等组件及各自许可证": "Kotlin, Compose, Miuix, COUI and their licenses",
+  "Linux 可执行文件": "Linux executable",
+  "Material 3 的形变与形状（传递依赖）": "Material 3 shapes and morphs (transitive dependency)",
+  "OPPO ColorOS 17 风格": "OPPO ColorOS 17 style",
+  "PKCS#7 填充非法": "Invalid PKCS#7 padding",
+  "Product ID 要是 0..65535，支持 0x 前缀": "Product ID must be 0..65535, 0x prefix supported",
+  "R3：注入通道未启动": "R3: injection channel not started",
+  "Shizuku / root 不可用时，会跳转系统设置页": "Opens system settings when Shizuku / root is unavailable",
+  "Shizuku 已就绪，可一键开启": "Shizuku is ready, enable with one tap",
+  "Shizuku 未授权": "Shizuku not authorized",
+  "Sky Studio 加密谱解密失败": "Failed to decrypt Sky Studio encrypted sheet",
+  "Sky Studio 明文 / 加密 JSON（.json、.txt、.skystudio）": "Sky Studio plaintext / encrypted JSON (.json, .txt, .skystudio)",
+  "SkyTunes音乐": "SkyTunes Music",
+  "Sky音乐": "Sky Music",
+  "SukiSU 的上游项目；root 管理器状态页和模块页的信息架构参考": "SukiSU upstream project; information architecture reference for root manager status and module pages",
+  "UHID 失败": "UHID failed",
+  "UHID：HID report descriptor，无 6KRO 限制；需要 /dev/uhid": "UHID: HID report descriptor, no 6KRO limit; requires /dev/uhid",
+  "UHID：真实 HID 键盘（无 6KRO 限制）；需要 /dev/uhid": "UHID: real HID keyboard (no 6KRO limit); requires /dev/uhid",
+  "UTF-8(替换非法字节)": "UTF-8 (replace invalid bytes)",
+  "Vendor ID 要是 0..65535，支持 0x 前缀": "Vendor ID must be 0..65535, 0x prefix supported",
+  "Windows 程序": "Windows program",
+  "Xbox 360（唯一预设，已验证）": "Xbox 360 (only preset, verified)",
+  "ZIP 里放 PNG / WebP / JPG，最多 64 张；每张会裁成正方形": "Put PNG / WebP / JPG in the ZIP, up to 64 images; each will be cropped to a square",
+  "\\u 不完整": "\\u incomplete",
+  "^(?:复件|副本|copy of|Copy of|Copy Of)\\s+": "^(?:复件|副本|copy of|Copy of|Copy Of)\\s+",
+  "api 只能包含小写字母、数字、点、下划线、横线": "api can only contain lowercase letters, numbers, dots, underscores, hyphens",
+  "authAlgorithm=hmac-sha256，但 key 为空": "authAlgorithm=hmac-sha256, but key is empty",
+  "authIn 只能是 query 或 header": "authIn can only be query or header",
+  "auto detect: 无障碍不可用，改用 shell 截图": "auto detect: Accessibility unavailable, using shell screenshot instead",
+  "base 不能带路径": "base cannot contain a path",
+  "base 必须是 http(s):// 地址": "base must be an http(s):// address",
+  "base 必须是 https:// 地址；要使用 http:// 请先在「设置 → 云曲库」打开「允许 HTTP 插件」": "base must be an https:// address; to use http://, first enable \"Allow HTTP plugins\" in Settings → Cloud Library",
+  "double 越界": "double out of range",
+  "evdev 直写": "evdev direct write",
+  "favoritesListPath 为空，会按根数组解析": "favoritesListPath is empty, will parse as root array",
+  "favoritesMethod=GET 时 favoritesBody 不会发送": "favoritesBody is not sent when favoritesMethod=GET",
+  "iOS 风格": "iOS style",
+  "indexIdField 已设置但 indexNameField 为空，对象项可能取不到曲名": "indexIdField is set but indexNameField is empty, object items may not get the song title",
+  "indexIdField 已设置，但取谱没有 songIdParam 或 {id}，id 会被丢弃": "indexIdField is set, but fetching sheets has no songIdParam or {id}, id will be discarded",
+  "indexMethod=GET 时 indexBody 不会发送": "indexBody is not sent when indexMethod=GET",
+  "indexPageSize 必须大于 0": "indexPageSize must be greater than 0",
+  "indexPath 和 songPath 相同，请确认不是漏改": "indexPath and songPath are the same, please confirm this is not an oversight",
+  "indexPath 必须以 / 开头": "indexPath must start with /",
+  "indexVersionField 已设置，但 indexVersionPath 为空": "indexVersionField is set, but indexVersionPath is empty",
+  "js / json / zip / 其他谱面 → txt": "js / json / zip / other sheet → txt",
+  "libskykbd 加载失败": "libskykbd failed to load",
+  "p12 口令 / 证书密钥": "p12 password / certificate key",
+  "p12 口令（导入客户端证书时用）": "p12 password (used when importing client certificate)",
+  "phys 不能为空": "phys cannot be empty",
+  "rar 暂时解不开，先解压或转成 zip": "rar cannot be extracted for now, please extract or convert to zip first",
+  "retryCount>0 但 retryDelayMs=0，容易连续撞 429": "retryCount>0 but retryDelayMs=0, easy to hit 429 repeatedly",
+  "root 已就绪，可一键开启": "root is ready, can enable with one tap",
+  "root 未授权": "root not authorized",
+  "root 注入": "root injection",
+  "root 起不来": "root cannot start",
+  "scoreIvMode=fixed，但 scoreIv 为空": "scoreIvMode=fixed, but scoreIv is empty",
+  "scoreIvMode=prefix，但 scoreIvLength 必须大于 0": "scoreIvMode=prefix, but scoreIvLength must be greater than 0",
+  "scoreKey 未使用": "scoreKey is unused",
+  "searchPath 为空，搜索会复用 indexPath": "searchPath is empty, search will reuse indexPath",
+  "sh 起不来": "sh cannot start",
+  "shell 也失败了": "shell also failed",
+  "songIdParam 已设置，但索引没有 indexIdField，路径/参数也没用 {id}": "songIdParam is set, but the index has no indexIdField, and path/params don't use {id}",
+  "songMethod=GET 时 songBody 不会发送": "songBody will not be sent when songMethod=GET",
+  "songNotes 结构异常": "songNotes structure is abnormal",
+  "songPath 必须以 / 开头": "songPath must start with /",
+  "tracks 密文不是合法 JSON": "tracks ciphertext is not valid JSON",
+  "tracks 密文结构异常": "tracks ciphertext structure is abnormal",
+  "tracks 结构无法识别": "tracks structure cannot be recognized",
+  "tracks 解出来是空的": "tracks decrypted to empty",
+  "tracks 里没有可用音符": "no usable notes in tracks",
+  "tracks 里没有时长信息": "no duration info in tracks",
+  "uinput：直接写输入事件，兼容性最好（默认）": "uinput: write input events directly, best compatibility (default)",
+  "varint 过长": "varint too long",
+  "wav 太短": "wav too short",
+  "zip / tar / tar.gz（tgz）/ gz / tar.bz2 / bz2 合集：里面每个谱都拆出来单独存": "zip / tar / tar.gz (tgz) / gz / tar.bz2 / bz2 collection: each sheet inside is extracted and stored separately",
+  "{\n  \"id\": \"example\",\n  \"name\": \"示例曲库\",\n  \"api\": \"http\",\n  \"base\": \"https://cloud.example.com\",\n  \"indexPath\": \"/api/list\",\n  \"songPath\": \"/api/song\",\n  \"indexListPath\": \"data\",\n  \"songField\": \"data\",\n  \"indexNameField\": \"name\",\n  \"indexIdField\": \"id\",\n  \"songIdParam\": \"id\",\n  \"indexPageParam\": \"page\",\n  \"indexLimitParam\": \"limit\",\n  \"searchParam\": \"q\",\n  \"description\": \"替换成自己的接口；安装前先用 App 里的自检。\"\n}": "{\n  \"id\": \"example\",\n  \"name\": \"Sample Library\",\n  \"api\": \"http\",\n  \"base\": \"https://cloud.example.com\",\n  \"indexPath\": \"/api/list\",\n  \"songPath\": \"/api/song\",\n  \"indexListPath\": \"data\",\n  \"songField\": \"data\",\n  \"indexNameField\": \"name\",\n  \"indexIdField\": \"id\",\n  \"songIdParam\": \"id\",\n  \"indexPageParam\": \"page\",\n  \"indexLimitParam\": \"limit\",\n  \"searchParam\": \"q\",\n  \"description\": \"Replace with your own API; run the in-app self-check before installing.\"\n}",
+  "© 2026 萤火琴匣 · 与任何游戏官方无关；软件按现状提供。": "© 2026 Skyfire · Not affiliated with any game official; software provided as-is.",
+  "© 2026 萤火琴匣。开源组件版权归各自作者所有，许可证见上。感谢开源社区与云曲库插件作者。": "© 2026 Skyfire. Open source components are copyrighted by their respective authors, licenses above. Thanks to the open source community and Cloud Library plugin authors.",
+  "· zip 里有多首会拆成多个 txt\n": "· Multiple songs in a zip will be split into separate txt files\n",
+  "· 同名不覆盖：自动加 (2)、(3)\n": "· Same name won't overwrite: (2), (3) are added automatically\n",
+  "· 认得 txt / json / js（AutoJS 脚本）/ zip（整包谱面）\n": "· Recognizes txt / json / js (AutoJS scripts) / zip (sheet packs)\n",
+  "· 转换全在本机做，不联网": "· Conversion is done entirely on-device, no internet",
+  "‹ 返回": "‹ Back",
+  "‹ 页": "‹ Page",
+  "← 返回": "← Back",
+  "■ 停止": "■ Stop",
+  "▶ 播放": "▶ Play",
+  "一键开启": "One-tap enable",
+  "一键开启演奏服务": "One-tap enable playing service",
+  "下次启动回到首次启动状态，方便演示/截图": "Next launch returns to first-launch state, convenient for demos/screenshots",
+  "下载": "Download",
+  "下载中…": "Downloading…",
+  "不会影响内置方案，也不会删除乐谱": "Won't affect built-in schemes or delete sheets",
+  "不会把点击抖到隔壁键上。方框标定会记录键宽/键高，可据此微调漂移倍率。": "Won't jitter taps onto adjacent keys. Box calibration records key width/height, which can be used to fine-tune drift ratio.",
+  "不保存": "Don't save",
+  "不拦截（系统音量）": "Don't intercept (system volume)",
+  "不是 ABC 谱：缺 <DontCopyThisLine>": "Not an ABC sheet: missing <DontCopyThisLine>",
+  "不是 RIFF": "Not a RIFF",
+  "不是 Sky Studio 谱：没有 songNotes": "Not a Sky Studio sheet: no songNotes",
+  "不是 WAVE": "Not a WAVE",
+  "不是有效的乐谱文件：缺 tracks": "Not a valid sheet file: missing tracks",
+  "不是有效的云曲库插件": "Not a valid Cloud Library plugin",
+  "不是有效的键位文件": "Not a valid key layout file",
+  "不是有效证书": "Not a valid certificate",
+  "不是琴谱": "Not a sheet",
+  "不是琴谱脚本": "Not a sheet script",
+  "不注入触摸，落点漂移没有意义；下面的时间/按压抖动仍然生效": "Without touch injection, landing point drift is meaningless; the timing and press jitter below still apply",
+  "个琴键，对得上就保存": "keys, save if they match",
+  "中性": "Neutral",
+  "主色": "Primary color",
+  "主页卡片贴纸": "Home card sticker",
+  "主题": "Theme",
+  "主题、颜色与背景": "Theme, colors and background",
+  "主题与外观": "Theme and appearance",
+  "主题色": "Theme color",
+  "乐器": "Instrument",
+  "乐器插件": "Instrument plugin",
+  "乐器音色": "Instrument tone",
+  "乐谱": "Sheet",
+  "乐谱目录": "Sheet directory",
+  "也可将 ZIP 文件放入该目录。": "You can also place ZIP files in this directory.",
+  "云曲库": "Cloud Library",
+  "云曲库已开启": "Cloud Library is on",
+  "云曲库插件": "Cloud Library plugin",
+  "云曲库插件由第三方提供，应用不审核其内容、合法性与安全性；安装前请确认来源、授权与用途。": "The Cloud Library plugin is provided by a third party. The app does not review its content, legality, or safety. Confirm the source, authorization, and purpose before installing.",
+  "云曲库是联网功能，开启前请确认你信任将要安装的插件。": "Cloud Library is an online feature. Confirm you trust the plugin you are about to install before enabling it.",
+  "云曲库有新版本，正在更新…": "Cloud Library has a new version, updating…",
+  "云曲库未开启": "Cloud Library is off",
+  "云曲库未开启，到设置里打开": "Cloud Library is off, enable it in Settings",
+  "云曲库读取失败": "Failed to load Cloud Library",
+  "云端搜索失败": "Cloud search failed",
+  "云端收藏": "Cloud Favorites",
+  "云端曲库是空的": "Cloud library is empty",
+  "云端谱面": "Cloud sheet",
+  "交互": "Interaction",
+  "仅删除插件配置，已下载的谱面会保留。": "Only plugin configuration will be removed. Downloaded sheets will be kept.",
+  "仅在深色模式生效": "Only in dark mode",
+  "仅对该插件生效；证书保存在应用私有目录，不写入系统证书库。": "Only for this plugin; certificate is saved in the app private directory, not written to the system certificate store.",
+  "仅影响界面配色。": "Only affects interface colors.",
+  "仅悬浮样式可用": "Only available for overlay style",
+  "仅读写用户指定的曲库目录与应用私有目录，不访问其他文件。": "Only reads and writes the user-specified library directory and app private directory, does not access other files.",
+  "仅调整文字大小": "Only adjust text size",
+  "从 zip 安装": "Install from zip",
+  "从文件管理器选": "Choose from file manager",
+  "从曲库挑一首开始改": "Pick a sheet from library to start editing",
+  "使用 Android 系统 CA": "Use Android system CA",
+  "使用下方主题色": "Use theme color below",
+  "使用中": "In use",
+  "使用中如遇问题，可先查阅设置中的诊断工具与内存页。": "If you encounter issues during use, check the diagnostic tools and memory page in settings.",
+  "使用的开源项目": "Open source projects used",
+  "使用这个颜色": "Use this color",
+  "例如 Y / ; / SPACE / F1": "For example Y / ; / SPACE / F1",
+  "保存": "Save",
+  "保存并返回": "Save and back",
+  "保存改动？": "Save changes?",
+  "保活": "Keep-alive",
+  "信息": "Info",
+  "修改": "Edit",
+  "倍速 +0.1×": "Speed +0.1×",
+  "倍速 -0.1×": "Speed -0.1×",
+  "像素数组比 w*h 小": "Pixel array smaller than w*h",
+  "允许 HTTP 插件": "Allow HTTP plugins",
+  "先开启演奏服务": "Start the playing service first",
+  "先开启演奏服务（无障碍）": "Start the playing service first (Accessibility)",
+  "先授予悬浮窗权限": "Grant overlay permission first",
+  "先授予悬浮窗权限，再回来标定": "Grant overlay permission first, then return to calibrate",
+  "先标定 15 个点": "Calibrate 15 points first",
+  "先标定琴键，再弹云端曲": "Calibrate keys first, then play cloud sheets",
+  "先标定键位": "Calibrate key layout first",
+  "先点「复制当前」得到一份可编辑的方案，再改键位": "Tap \"Duplicate current\" first to get an editable layout, then change keys",
+  "免责协议": "Disclaimer",
+  "全部": "All",
+  "全部导入": "Import all",
+  "全部挪走": "Move all away",
+  "全部文件访问": "All files access",
+  "全部清理": "Clear all",
+  "关": "Off",
+  "关于": "About",
+  "关着：精确对齐，参数不生效": "Off: precise alignment, parameters not applied",
+  "关闭": "Close",
+  "关闭后仅保留许可声明": "After closing, only the license notice remains",
+  "关闭后整个调试页消失；手柄开关保持原状，再次长按版本号 5 次可重新打开": "After closing, the entire debug page disappears; the gamepad switch stays as is. Long-press the version number 5 times again to reopen",
+  "关闭后隐藏手柄入口，并停止正在运行的手柄模式": "After closing, hide the gamepad entry and stop the running gamepad mode",
+  "关闭演奏服务": "Stop playback service",
+  "兼容性最好": "Best compatibility",
+  "内存": "Memory",
+  "内存管理": "Memory management",
+  "内容": "Content",
+  "内容是二进制，不是文本谱": "Content is binary, not a text sheet",
+  "内容是二进制，不是谱面": "Content is binary, not a sheet",
+  "内置": "Built-in",
+  "内置 + 导入的采样，插件包 = zip": "Built-in + imported samples, plugin package = zip",
+  "内置 · 只读": "Built-in · Read-only",
+  "内置图标": "Built-in icon",
+  "内置图标会切换应用本身的启动器图标，自定义图片会以桌面快捷方式的形式添加。": "Built-in icon switches the app's launcher icon; custom image is added as a desktop shortcut.",
+  "内置图标切 alias；自定义图片走桌面快捷方式": "Built-in icon switches alias; custom image uses desktop shortcut",
+  "内置方案不可直接改": "Built-in presets cannot be edited directly",
+  "写不了图标包索引": "Cannot write icon pack index",
+  "写不出来：编码失败": "Cannot write: encoding failed",
+  "写不进去": "Cannot write",
+  "写入": "Write",
+  "写入客户端证书密钥": "Write client certificate key",
+  "写出来的谱自己读不懂": "Cannot read the sheet I wrote",
+  "冬之钢琴": "Winter Piano",
+  "分享乐谱": "Share sheet",
+  "分享乐谱.zip": "Share sheet.zip",
+  "分享内容为空": "Shared content is empty",
+  "分享文本为空": "Shared text is empty",
+  "分页大小": "Page size",
+  "分页未启用": "Pagination not enabled",
+  "切换": "Switch",
+  "切换后立即生效，不需要重启": "Takes effect immediately after switching, no restart needed",
+  "切换失败：": "Switch failed: ",
+  "列数不能大于键数": "Column count cannot exceed key count",
+  "列数不能大于键数；不确定就填键数，或者按游戏里一行的琴键数填。": "Column count cannot exceed key count; if unsure, enter the key count, or the number of keys per row in the game.",
+  "列数要是 1..32": "Column count must be 1..32",
+  "列数（每行几个键）": "Column count (keys per row)",
+  "创建": "Create",
+  "删除": "Delete",
+  "删除图标包": "Delete icon pack",
+  "删除失败": "Delete failed",
+  "删除当前方案": "Delete current scheme",
+  "到设置里打开云曲库并阅读联网提示": "Go to settings to enable Cloud Library and read the network notice",
+  "刷新": "Refresh",
+  "刷新云库": "Refresh cloud library",
+  "前缀 IV": "Prefix IV",
+  "加载更多": "Load more",
+  "加载更多搜索结果失败": "Failed to load more search results",
+  "动态取色": "Dynamic color",
+  "包里没有 0..14.wav": "Package missing 0..14.wav",
+  "十六进制（#RRGGBB）": "Hex (#RRGGBB)",
+  "半透明底色": "Semi-transparent background",
+  "单个文件或压缩包都可以 · 导入时就解析": "Single file or archive accepted · parsed on import",
+  "单个文件或压缩包（zip / tar / gz / bz2），导入时就解析": "Single file or archive (zip / tar / gz / bz2), parsed on import",
+  "单元测试（仅构建时使用，不随 APK 分发）。": "Unit tests (build-time only, not distributed with the APK).",
+  "单色": "Monochrome",
+  "占用明细": "Usage details",
+  "卡片": "Card",
+  "厂商 / 产品 ID": "Vendor / Product ID",
+  "压暗": "Dim",
+  "压缩包": "Archive",
+  "压缩包太大了": "Archive too large",
+  "压缩包打不开": "Archive cannot be opened",
+  "压缩包是空的": "Archive is empty",
+  "压缩包有密码": "Archive has a password",
+  "压缩包有问题": "Archive has a problem",
+  "压缩包格式不对": "Archive format incorrect",
+  "压缩包里的路径穿越，这些都不会进曲库。认得出格式但内容坏了的，": "Path traversal in archive, these will not enter the library. Recognized format but corrupted content,",
+  "原件放进「无法解析」，原因在下面这条里也能看到。": "Original files are placed in \"Unparsable\", and the reason can also be seen in the entry below.",
+  "去开启": "Enable",
+  "去授权": "Authorize",
+  "去设置": "Settings",
+  "参数": "Parameters",
+  "参考的开源项目": "Referenced open-source projects",
+  "取消": "Cancel",
+  "取色细节": "Color picker details",
+  "取色规范": "Color Picker Spec",
+  "取色风格": "Color Picker Style",
+  "取谱": "Fetch Sheet",
+  "取谱 id 为空": "Sheet ID is empty",
+  "取谱接口": "Sheet Fetch API",
+  "取谱请求体": "Sheet Fetch Request Body",
+  "取谱路径": "Sheet Fetch Path",
+  "受 Android 限制，应用无法把启动器图标动态替换成任意图片：": "Due to Android restrictions, the app cannot dynamically replace the launcher icon with arbitrary images:",
+  "口令或 p12 不正确": "Incorrect passphrase or p12",
+  "只会删除这套键盘方案，不会删除乐谱或内置方案。": "Only this keyboard layout will be deleted; sheets and built-in layouts will not be affected.",
+  "只删本机导入的这套采样，谱面文件不受影响。": "Only this locally imported sample will be deleted; sheet files will not be affected.",
+  "只对 Root / Shizuku 生效；无障碍始终拦截。": "Only applies to Root / Shizuku; Accessibility always intercepts.",
+  "只影响触摸模式；键盘模式请在「键盘方案」里设置。键数决定要标定多少个点，列数只影响 2Key4 这种行列式谱面。": "Only affects touch mode; for keyboard mode, configure in Keyboard Layout. Key count determines how many points to calibrate, column count only affects row-column sheets like 2Key4.",
+  "只支持 15 键谱面。十字键上/下、左/右和左摇杆左/右不能同时按，遇到这类和弦建议改用键盘或触摸。手柄模式走 Shizuku 或 root，不需要标定，也不会调用无障碍。": "Only supports 15-key sheets. D-pad up/down, left/right, and left stick left/right cannot be pressed simultaneously; for such chords, use keyboard or touch instead. Gamepad mode uses Shizuku or root, requires no calibration, and does not invoke Accessibility.",
+  "只改虚拟设备名称 / VID / PID / phys，不改 15 键映射。Xbox 360 是已验证预设。": "Only changes virtual device name / VID / PID / phys, not the 15-key mapping. Xbox 360 is a verified preset.",
+  "只用 Shizuku（uid 2000 → InputManager）": "Use Shizuku only (uid 2000 → InputManager)",
+  "只用 root（优先 evdev 直写，失败才退回 InputManager）": "Use root only (prefer evdev direct write, fall back to InputManager)",
+  "只看收藏": "Favorites only",
+  "只解析你点的那一首。js / json / zip 会先转成 txt 再打开。": "Only parses the one you tap. js / json / zip will be converted to txt before opening.",
+  "只走无障碍": "Accessibility only",
+  "只适配Sky第0套方框；弹琴时点悬浮面板「布局 R3」逐次切换": "Only fits Sky's 0th square layout; tap the overlay 'Layout R3' while playing to cycle through",
+  "可以一次多选，几个包会一个接一个导；包很大时会问一句要不要整包导入": "You can select multiple; packages import one after another. For very large packages, you'll be asked whether to import the whole package",
+  "可以多选；转好的 txt 放进上面那个目录": "You can select multiple; converted txt files go into the folder above",
+  "可以开始": "Ready to start",
+  "可以开始演奏": "Ready to play",
+  "可切换的 Material 引擎：开关、滑杆、输入框、弹窗": "Switchable Material engine: switches, sliders, input boxes, dialogs",
+  "合并层": "Merge layers",
+  "吉他": "Guitar",
+  "同上；只按一次，按住不会连发。": "Same as above; only triggers once, holding won't repeat.",
+  "后台": "Background",
+  "后台保护": "Keep-alive",
+  "后台扫描、解析、注入的协程调度": "Coroutine scheduling for background scanning, parsing, and injection",
+  "后端": "Backend",
+  "启动": "Start",
+  "启动失败": "Start failed",
+  "启用音量键": "Enable volume keys",
+  "和弦散开": "Spread chords",
+  "回乐谱页刷新": "Return to sheet page to refresh",
+  "回退": "Back",
+  "回退到备份": "Revert to backup",
+  "回退失败": "Revert failed",
+  "回退用的 .bak 会全部删除，删了就没法回退了。": "All .bak files used for reverting will be deleted. Once deleted, reverting is no longer possible.",
+  "固定": "Pin",
+  "固定 IV": "Pin IV",
+  "图片": "Image",
+  "图片模糊": "Image blur",
+  "在乐谱页点右边的星星收藏几首": "Tap the star on the right side of a sheet page to add favorites",
+  "在用户授权前提下提供 shell 级调用与权限 Provider。": "Provides shell-level calls and permission provider with user authorization.",
+  "壁纸取色": "Wallpaper color extraction",
+  "声明了分页相关字段，但 indexPageParam 为空；服务端不会收到页码。需要翻页请设置 indexPageParam": "Pagination fields declared, but indexPageParam is empty; the server will not receive the page number. Set indexPageParam to enable pagination.",
+  "处理中…": "Processing...",
+  "备份": "Backup",
+  "备份、转换缓存、日志都会清掉，曲库和音色不动。": "Backups, conversion cache, and logs will be cleared. Library and tones remain untouched.",
+  "复位 1.0×": "Reset 1.0x",
+  "复制": "Copy",
+  "复制当前": "Copy current",
+  "复制调试信息": "Copy debug info",
+  "外观": "Appearance",
+  "外观已恢复默认": "Appearance restored to default",
+  "外观页只留 Miuix / COUI；打开后可试用 Material 3、Apple": "Appearance page only keeps Miuix / COUI; after enabling, you can try Material 3 and Apple",
+  "外观页已显示 Material 3 与 Apple": "Appearance page now shows Material 3 and Apple",
+  "多余字符": "Extra characters",
+  "夜色": "Night",
+  "够用": "Enough",
+  "大": "Large",
+  "大小": "Size",
+  "天蓝": "Sky blue",
+  "奥尔夫": "Orff",
+  "字体缩放": "Font scale",
+  "字符串未闭合": "Unclosed string",
+  "存 JSON": "Save JSON",
+  "存 TXT": "Save TXT",
+  "存储": "Storage",
+  "存到": "Save to",
+  "守护进程已退出": "Daemon has exited",
+  "安装": "Install",
+  "安装插件后可读取云端曲谱": "Install plugin to read cloud sheets",
+  "安装插件后可读取云端谱面": "Install plugin to read cloud sheets",
+  "完成": "Done",
+  "实心胶囊": "Solid capsule",
+  "实现方式": "Implementation",
+  "客户端证书": "Client certificate",
+  "客户端证书已启用": "Client certificate enabled",
+  "客户端证书已导入": "Client certificate imported",
+  "客户端证书：": "Client certificate:",
+  "密文缺 iv": "Ciphertext missing iv",
+  "密文缺 value": "Ciphertext missing value",
+  "密码": "Password",
+  "密钥": "Secret key",
+  "密钥不是合法 base64": "Secret key is not valid base64",
+  "密钥仅保存在本机；留空表示不使用签名。": "Secret key is stored only on this device; leave blank to disable signing.",
+  "密钥仓不可用，无法安全保存插件密钥": "Keystore unavailable, cannot securely save plugin secret key",
+  "密钥仓不可用，无法安全保存证书口令": "Keystore unavailable, cannot securely save certificate password",
+  "密钥尚未通过服务器校验；可用「自检」确认": "Secret key has not passed server verification; use Self-check to confirm",
+  "密钥已保存（插件声明里没有使用 {key}）": "Secret key saved (plugin manifest does not use {key})",
+  "密钥已更新，并已通过服务器验证": "Secret key updated and verified by server",
+  "密钥已清空": "Secret key cleared",
+  "密钥未使用": "Secret key unused",
+  "密钥未保存": "Secret key not saved",
+  "密钥未验证": "Key not verified",
+  "密钥校验": "Key verification",
+  "导入": "Import",
+  "导入 CA": "Import CA",
+  "导入中": "Importing",
+  "导入中…": "Importing…",
+  "导入乐谱": "Import sheet",
+  "导入图标包": "Import icon pack",
+  "导入客户端证书": "Import client certificate",
+  "导入插件包": "Import plugin package",
+  "导入明细": "Import details",
+  "导入的采样文件": "Imported sample files",
+  "导入键位": "Import key layout",
+  "导入音色": "Import tone",
+  "导出": "Export",
+  "导出失败": "Export failed",
+  "导出当前方案的键位坐标，可用于存档或更换设备。": "Export key coordinates of the current profile for backup or device transfer.",
+  "导出插件模板": "Export plugin template",
+  "导出设置": "Export settings",
+  "导出键位": "Export key layout",
+  "将当前主题、键位与注入方式导出为 JSON 文件。": "Export current theme, key layout, and injection method as a JSON file.",
+  "小": "Small",
+  "小工具": "Widget",
+  "小提琴": "Violin",
+  "小提琴 / 电吉他会把主旋律按住更久，换气更自然": "Violin / electric guitar holds the main melody longer for more natural phrasing",
+  "小米 HyperOS 风格": "Xiaomi HyperOS style",
+  "尚未安装云曲库插件": "Cloud Library plugin not installed",
+  "尚未安装云曲库插件，请前往「云曲库 → 管理插件」安装": "Cloud Library plugin not installed. Go to \"Cloud Library → Manage Plugins\" to install",
+  "尚未安装插件": "Plugin not installed",
+  "尤克里里": "Ukulele",
+  "就绪": "Ready",
+  "层1": "Layer 1",
+  "层2": "Layer 2",
+  "已下载到云曲库，先预览再点播放": "Downloaded to Cloud Library. Preview first, then tap Play",
+  "已下载到云曲库，进入暂停预览": "Downloaded to Cloud Library. Entering paused preview",
+  "已停止": "Stopped",
+  "已停用": "Disabled",
+  "已允许 http://。流量不加密，只建议给可信内网或自建服务使用": "Allowed http://. Traffic is unencrypted; only recommended for trusted intranet or self-hosted services",
+  "已关闭": "Off",
+  "已关闭拟人化：精确对齐": "Humanize off: precise alignment",
+  "已关闭演奏服务": "Playback service stopped",
+  "已关闭，音量键只调系统音量": "Stopped; volume keys only adjust system volume",
+  "已关闭；长按版本号 5 次打开这个页面": "Stopped; long-press version number 5 times to open this page",
+  "已切回触摸注入：": "Switched back to touch injection:",
+  "已切换图标，桌面可能需要片刻刷新": "Icon changed; the launcher may take a moment to refresh",
+  "已切换：": "Switched:",
+  "已取消收藏": "Removed from Favorites",
+  "已启用": "Enabled",
+  "已启用但没有绑定，点一下重连": "Enabled but not bound; tap to reconnect",
+  "已在云曲库，打开预览": "Already in Cloud Library; open preview",
+  "已在电池优化白名单里": "Already on the battery optimization whitelist",
+  "已安装插件": "Plugin installed",
+  "已完整": "Complete",
+  "已导入": "Imported",
+  "已导入乐谱": "Sheet imported",
+  "已就绪": "Ready",
+  "已开启": "On",
+  "已开启并连接，可以注入触摸": "On and connected; touch injection available",
+  "已开启拟人化：节奏和落点会有细微抖动": "Humanize enabled: rhythm and key hits will have slight variation",
+  "已开启，但服务没有连上；点「查看」重新绑定": "On, but the service is not connected; tap View to rebind",
+  "已开启：主界面和悬浮窗会显示云曲库分类，下载的谱面单独存放": "Enabled: the main screen and overlay will show Cloud Library categories, and downloaded sheets are stored separately",
+  "已开启：常驻通知 + 电池优化白名单，切到游戏后更不容易被回收": "Enabled: persistent notification + battery optimization whitelist, making it less likely to be killed after switching to the game",
+  "已强制重连演奏服务": "Forced reconnection to the playback service",
+  "已授权": "Authorized",
+  "已授权，可以读任意目录的乐谱": "Authorized, can read sheets from any directory",
+  "已授权：uid 2000，走 InputManager 注入": "Authorized: uid 2000, injecting via InputManager",
+  "已授权：可走 evdev 直写触摸屏（毫秒级、真多指）": "Authorized: can write directly to the touchscreen via evdev (millisecond-level, true multi-touch)",
+  "已收藏": "Added to Favorites",
+  "已收藏云端曲": "Added to cloud favorites",
+  "已改回转换输出": "Reverted to conversion output",
+  "已暂停": "Paused",
+  "已添加到桌面": "Added to home screen",
+  "已清除该插件的 TLS 证书": "Cleared the plugin's TLS certificate",
+  "已满": "Full",
+  "已经点满了": "Already maxed out",
+  "已设置": "Set",
+  "已连接": "Connected",
+  "已连接，可以注入触摸": "Connected, touch injection available",
+  "已配置客户端证书（无自签 CA）": "Client certificate configured (no self-signed CA)",
+  "已配置自签 CA": "Self-signed CA configured",
+  "已配置自签 CA + 客户端证书": "Self-signed CA + client certificate configured",
+  "已重置，下次启动会重新显示免责声明": "Reset. The disclaimer will show again on next launch",
+  "已长按 R3：布局切到下一套": "Long-pressed R3: switched to next key layout",
+  "已验证": "Verified",
+  "巴松管": "Bassoon",
+  "布局\nR3": "Layout\nR3",
+  "常用": "Frequently used",
+  "库里已经有了（同名同大小），跳过": "Already in library (same name and size), skipped",
+  "应用信息": "App info",
+  "应用图标": "App icon",
+  "应用堆": "App heap",
+  "应用数据位于 Sky音乐/，分为曲库、乐器插件、转换输出与导入明细；曲库与插件位置均可调整。": "App data is in Sky音乐/, divided into library, instrument plugins, conversion output, and import details; library and plugin locations can be adjusted.",
+  "底栏": "Bottom bar",
+  "底栏有「编辑」，可以改谱、导入音色": "The bottom bar has \"Edit\" for modifying sheets and importing tones",
+  "建不了图标包目录": "Cannot create icon pack directory",
+  "开关": "Switch",
+  "开发语言；协程用于后台解析与采样解码。": "Development language; coroutines are used for background parsing and sample decoding.",
+  "开启云曲库？": "Enable Cloud Library?",
+  "开启后，主界面和悬浮窗会出现云曲库分类。读取曲名、下载谱面时会连接插件声明的第三方服务器；": "When enabled, a Cloud Library category will appear on the main screen and overlay. Reading song titles and downloading sheets will connect to third-party servers declared by the plugin;",
+  "开启演奏服务": "Start playback service",
+  "开始": "Start",
+  "开始前还要准备": "Preparation before start",
+  "开始后游戏切到前台，悬浮面板会停在上层：进度条可拖动跳转，±0.1x 调速度，点数字回到 1.0x。": "After starting, when the game switches to foreground, the overlay stays on top: drag the progress bar to seek, ±0.1x to adjust speed, tap the number to return to 1.0x.",
+  "开始演奏": "Start playing",
+  "开源许可": "Open source licenses",
+  "开着：下面的参数生效": "On: the parameters below take effect",
+  "当前": "Current",
+  "当前未开启，按音量键仍会调系统音量。": "Currently off, pressing volume keys still adjusts system volume.",
+  "当前桌面不支持固定快捷方式": "Current launcher doesn't support pinned shortcuts",
+  "当前注入": "Current injection",
+  "当前漂移": "Current drift",
+  "当前状态": "Current status",
+  "当前风格不支持 2025，按 2021 计算": "Current style doesn't support 2025, calculated as 2021",
+  "彩虹": "Rainbow",
+  "待处理": "Pending",
+  "必须包含一个捕获组，例如 #(\\d+)": "Must contain one capture group, e.g. #(\\d+)",
+  "忠实": "Faithful",
+  "恢复主题色": "Restore theme color",
+  "恢复引擎默认色": "Restore engine default color",
+  "恢复默认外观": "Restore default appearance",
+  "悬浮": "Overlay",
+  "悬浮窗": "Overlay window",
+  "悬浮窗权限": "Overlay permission",
+  "悬浮窗透明度": "Overlay opacity",
+  "意外结束": "Unexpected exit",
+  "我已阅读并同意": "I have read and agree",
+  "截图失败，改手动标定吧": "Screenshot failed, switch to manual calibration",
+  "截图失败：": "Screenshot failed:",
+  "截图是全黑的（系统拦了截屏），改手动标定吧": "Screenshot is all black (system blocked capture), switch to manual calibration",
+  "截图解码失败": "Screenshot decode failed",
+  "手动标定": "Manual calibration",
+  "手柄": "Gamepad",
+  "手柄后端": "Gamepad backend",
+  "手柄布局": "Gamepad layout",
+  "手柄模式": "Gamepad mode",
+  "手柄模式不注入触摸；播放 15 键谱面确认游戏收到虚拟手柄": "Gamepad mode does not inject touch; play a 15-key sheet to confirm the game receives the virtual gamepad",
+  "手柄模式不需要标定琴键": "Gamepad mode does not require key calibration",
+  "手柄模式不需要标定，按键由虚拟手柄发出": "Gamepad mode does not require calibration; keys are sent via virtual gamepad",
+  "手柄模式固定 15 键，不使用触摸标定": "Gamepad mode is fixed at 15 keys and does not use touch calibration",
+  "手柄模式已就绪：": "Gamepad mode ready:",
+  "手柄模式说明": "Gamepad mode notes",
+  "手柄模式起不来：": "Gamepad mode won't start:",
+  "手柄模式需要 Shizuku 或 root": "Gamepad mode requires Shizuku or root",
+  "手柄模式需要 root 创建虚拟手柄": "Gamepad mode requires root to create a virtual gamepad",
+  "手柄模式默认隐藏；先在调试页打开": "Gamepad mode is hidden by default; enable it on the Debug page first",
+  "手柄自检": "Gamepad self-test",
+  "手柄走 Shizuku（uid 2000）": "Gamepad via Shizuku (uid 2000)",
+  "手柄走 root": "Gamepad via root",
+  "手柄身份": "Gamepad identity",
+  "手柄预设": "Gamepad preset",
+  "打不开 /dev/uhid 或 UHID_CREATE2 失败（需要 Shizuku/root，见 logcat skyfire-kbd）": "Can't open /dev/uhid or UHID_CREATE2 failed (requires Shizuku/root, see logcat skyfire-kbd)",
+  "打不开 /dev/uhid、UHID_CREATE2 失败，或 HID usage 超出 0x04..0x65（见 logcat skyfire-kbd）": "Can't open /dev/uhid, UHID_CREATE2 failed, or HID usage outside 0x04..0x65 (see logcat skyfire-kbd)",
+  "打不开这个压缩包": "Can't open this archive",
+  "打不开这个文件": "Can't open this file",
+  "打开": "Open",
+  "打开悬浮窗": "Open overlay",
+  "打开系统设置": "Open system settings",
+  "打开谱": "Open sheet",
+  "扫描": "Scan",
+  "扫描结果的缓存": "Scan result cache",
+  "把 15 个键位标到测试网格上，播放音阶看格子计数 —— 确认触摸真的送达": "Mark the 15 key positions on the test grid, play a scale and watch the cell counter — confirm touches are actually delivered",
+  "把 15 个键位标到测试网格，播放音阶看格子计数": "Mark the 15 key positions on the test grid, play a scale and watch the cell counter",
+  "把 15 个键位标定到这 15 个格子上：点「标定到网格」，然后按顺序点格子中心。": "Calibrate the 15 key positions to these 15 cells: tap \"Calibrate to grid\", then tap the cell centers in order.",
+  "把 Sky Studio 谱面放进上面的目录，或到设置里换路径": "Put Sky Studio sheets into the folder above, or change the path in Settings",
+  "把 js / json / zip 谱面转成 txt，放进 Sky音乐/转换输出": "Convert js / json / zip sheets to txt, output to SkyMusic/Converted",
+  "折射与边缘高光": "Refraction and edge highlights",
+  "拖动格子对齐琴键，右下角改大小": "Drag cells to align with keys, resize from the bottom-right corner",
+  "拖动滑杆或输入 #RRGGBB。": "Drag the slider or enter #RRGGBB.",
+  "拟人化": "Humanize",
+  "拟人化参数": "Humanize parameters",
+  "拦截音量键需要无障碍": "Intercepting volume keys requires Accessibility",
+  "拦截（不调音量）": "Intercept (don't adjust volume)",
+  "拿不到 APK 路径": "Cannot get APK path",
+  "挂载设备": "Mount device",
+  "挂载键盘信息": "Mount keyboard info",
+  "按下面的映射执行；关闭后音量键完全交还系统": "Executes according to the mapping below; when off, volume keys are fully returned to the system",
+  "按你手柄实际的 15 个音逐个点开修改；同一物理键被占用时会和当前音对调。": "Tap each of your gamepad's actual 15 notes to modify; if a physical key is already taken, it swaps with the current note.",
+  "按压抖动": "Press jitter",
+  "按键": "Key",
+  "按键振动": "Key vibration",
+  "挑一首来改": "Pick one to edit",
+  "挪走": "Remove",
+  "换 ›": "Switch ›",
+  "换个关键词试试": "Try another keyword",
+  "换层": "Change layer",
+  "授予悬浮窗权限": "Grant overlay permission",
+  "排箫": "Pan flute",
+  "接口返回空": "API returned empty",
+  "插件 CA": "Plugin CA",
+  "插件 id 不能为空": "Plugin id cannot be empty",
+  "插件仅包含声明式配置，不执行代码": "Plugin contains only declarative config, no code execution",
+  "插件内的证书不会明文写日志；口令只保存到 App 私有目录。": "Certificates in plugins are never logged in plain text; passphrases are stored only in the app's private directory.",
+  "插件包 = zip（instrument.json + 0.wav…14.wav），": "Plugin package = zip (instrument.json + 0.wav…14.wav),",
+  "插件可能来自网络，应用无法验证其安全性，请只安装你信任来源的插件，并自行承担联网与插件风险。": "Plugins may come from the network; the app cannot verify their safety. Install only plugins from sources you trust, and accept network and plugin risks yourself.",
+  "插件已不存在": "Plugin no longer exists",
+  "插件已删除": "Plugin deleted",
+  "插件已安装；TLS 客户端证书未启用": "Plugin installed; TLS client certificate not enabled",
+  "插件没有在请求里使用 {key}": "Plugin did not use {key} in the request",
+  "插件由第三方提供，应用不审核其内容、合法性与安全性；安装前请确认来源、授权与用途。": "Plugins are provided by third parties; the app does not review their content, legality, or safety. Confirm the source, authorization, and purpose before installing.",
+  "插件由第三方提供，应用只读取其声明的接口；请自行确认来源与授权。": "Plugins are provided by third parties; the app only reads their declared interfaces. Confirm the source and authorization yourself.",
+  "插件目录里的包，点一下直接安装": "Packages in the plugin directory, tap to install directly",
+  "插件自检": "Plugin self-check",
+  "插件配置不自洽：": "Plugin configuration inconsistent:",
+  "搜索": "Search",
+  "搜索中…": "Searching…",
+  "搜索乐谱": "Search sheets",
+  "搜索云端曲名": "Search cloud song titles",
+  "搜索全部云端曲目": "Search all cloud tracks",
+  "搜索失败": "Search failed",
+  "搜索接口": "Search API",
+  "搜索文件名": "Search file names",
+  "搜索曲名": "Search song titles",
+  "搜索未启用": "Search not enabled",
+  "搜索路径": "Search path",
+  "摇杆/十字轴": "Joystick/D-pad",
+  "撤销": "Undo",
+  "播放 / 暂停": "Play / Pause",
+  "播放中…": "Playing…",
+  "播放测试音阶": "Play test scale",
+  "支持什么": "What's supported",
+  "支持从 ZIP 安装插件": "Support installing plugins from ZIP",
+  "收藏": "Favorites",
+  "收藏字段未启用": "Favorites field not enabled",
+  "收藏结构": "Favorites structure",
+  "收藏请求体": "Favorites request body",
+  "收起": "Collapse",
+  "改 ›": "Change ›",
+  "改回转换输出": "Change back to conversion output",
+  "改用特权后端注入触摸，绕开无障碍服务": "Use privileged backend for touch injection, bypassing accessibility service",
+  "改过曲库目录或用外部工具增删谱面后，立即重建索引": "Rebuild index immediately after changing library directory or adding/removing sheets with external tools",
+  "放行（继续调音量）": "Allow (continue adjusting volume)",
+  "数据": "Data",
+  "数据与隐私": "Data & privacy",
+  "数据位置": "Data location",
+  "数据存放于应用私有目录，不修改原有曲库。": "Data is stored in the app's private directory, leaving the original library unchanged.",
+  "整包导入": "Import package",
+  "文件为空": "File is empty",
+  "文件打不开": "File cannot be opened",
+  "文件改动后手动刷新；索引会记住每首的 BPM / 时长": "Refresh manually after file changes; index remembers BPM / duration for each sheet",
+  "文件访问": "File access",
+  "文件超过 24MB": "File exceeds 24MB",
+  "文字大小": "Text size",
+  "新建": "New",
+  "新建方案": "New layout",
+  "新建键盘方案": "New keyboard layout",
+  "方格谱里没有音符": "No notes in grid sheet",
+  "方案名称，例如「双手 21 键」": "Layout name, e.g. \"Two hands 21 keys\"",
+  "方案名称，可留空": "Layout name, can be empty",
+  "无": "None",
+  "无延音": "No sustain",
+  "无法解析": "Unparsable",
+  "无法解析的谱面": "Unparsable sheet",
+  "无障碍": "Accessibility",
+  "无障碍状态": "Accessibility status",
+  "无需": "Not needed",
+  "日志": "Logs",
+  "时间抖动": "Timing jitter",
+  "时间轴对齐误差 %.0fms（原谱节拍 %.1fms，已取最接近的 %dms 格）": "Timeline alignment error %.0fms (original beat %.1fms, nearest %dms grid used)",
+  "时间轴对齐误差 %.0fms（格 %dms）": "Timeline alignment error %.0fms (grid %dms)",
+  "明度": "Brightness",
+  "明度与饱和度": "Brightness and saturation",
+  "明暗": "Light and dark",
+  "显示名过长": "Display name too long",
+  "显示开源项目": "Show open source projects",
+  "显示悬浮窗": "Show overlay",
+  "显示编辑页签": "Show editor tab",
+  "显示隐藏的界面引擎": "Show hidden UI engine",
+  "暂停": "Pause",
+  "暂无收藏，可在二级面板点击星标收藏": "No favorites yet. Tap the star on the secondary panel to add.",
+  "暮色": "Dusk",
+  "曲库": "Library",
+  "曲库目录": "Library directory",
+  "曲库索引": "Library index",
+  "曲库里每一首都能正常解析。解析不了的文件会出现在这里。": "Every sheet in the library parses correctly. Unparsable files appear here.",
+  "更换": "Change",
+  "更换首页卡片图片": "Change home card image",
+  "更新鉴权密钥": "Update auth key",
+  "最短按压时长": "Minimum press duration",
+  "服务器返回空内容": "Server returned empty content",
+  "服务已启用但没有连接，点一下重连。": "Service enabled but not connected. Tap to reconnect.",
+  "服务开关": "Service switch",
+  "服务连接": "Service connection",
+  "未加载": "Not loaded",
+  "未发现字段冲突": "No field conflicts found",
+  "未取到首曲，跳过搜索自检": "First song not found, skipping search self-check",
+  "未启动": "Not started",
+  "未启用": "Not enabled",
+  "未命名": "Unnamed",
+  "未命名方案": "Unnamed scheme",
+  "未在播放": "Not playing",
+  "未声明 scorePrefix；AES 模式会尝试自动剥 v1:/v2:": "scorePrefix not declared; AES mode will try to auto-strip v1:/v2:",
+  "未声明密钥": "Key not declared",
+  "未导入": "Not imported",
+  "未导入（继续使用系统 CA）": "Not imported (continue using system CA)",
+  "未就绪": "Not ready",
+  "未开启": "Not enabled",
+  "未开启；开启后不用 root / Shizuku 也能注入触摸": "Not enabled; when enabled, touch injection works without root / Shizuku",
+  "未授权": "Not authorized",
+  "未授权时只能读应用专属目录": "Without authorization, only the app-specific directory can be read",
+  "未标定": "Not calibrated",
+  "未知协议": "Unknown protocol",
+  "未知占位符": "Unknown placeholder",
+  "未知原因": "Unknown reason",
+  "未知的谱面结构": "Unknown sheet structure",
+  "未知错误": "Unknown error",
+  "未设置": "Not set",
+  "未连接": "Not connected",
+  "未连接或没授权 —— 到 Shizuku / Stellar 里给本应用授权": "Not connected or not authorized — authorize this app in Shizuku / Stellar",
+  "未验证": "Unverified",
+  "本地乐谱": "Local sheets",
+  "本地曲库": "Local library",
+  "本应用是本地演奏辅助工具，与任何游戏及其官方无关联，也未获得其授权、认可或赞助。": "This app is a local playing aid tool. It is not affiliated with, authorized by, endorsed by, or sponsored by any game or its official entity.",
+  "朱红": "Vermilion",
+  "权限": "Permissions",
+  "极光": "Aurora",
+  "极光人声": "Aurora voice",
+  "查看": "View",
+  "查看系统里的服务开关、连接情况和当前注入方式": "View system service status, connection, and current injection method",
+  "标准": "Standard",
+  "标准 15 键": "Standard 15 keys",
+  "标定到网格": "Calibrate to grid",
+  "标定完点「播放测试音阶」，格子会记录收到的次数。": "After calibrating, tap \"Play test scale\"; the grid will record the number of hits received.",
+  "标定琴键": "Calibrate keys",
+  "标定琴键后才有尺寸可算": "Dimensions can only be calculated after calibrating keys",
+  "标定琴键后，悬浮面板会出现在游戏上层，按播放即开始注入触摸。": "After calibrating keys, the overlay will appear above the game; tap Play to start touch injection.",
+  "样式": "Style",
+  "格式不认识": "Unrecognized format",
+  "格式转换": "Format conversion",
+  "桌面图标已更新": "Desktop icon updated",
+  "检查权限": "Check permissions",
+  "棕": "Brown",
+  "模糊后方内容": "Blur background content",
+  "樱": "Sakura",
+  "橙": "Orange",
+  "橡皮": "Eraser",
+  "次色": "Secondary color",
+  "次要按钮": "Secondary button",
+  "正在下载并解析…": "Downloading and parsing…",
+  "正在切回触摸注入…": "Switching back to touch injection…",
+  "正在切换键盘后端…": "Switching keyboard backend…",
+  "正在列目录…": "Listing directory…",
+  "正在加载更多…": "Loading more…",
+  "正在加载更多搜索结果…": "Loading more search results…",
+  "正在启动注入进程…": "Starting injection process…",
+  "正在启动虚拟手柄…": "Starting virtual gamepad…",
+  "正在启动虚拟键盘…": "Starting virtual keyboard…",
+  "正在安装…": "Installing…",
+  "正在导入…": "Importing…",
+  "正在应用键盘方案…": "Applying key layout…",
+  "正在截图识别琴键…": "Capturing screenshot to detect keys…",
+  "正在搜索云端…": "Searching cloud…",
+  "正在搜索云端曲库…": "Searching Cloud Library…",
+  "正在摆放格子…": "Placing tiles…",
+  "正在统计…": "Calculating…",
+  "正在识别琴键…": "Detecting keys…",
+  "正在读取…": "Reading…",
+  "正在读取乐谱目录…": "Reading sheet directory…",
+  "正在读取云曲库…": "Reading Cloud Library…",
+  "正在读取云端曲库…": "Reading Cloud Library…",
+  "正在读取图标包…": "Loading icon pack…",
+  "正在读取插件列表…": "Loading plugin list…",
+  "正在载入谱面…": "Loading sheet…",
+  "正在重新扫描曲库": "Rescanning library",
+  "每个音都精确对齐、长短一致；想更像真人就打开": "Every note is precisely aligned and uniform in length; enable for a more human feel",
+  "每份文件先过一遍安全判定：可执行文件改后缀、网页脚本片段、压缩炸弹、": "Each file passes a security check first: executables with renamed extensions, web script snippets, zip bombs,",
+  "每页过大": "Page too large",
+  "水果沙拉": "Fruit salad",
+  "没有 nativeLibraryDir": "No nativeLibraryDir",
+  "没有 root —— su 不可用，或授权弹窗被拒": "No root — su unavailable, or permission prompt denied",
+  "没有 shell 后端，去设置里允许「显示在其他应用上层」": "No shell backend; allow \"Display over other apps\" in settings",
+  "没有 shell 后端，请在系统设置里把本服务关掉再打开一次": "No shell backend; turn this service off and on again in system settings",
+  "没有任何可用的音符": "No usable notes",
+  "没有匹配的乐谱": "No matching sheet",
+  "没有匹配的云曲名": "No matching cloud song",
+  "没有匹配的云端曲名": "No matching cloud song",
+  "没有匹配的文件": "No matching file",
+  "没有可导入的内容": "Nothing to import",
+  "没有可用的 Shizuku / root，正在打开系统无障碍设置…": "No Shizuku / root available; opening system accessibility settings…",
+  "没有可用的 root / Shizuku": "No root / Shizuku available",
+  "没有可用的 shell 后端": "No shell backend available",
+  "没有可用的 shell 后端，正在打开系统设置…": "No shell backend available, opening system settings…",
+  "没有可用的客户端证书信任链": "No client certificate trust chain available",
+  "没有可用的服务器证书信任链": "No server certificate trust chain available",
+  "没有可用的键盘注入通道": "No keyboard injection channel available",
+  "没有扩展名，看不出来是什么": "No extension, can't tell what it is",
+  "没有能打开链接的应用": "No app can open the link",
+  "没有解析不了的文件": "No unparsable files",
+  "没有转换出任何谱面": "No sheet converted",
+  "没能添加到桌面：当前桌面可能不允许固定快捷方式": "Couldn't add to home screen: current launcher may not allow pinning shortcuts",
+  "没解析到音符": "No notes parsed",
+  "没认出琴键（画面上看不到琴键？），改手动标定吧": "Keys not recognized (can't see keys on screen?), switch to manual calibration",
+  "没输密码，这个包先跳过了": "No password entered, skipped this package",
+  "没输密码，这次没导": "No password entered, nothing imported this time",
+  "没进来": "Didn't enter",
+  "注入": "Injection",
+  "注入 · 键位 · 曲库 · 关于": "Injection · Key Layout · Library · About",
+  "注入方式": "Injection method",
+  "注入方式：Shizuku": "Injection method: Shizuku",
+  "注入方式：root（优先 evdev 直写）": "Injection method: root (prefer evdev direct write)",
+  "注入方式：自动": "Injection method: Auto",
+  "注入测试": "Injection test",
+  "注入进程还在起，稍等一下再按播放": "Injection process is still starting, wait a moment before pressing Play",
+  "注入进程还在起，稍等一下再试": "Injection process is still starting, wait a moment and try again",
+  "注入通道没有响应，已停止演奏": "Injection channel not responding, playback stopped",
+  "注意": "Note",
+  "浅色": "Light",
+  "液态玻璃": "Liquid Glass",
+  "液态玻璃底栏的 backdrop、模糊和折射": "Liquid Glass bottom bar backdrop, blur and refraction",
+  "深海": "Deep Sea",
+  "深紫": "Deep Purple",
+  "深色": "Dark",
+  "添加图片": "Add image",
+  "清掉之后会重新生成，不影响曲库。": "It will be regenerated after clearing, does not affect the library.",
+  "清格": "Clear cells",
+  "清理": "Clean up",
+  "清理备份": "Clean up backups",
+  "清理日志": "Clean up logs",
+  "清理转换缓存": "Clean up conversion cache",
+  "清的是缓存和备份，曲库里的谱面文件一个都不动。导入的音色也不会被清掉。": "Only cache and backups are cleared, sheet files in the library are untouched. Imported tones will not be cleared.",
+  "清空结果": "Clear results",
+  "清空计数": "Clear count",
+  "清空记录": "Clear history",
+  "清除": "Clear",
+  "清除背景图": "Clear background image",
+  "渐变或相册图片": "Gradient or gallery image",
+  "漂移 / 时间 / 按压，滑杆调": "Drift / time / press, adjust with sliders",
+  "漂移倍率": "Drift multiplier",
+  "漂移半径按「键间距」自动定：键越大越敢抖，但永远小于半个键距，": "Drift radius is auto-set by key spacing: bigger keys drift more, but never exceed half a key spacing,",
+  "演奏": "Play",
+  "演奏中": "Playing",
+  "演奏方式": "Playback method",
+  "演奏时按音量上键执行的动作；选「不拦截」继续调系统音量。需要开启无障碍服务。": "Action performed when pressing volume up during playback; select \"Don't intercept\" to keep adjusting system volume. Requires accessibility service.",
+  "演奏服务": "Playback service",
+  "演奏服务没连上，先回主界面开启": "Playback service not connected, go back to main screen to enable",
+  "演奏服务没连上，回主界面点「一键开启演奏服务」": "Playback service not connected, go back to main screen and tap \"One-tap enable playback service\"",
+  "演奏服务还没连上": "Playback service not connected yet",
+  "演奏服务还没连上，稍后再试": "Playback service not connected yet, try again later",
+  "演奏面板运行中": "Playback panel running",
+  "演奏面板需要显示在游戏上层": "Playback panel needs to display over the game",
+  "灰": "Gray",
+  "点击任一条目可访问项目主页。": "Tap any entry to visit the project homepage.",
+  "点击右侧星标收藏": "Tap the star on the right to favorite",
+  "点击曲名保存并进入预览；右侧「下载」仅保存到云曲库": "Tap the song title to save and preview; the download button on the right only saves to Cloud Library",
+  "点按屏幕琴键；需要先标定（默认）": "Tap on-screen keys; calibration required first (default)",
+  "点按按钮、设置行、底栏时轻振一下": "Light vibration when tapping buttons, setting rows, and bottom bar",
+  "点选曲目后才会下载": "Downloads only after selecting a song",
+  "烟灰": "Ash Gray",
+  "版本、引擎、设备、注入状态，粘贴到反馈里": "Version, engine, device, injection status; paste into feedback",
+  "版本号": "Version number",
+  "版本字段未启用": "Version field not enabled",
+  "版本接口": "Version API",
+  "版权与免责": "Copyright and Disclaimer",
+  "版权归各自作者所有。本应用仅调用上述组件，未修改其源码。": "Copyright belongs to respective authors. This app only invokes the above components without modifying their source code.",
+  "特权点击": "Privileged Tap",
+  "玫红": "Rose Red",
+  "环境": "Environment",
+  "琥珀": "Amber",
+  "琴匣": "Skyfire",
+  "琴谱工坊": "Sheet Studio",
+  "琵琶": "Pipa",
+  "生成 cloud-plugin.template.json 到插件目录": "Generate cloud-plugin.template.json to plugin directory",
+  "由动态取色接管": "Managed by dynamic color",
+  "电吉他": "Electric Guitar",
+  "电池优化": "Battery Optimization",
+  "电钢琴": "Electric Piano",
+  "界面": "Interface",
+  "界面引擎": "UI Engine",
+  "界面框架：排版、动画、手势（Runtime / Foundation / UI）": "UI framework: layout, animation, gestures (Runtime / Foundation / UI)",
+  "界面语言": "Interface language",
+  "界面风格：卡片、底栏、弹窗与基础控件。": "UI style: cards, bottom bar, dialogs and basic controls.",
+  "目录大小要遍历一遍": "Directory size requires traversal",
+  "目录已更新，正在重新扫描": "Directory updated, rescanning",
+  "目录结构": "Directory Structure",
+  "看看压缩包要不要密码": "Check if archive requires a password",
+  "看看无法解析的谱": "View unparsable sheets",
+  "确认开启": "Confirm to enable",
+  "确认来源可信就整包导入 —— 边解边导，不会把整包一次读进内存。": "Import the whole package if the source is trusted — extracts while importing, without loading the entire package into memory at once.",
+  "离上一个键位太近": "Too close to previous key",
+  "离开游戏，已暂停（切回游戏自动继续）": "Left the game, paused (auto-resume when switching back)",
+  "移动中…": "Moving…",
+  "移动失败": "Move failed",
+  "稍后（不推荐）": "Later (not recommended)",
+  "空数组": "Empty array",
+  "空文件": "Empty file",
+  "竖琴": "Harp",
+  "笛子": "Flute",
+  "第三": "Third",
+  "第三方云曲库": "Third-party Cloud Library",
+  "第三方插件": "Third-party plugin",
+  "签名不匹配": "Signature mismatch",
+  "签名无效": "Invalid signature",
+  "签名错误": "Signature error",
+  "简体中文": "Simplified Chinese",
+  "管理": "Manage",
+  "管理插件": "Manage plugins",
+  "系统": "System",
+  "系统 API 兼容层": "System API compatibility layer",
+  "系统内存": "System memory",
+  "系统可能仍会清理后台；到电池设置里允许本应用后台运行": "The system may still kill background processes; allow this app to run in the background in battery settings",
+  "系统已经吃紧": "System is under pressure",
+  "系统拦住了固定快捷方式：到「应用信息 → 权限」里允许桌面快捷方式，再试一次": "The system blocked the pinned shortcut: go to \"App info → Permissions\" and allow home screen shortcuts, then try again",
+  "系统拦住了固定快捷方式：到桌面设置里打开「允许创建快捷方式」，再试一次": "System blocked the shortcut pin: go to desktop settings and enable \"Allow creating shortcuts\", then try again",
+  "系统音量": "System volume",
+  "索引": "Index",
+  "索引 id 未使用": "Index id unused",
+  "索引为空，无法校验取谱密钥": "Index is empty, cannot verify sheet key",
+  "索引对象": "Index object",
+  "索引尾部有多余字节": "Extra bytes at end of index",
+  "索引接口": "Index API",
+  "索引版本": "Index version",
+  "索引版本校验失败，先显示本地缓存": "Index version check failed, showing local cache first",
+  "索引版本校验失败，先读本地缓存": "Index version check failed, reading local cache first",
+  "索引被截断": "Index truncated",
+  "索引请求体": "Index request body",
+  "索引路径": "Index path",
+  "紫": "Purple",
+  "纯黑背景": "Solid black background",
+  "结构损坏": "Corrupted structure",
+  "结果": "Result",
+  "结果（上次导入）": "Result (last import)",
+  "绝对路径": "Absolute path",
+  "统一大小": "Uniform size",
+  "继续": "Continue",
+  "绿": "Green",
+  "编辑": "Edit",
+  "编辑器": "Editor",
+  "编辑器备份": "Editor backups",
+  "编辑器每次保存前会在「编辑器备份」中生成 .bak 副本，可在编辑器内回退。": "Before each save, the editor creates a .bak copy in Editor backups, allowing rollback within the editor.",
+  "缺 key": "Missing key",
+  "缺 time": "Missing time",
+  "缺右括号": "Missing closing parenthesis",
+  "缺少 <DontCopyThisLine> 表头": "Missing <DontCopyThisLine> header",
+  "缺少 api": "Missing api",
+  "缺少 base": "Missing base",
+  "缺少 data 块": "Missing data block",
+  "缺少 songNotes 字段": "Missing songNotes field",
+  "缺数字": "Missing number",
+  "背景": "Background",
+  "背景图": "Background image",
+  "背景模糊": "Background blur",
+  "脚本": "Script",
+  "脚本里没解析到音符（可能不是琴谱脚本）": "No notes parsed in script (may not be a sheet script)",
+  "自动": "Auto",
+  "自动识别": "Auto detect",
+  "自动（无障碍优先）": "Auto (accessibility first)",
+  "自动：按屏幕刷新率取一帧，防止游戏吞掉极短点击": "Auto: take one frame based on screen refresh rate to prevent the game from swallowing very short taps",
+  "自动：有 Shizuku 用 Shizuku，否则用 root": "Auto: use Shizuku if available, otherwise root",
+  "自定义": "Custom",
+  "自定义 15 键": "Custom 15-key",
+  "自定义 api 必须声明 indexPath 和 songPath": "Custom api must declare indexPath and songPath",
+  "自定义主题色": "Custom theme color",
+  "自定义图标": "Custom icon",
+  "自定义图标包": "Custom icon pack",
+  "自定义目录": "Custom directory",
+  "自定义色": "Custom color",
+  "自定义触摸键数": "Custom touch key count",
+  "自定义输出目录失效了，已改回转换输出": "Custom output directory is invalid, reverted to conversion output",
+  "自定义键数": "Custom key count",
+  "自定义键数请手动标定": "Custom key count requires manual calibration",
+  "自定义键数（1–32）": "Custom key count (1–32)",
+  "自检": "Self-check",
+  "自检中…": "Checking…",
+  "自签服务器需要导入 CA；服务端要求 mTLS 时再导入 client.p12。": "Self-signed server requires importing CA; import client.p12 only when the server requires mTLS.",
+  "色相": "Hue",
+  "色调更亮": "Brighter tone",
+  "节奏呼吸": "Rhythm breathing",
+  "苔原": "Tundra",
+  "萤火琴匣": "Skyfire",
+  "萤火琴匣调试信息": "Skyfire debug info",
+  "萨克斯": "Saxophone",
+  "蓝": "Blue",
+  "蓝灰": "Blue gray",
+  "蓝绿": "Teal",
+  "虚拟手柄创建失败": "Failed to create virtual gamepad",
+  "虚拟手柄发 15 个音；只支持 15 键谱面，需要 Shizuku 或 root": "Virtual gamepad sends 15 notes; only supports 15-key sheets, requires Shizuku or root",
+  "虚拟键盘(UHID)": "Virtual keyboard (UHID)",
+  "虚拟键盘(uinput)": "Virtual keyboard (uinput)",
+  "虚拟键盘发 Y U I O P…；不点屏幕，也不需要标定": "Virtual keyboard sends Y U I O P…; no screen tap, no calibration needed",
+  "表头字段不足": "Insufficient header fields",
+  "表现力": "Expressiveness",
+  "角度": "Angle",
+  "解压 tar / tar.gz / tgz / gz / bz2 谱面包": "Extract tar / tar.gz / tgz / gz / bz2 sheet packs",
+  "解密并导入": "Decrypt and import",
+  "解密并转换": "Decrypt and convert",
+  "解析不了": "Unparsable",
+  "解析失败": "Parse failed",
+  "解析完一首都没有": "No sheets parsed",
+  "触摸": "Touch",
+  "认不出来": "Unrecognized",
+  "认不出这个键；只支持单字符或上面列出的特殊键名": "Unrecognized key; only single characters or the special key names listed above are supported",
+  "让注入的节奏和落点更像手弹": "Make injected rhythm and timing feel more human",
+  "设备名称不能为空": "Device name cannot be empty",
+  "设备名称（Xbox 360 Controller）": "Device name (Xbox 360 Controller)",
+  "设备名称，例如 Skyfire Keyboard": "Device name, e.g. Skyfire Keyboard",
+  "设备版本 0x0001": "Device version 0x0001",
+  "设备版本要是 0..65535": "Device version must be 0..65535",
+  "设置": "Settings",
+  "设置了 key，但所有签名模板都为空；{key} 不会参与请求": "Key is set, but all signature templates are empty; {key} will not be used in requests",
+  "设置已导出": "Settings exported",
+  "设置已显示「手柄」演奏方式；不同布局方案的按键分配不同，当前只适配第 0 套": "Settings show \"Gamepad\" playing method; key assignments differ by layout, currently only layout 0 is supported",
+  "诊断": "Diagnostics",
+  "试听": "Preview",
+  "该插件使用 HTTP，请先在「设置 → 云曲库」打开「允许 HTTP 插件」": "This plugin uses HTTP. Please enable \"Allow HTTP plugins\" in Settings → Cloud Library first.",
+  "语言": "Language",
+  "说明": "Description",
+  "请先安装云曲库插件": "Please install a Cloud Library plugin first.",
+  "请先阅读以下条款。倒计时结束前不会显示可关闭的按钮。": "Please read the terms below first. The close button will not appear until the countdown ends.",
+  "请在 Shizuku 弹窗里允许本应用，然后再点一次": "Please allow this app in the Shizuku prompt, then tap again.",
+  "请尝试其他关键词": "Please try other keywords.",
+  "请求失败": "Request failed",
+  "请稍候": "Please wait",
+  "读不出来": "Unable to read",
+  "读不出这张图": "Unable to read this image",
+  "读不到分享内容": "Unable to read shared content",
+  "读取中…": "Loading…",
+  "读取云曲库失败": "Failed to load Cloud Library",
+  "读取失败": "Failed to load",
+  "调性": "Key",
+  "调整位置与大小": "Adjust position and size",
+  "调整贴纸": "Adjust sticker",
+  "调试": "Debug",
+  "调试信息已复制": "Debug info copied",
+  "调试开关": "Debug switch",
+  "调试模式": "Debug mode",
+  "调试模式已开启": "Debug mode enabled",
+  "调试设置": "Debug settings",
+  "谱面 IV 长度不足": "Sheet IV length insufficient",
+  "谱面前缀": "Sheet prefix",
+  "谱面密文长度不足": "Sheet ciphertext length insufficient",
+  "谱面数组里没有歌曲对象": "No song object in sheet array",
+  "谱面是空的": "Sheet is empty",
+  "谱面解密": "Sheet decryption",
+  "谱面解析、键位标定、触摸注入与采样播放均在本机完成。": "Sheet parsing, key calibration, touch injection, and sample playback are all done locally.",
+  "谱面解析、键位标定与触摸注入均在本机完成，仅云曲库联网。": "Sheet parsing, key calibration, and touch injection are all done locally; only Cloud Library requires network.",
+  "谱面载荷不是合法 base64": "Sheet payload is not valid base64",
+  "谱面里没有音符": "No notes in sheet",
+  "谱面键数": "Sheet key count",
+  "贝斯": "Bass",
+  "贴底": "Snap to bottom",
+  "超时": "Timeout",
+  "跟随壁纸取色": "Follow wallpaper color",
+  "跟随系统": "Follow system",
+  "跟随系统取色": "Follow system color",
+  "路径重复": "Repeat path",
+  "跳过": "Skip",
+  "跳过加密或损坏条目": "Skip encrypted or corrupted entries",
+  "转义未闭合": "Unclosed escape",
+  "转换中…": "Converting…",
+  "转换缓存": "Conversion cache",
+  "转换输出": "Conversion output",
+  "软件按现状提供，不附带任何明示或暗示的担保；使用产生的账号、设备或数据风险由使用者自行承担。": "The software is provided as-is without any express or implied warranty; risks to accounts, devices, or data from use are borne by the user.",
+  "输入一个字符，或特殊键名；改完立即生效。": "Enter a character or special key name; takes effect immediately.",
+  "输出目录": "Output directory",
+  "运行内存": "RAM",
+  "运行内存、缓存占用、清理": "RAM, cache usage, cleanup",
+  "运行方式": "Run mode",
+  "运行日志（超过 256KB 自动清）": "Run log (auto-cleared over 256KB)",
+  "返回": "Back",
+  "返回 0 条；确认 searchParam / searchPath / 业务码": "Returned 0 entries; check searchParam / searchPath / business code",
+  "返回 0 首；检查 indexPath / indexListPath / 业务码字段": "Returned 0 songs; check indexPath / indexListPath / business code fields",
+  "还有键没设置": "Some keys are not set",
+  "还没收藏过谱子": "No favorites yet",
+  "还没有图标包。导入一个 ZIP 后，每张图都能单独「添加到桌面」。": "No icon packs yet. After importing a ZIP, each image can be added to the home screen individually.",
+  "还没有备份（保存前会自动留一份）": "No backups yet (one is saved automatically before saving)",
+  "还没有安装云曲库插件": "Cloud Library plugin not installed",
+  "还没有安装云曲库插件，去「云曲库 → 管理插件」安装": "Cloud Library plugin not installed. Go to Cloud Library → Manage Plugins to install.",
+  "还没有完整标定": "Calibration incomplete",
+  "还没有完整标定，先点「标定到网格」。": "Calibration incomplete. Tap Calibrate to Grid first.",
+  "还没有开始": "Not started yet",
+  "还没有收藏的乐谱": "No favorite sheets",
+  "还没标定": "Not calibrated",
+  "还没标定琴键，点下面的「标定琴键」": "Keys not calibrated. Tap Calibrate Keys below.",
+  "这个 zip 认不出来": "This ZIP is unrecognizable",
+  "这个云曲库还没有收藏": "This Cloud Library is not favorited",
+  "这个包先没导": "This pack was not imported",
+  "这个包有点大": "This pack is a bit large",
+  "这个包比默认上限大，": "This pack exceeds the default limit,",
+  "这个压缩包里没有能用的图片": "No usable images in this ZIP",
+  "这个目录里没有可用的乐谱文件": "No usable sheet files in this folder",
+  "这个目录里没有可编辑的文件": "No editable files in this folder",
+  "这个目录里还没有谱面": "No sheets in this folder yet",
+  "这些字段会写进 uinput / UHID 设备，保存后自动重启键盘；名称最多 ": "These fields are written to the uinput / UHID device. The keyboard restarts automatically after saving. Name can be up to ",
+  "这些开关只在本机生效，不会上传，也不会改变线上默认值。": "These toggles only apply on this device. They are not uploaded and do not change the online defaults.",
+  "这是插件提供的云端收藏": "This is a cloud favorite provided by the plugin",
+  "这首谱面读不出来": "This sheet cannot be read",
+  "进库": "Add to Library",
+  "进度": "Progress",
+  "进格": "Step",
+  "进游戏打开乐器，播放一首 15 键谱面；15 个音都能响就说明可用。": "Open an instrument in Sky and play a 15-key sheet. If all 15 notes sound, it works.",
+  "退回 input tap": "Fall back to input tap",
+  "选择": "Select",
+  "选择之前导出的 skyfire-keymap.json，按当前屏幕比例套用。": "Select a previously exported skyfire-keymap.json to apply it at the current screen scale.",
+  "选择文件": "Select file",
+  "选择这套方案要接的谱面键数；新建后会直接切换过去。": "Select the number of sheet keys for this layout. It switches to the new layout after creation.",
+  "选文件": "Choose file",
+  "选文件转换": "Choose file to convert",
+  "选谱": "Select sheet",
+  "选音色": "Select tone",
+  "通过": "Pass",
+  "速度": "Speed",
+  "都没转成功，看看下面的原因": "None converted successfully. See reasons below",
+  "配置了 favorites* 字段，但 favoritesPath 为空": "favorites* field configured, but favoritesPath is empty",
+  "配置了 search* 字段，但 searchParam 为空；服务端搜索不会发送": "search* field configured, but searchParam is empty; server search will not be sent",
+  "里面没有能写的音符": "No playable notes inside",
+  "里面没有音符": "No notes inside",
+  "重做": "Redo",
+  "重扫": "Rescan",
+  "重新扫描": "Rescan",
+  "重新扫描中，列表会边扫边出来": "Rescanning, list will appear as items are found",
+  "重新扫描曲库": "Rescan library",
+  "重新显示免责声明": "Show disclaimer again",
+  "重新标定琴键": "Recalibrate keys",
+  "重新自检": "Run self-check again",
+  "重新连接": "Reconnect",
+  "重新连接演奏服务": "Reconnect playback service",
+  "重置": "Reset",
+  "重试": "Retry",
+  "重试过密": "Retrying too frequently",
+  "重连": "Reconnect",
+  "鉴权失败": "Authentication failed",
+  "鉴权密钥": "Auth key",
+  "钢琴": "Piano",
+  "错误": "Error",
+  "键位尺寸": "Key size",
+  "键位已导出": "Key layout exported",
+  "键位已就绪，可以直接试。": "Key layout is ready, you can try it directly.",
+  "键位已标定": "Key layout calibrated",
+  "键位方案": "Key layout scheme",
+  "键位未标定": "Key layout not calibrated",
+  "键位输入支持 A-Z、0-9、符号，也支持 SPACE / ENTER / TAB / ESC / BACKSPACE / LEFT / RIGHT / UP / DOWN / F1..F12。": "Key input supports A-Z, 0-9, symbols, and also SPACE / ENTER / TAB / ESC / BACKSPACE / LEFT / RIGHT / UP / DOWN / F1..F12.",
+  "键数就是标定时要依次点的琴键数量；列数不能大于键数，扁平 1KeyN 谱面用不到列数。": "Key count is the number of piano keys to tap in sequence during calibration; column count cannot exceed key count, and flat 1KeyN sheets do not use column count.",
+  "键数要是 1..32": "Key count must be 1..32",
+  "键数（标定点数）": "Key count (calibration points)",
+  "键数（音的数量）": "Key count (number of notes)",
+  "键盘": "Keyboard",
+  "键盘(InputManager)": "Keyboard (InputManager)",
+  "键盘/手柄模式不再退回 input tap": "Keyboard/gamepad mode no longer falls back to input tap",
+  "键盘/手柄模式不走触摸注入，此项已停用": "Keyboard/gamepad mode does not use touch injection, this option is disabled",
+  "键盘/手柄模式需要 Shizuku 或 root 注入": "Keyboard/gamepad mode requires Shizuku or root injection",
+  "键盘名称": "Keyboard name",
+  "键盘后端": "Keyboard backend",
+  "键盘后端已切换：": "Keyboard backend switched:",
+  "键盘后端起不来：": "Keyboard backend failed to start:",
+  "键盘录入": "Keyboard input",
+  "键盘方案": "Keyboard scheme",
+  "键盘方案启动失败：": "Keyboard scheme failed to start:",
+  "键盘方案已生效：": "Keyboard scheme applied:",
+  "键盘方案没有有效按键": "Keyboard scheme has no valid keys",
+  "键盘模式": "Keyboard mode",
+  "键盘模式不使用触摸键位；换键数请到「键盘方案」": "Keyboard mode does not use touch keys; to change key count go to Keyboard scheme",
+  "键盘模式不注入触摸，切回触摸模式再用": "Keyboard mode does not inject touch; switch back to touch mode to use this",
+  "键盘模式不注入触摸；播放时会直接发 15 键按键，不需要测试网格": "Keyboard mode does not inject touch; playback sends 15-key input directly, no test grid needed",
+  "键盘模式不需要标定琴键": "Keyboard mode does not require key calibration",
+  "键盘模式不需要标定，按键由虚拟键盘发出": "Keyboard mode does not require calibration; keys are sent by the virtual keyboard",
+  "键盘模式已就绪：": "Keyboard mode ready:",
+  "键盘模式起不来：": "Keyboard mode failed to start:",
+  "键盘模式需要 Shizuku 或 root": "Keyboard mode requires Shizuku or root",
+  "键盘键位": "Keyboard key layout",
+  "长按拖动=连续画": "Long-press and drag to draw continuously",
+  "长音尾巴": "Long note tail",
+  "除 JUnit（EPL-1.0，仅用于构建）外，其余组件均以 Apache-2.0 许可发布，": "Except for JUnit (EPL-1.0, build only), all components are released under the Apache-2.0 license,",
+  "除主动安装并启用云曲库插件外，应用不会上传本地谱面、账号信息或使用数据；插件仅访问其声明的第三方服务。": "Unless you actively install and enable the Cloud Library plugin, the app will not upload local sheets, account information, or usage data; the plugin only accesses the third-party services it declares.",
+  "随包": "Bundled",
+  "隐藏悬浮窗": "Hide overlay",
+  "需要 /dev/uhid（Shizuku 或 root）": "Requires /dev/uhid (Shizuku or root)",
+  "需要先连上 Shizuku 或 root": "Connect to Shizuku or root first",
+  "青": "Cyan",
+  "青柠": "Lime",
+  "青竹": "Bamboo",
+  "静态库": "Static library",
+  "静态配置": "Static config",
+  "靛蓝": "Indigo",
+  "非 txt 谱面转换出来的临时 txt": "Temporary txt converted from non-txt sheet",
+  "面向游戏内演奏的本地自动演奏工具，支持 15 / 21 键布局，并提供谱面编辑与音色试听。": "A local auto-player for in-game performance, supporting 15/21 key layouts, with sheet editing and tone preview.",
+  "面板": "Panel",
+  "音量": "Volume",
+  "音量上键": "Volume up",
+  "音量下键": "Volume down",
+  "音量键": "Volume keys",
+  "音量键：该设备的音量键与其它按键共用，未能安全拦截，已改为放行": "Volume keys: this device's volume keys are shared with other keys and could not be safely intercepted, so they are passed through",
+  "页 ›": "Page ›",
+  "页面跟手，松手弹回（Android 13+）": "Page follows finger, springs back on release (Android 13+)",
+  "顶层不是对象": "Top level is not an object",
+  "预测性返回": "Predictive back",
+  "预测性返回动画枚举、主题设置弹窗和二级页转场的交互参考": "Interaction reference for predictive back animation enums, theme settings dialog, and secondary page transitions",
+  "预览": "Preview",
+  "颤音琴": "Vibraphone",
+  "饱和度": "Saturation",
+  "首页卡片": "Home card",
+  "首页激活/未激活状态窗、悬浮底栏与多引擎布局的交互参考": "Interaction reference for home active/inactive state windows, floating bottom bar, and multi-engine layouts",
+  "高级": "Advanced",
+  "鲜艳": "Vivid",
+  "黄": "Yellow",
+  "默认": "Default",
+  "默认不联网": "Offline by default",
+  "默认关掉：编辑器不常用的就不用占一个页签": "Off by default: less-used editor features won't take up a tab",
+  "默认关闭；开启后会联网读取第三方插件曲库，请先确认插件来源": "Off by default; when enabled, it reads third-party plugin libraries online. Please verify the plugin source first",
+  "默认关闭；用音量键隐藏面板后建议开启，会显示一条常驻通知": "Off by default; recommended after hiding the panel with volume keys, shows a persistent notification",
+  "默认只允许 HTTPS；打开后才能安装和使用 http:// 插件": "Only HTTPS allowed by default; enable to install and use http:// plugins",
+  "默认延音": "Default sustain",
+  "默认色": "Default color",
+  "默认隐藏 · 关于页连点版本号进入": "Hidden by default · Tap version number on About page to enter",
+  "（UHID 失败，已退回）": "(UHID failed, reverted)",
+  "（标定后自动重算）": "(recalculated after calibration)",
+  "＋格": "+ key",
+  "，内容不像 JSON 谱面": ", content doesn't look like JSON sheet",
+  "，密钥已验证": ", key verified",
+  "，密钥暂无法验证": ", key cannot be verified yet",
+  "，密钥校验失败": ", key verification failed",
+  "，已退回触摸": ", reverted to touch",
+  "，结构看起来是谱面": ", structure looks like sheet",
+  "－格": "- key"
+ },
+ "patterns": [
+  {
+   "zh": " · <<1>> 个采样",
+   "text": " · <<1>> samples"
+  },
+  {
+   "zh": " · 再点 <<1>> 次进入调试设置",
+   "text": " · Tap <<1>> more times to enter debug settings"
+  },
+  {
+   "zh": " · 排序 <<1>> · 索引 <<2>>",
+   "text": " · Sort <<1>> · Index <<2>>"
+  },
+  {
+   "zh": " · 版本 <<1>>",
+   "text": " · Version <<1>>"
+  },
+  {
+   "zh": " · 第<<1>>页起 <<2>>ms",
+   "text": " · From page <<1>>, <<2>>ms"
+  },
+  {
+   "zh": " · 键 <<1>>×<<2>>px",
+   "text": " · Key <<1>>×<<2>>px"
+  },
+  {
+   "zh": " 列目录 <<1>> · 核对 <<2>> · 解析 <<3>>（<<4>>ms/首）",
+   "text": " · List directory <<1>> · Verify <<2>> · Parse <<3>> (<<4>>ms/song)"
+  },
+  {
+   "zh": "# 合计 进库 <<1>> · 跳过 <<2>> · 没进来 <<3>>\n",
+   "text": "# Total imported <<1>> · Skipped <<2>> · Not imported <<3>>\n"
+  },
+  {
+   "zh": "# 导入明细 <<1>>\n# 状态\t名字\t原因\n",
+   "text": "# Import details <<1>>\n# Status\tName\tReason\n"
+  },
+  {
+   "zh": "/storage/emulated/0/<<1>>/本地乐谱/",
+   "text": "/storage/emulated/0/<<1>>/Local Sheets/"
+  },
+  {
+   "zh": "1 格 <<1>>ms",
+   "text": "1 grid <<1>>ms"
+  },
+  {
+   "zh": "<<1>>\n仅参考交互与结构，未使用其源码。",
+   "text": "<<1>>\nFor interaction and structure reference only; its source code was not used."
+  },
+  {
+   "zh": "<<1>>\n许可：<<2>>",
+   "text": "<<1>>\nLicense: <<2>>"
+  },
+  {
+   "zh": "<<1>> -> <<2>> <<3>> 首",
+   "text": "<<1>> -> <<2>> <<3>> songs"
+  },
+  {
+   "zh": "<<1>> ms：比这更短的音都按这个时长按下",
+   "text": "<<1>> ms: notes shorter than this are held for this duration"
+  },
+  {
+   "zh": "<<1>> · <<2>> 个错误 / <<3>> 项注意",
+   "text": "<<1>> · <<2>> errors / <<3>> warnings"
+  },
+  {
+   "zh": "<<1>> · <<2>> 键 · ",
+   "text": "<<1>> · <<2>> keys · "
+  },
+  {
+   "zh": "<<1>> · <<2>> 键 · <<3>>",
+   "text": "<<1>> · <<2>> keys · <<3>>"
+  },
+  {
+   "zh": "<<1>> · <<2>> 首",
+   "text": "<<1>> · <<2>> songs"
+  },
+  {
+   "zh": "<<1>> · input tap 兜底",
+   "text": "<<1>> · input tap fallback"
+  },
+  {
+   "zh": "<<1>> · 不开无障碍也能弹",
+   "text": "<<1>> · Play without accessibility"
+  },
+  {
+   "zh": "<<1>> · 修改",
+   "text": "<<1>> · Modify"
+  },
+  {
+   "zh": "<<1>> · 已拦截",
+   "text": "<<1>> · Blocked"
+  },
+  {
+   "zh": "<<1>> · 收藏 <<2>> 首",
+   "text": "<<1>> · <<2>> favorites"
+  },
+  {
+   "zh": "<<1>> · 放行音量",
+   "text": "<<1>> · Allow volume"
+  },
+  {
+   "zh": "<<1>> · 无法安全拦截，已放行",
+   "text": "<<1>> · Can't block safely, allowed"
+  },
+  {
+   "zh": "<<1>> · 本地自动演奏；云曲库插件需主动联网。",
+   "text": "<<1>> · Local auto-play; Cloud Library plugin requires network."
+  },
+  {
+   "zh": "<<1>> · 虚拟手柄(UHID)",
+   "text": "<<1>> · Virtual gamepad (UHID)"
+  },
+  {
+   "zh": "<<1>> → <<2>> 首",
+   "text": "<<1>> → <<2>> sheets"
+  },
+  {
+   "zh": "<<1>> → <<2>> 首（自定义目录写不进去，改存转换输出）",
+   "text": "<<1>> → <<2>> sheets (custom folder not writable, saved to conversion output)"
+  },
+  {
+   "zh": "<<1>> → 认不出来<<2>>",
+   "text": "<<1>> → Unrecognized <<2>>"
+  },
+  {
+   "zh": "<<1>> → 读不出来",
+   "text": "<<1>> → Unreadable"
+  },
+  {
+   "zh": "<<1>> → 转出 <<2>> 首，一个都没存进去",
+   "text": "<<1>> → Converted <<2>> sheets, none saved"
+  },
+  {
+   "zh": "<<1>> 个图标",
+   "text": "<<1>> icons"
+  },
+  {
+   "zh": "<<1>> 个失败条目",
+   "text": "<<1>> failed entries"
+  },
+  {
+   "zh": "<<1>> 个字符。",
+   "text": "<<1>> characters."
+  },
+  {
+   "zh": "<<1>> 个文件 · <<2>>KB",
+   "text": "<<1>> files · <<2>>KB"
+  },
+  {
+   "zh": "<<1>> 个文件解析不了，可以挪到单独目录",
+   "text": "<<1>> files unparsable, can move to a separate folder"
+  },
+  {
+   "zh": "<<1>> 个音 · <<2>> bpm · 来自 <<3>>",
+   "text": "<<1>> notes · <<2>> bpm · from <<3>>"
+  },
+  {
+   "zh": "<<1>> 取谱签名用；换了 Key 在这里改",
+   "text": "<<1>> For sheet signature; change here if key changed"
+  },
+  {
+   "zh": "<<1>> 启动超时",
+   "text": "<<1>> startup timed out"
+  },
+  {
+   "zh": "<<1>> 失败：<<2>>",
+   "text": "<<1>> failed: <<2>>"
+  },
+  {
+   "zh": "<<1>> 字符",
+   "text": "<<1>> characters"
+  },
+  {
+   "zh": "<<1>> 已有内容，旧曲库保留在原处",
+   "text": "<<1>> already has content; old library remains in place"
+  },
+  {
+   "zh": "<<1>> 是空占位谱（songNotes 为空），换个版本试试",
+   "text": "<<1>> is an empty placeholder sheet (songNotes is empty), try another version"
+  },
+  {
+   "zh": "<<1>> 格",
+   "text": "<<1>> cells"
+  },
+  {
+   "zh": "<<1>> 次",
+   "text": "<<1>> times"
+  },
+  {
+   "zh": "<<1>> 自带 client.p12；现在输入口令，避免之后忘记导致 TLS 不生效。",
+   "text": "<<1>> includes client.p12; enter the passphrase now to avoid TLS not taking effect later."
+  },
+  {
+   "zh": "<<1>> 起不来",
+   "text": "<<1>> won't start"
+  },
+  {
+   "zh": "<<1>> 超过 <<2>>KB",
+   "text": "<<1>> exceeds <<2>>KB"
+  },
+  {
+   "zh": "<<1>> 返回异常（<<2>>=<<3>>）",
+   "text": "<<1>> returned an error (<<2>>=<<3>>)"
+  },
+  {
+   "zh": "<<1>> 返回的不是 JSON 谱面：<<2>>",
+   "text": "<<1>> did not return a JSON sheet: <<2>>"
+  },
+  {
+   "zh": "<<1>> 里没有音符",
+   "text": "<<1>> has no notes"
+  },
+  {
+   "zh": "<<1>> 键",
+   "text": "<<1>> keys"
+  },
+  {
+   "zh": "<<1>> 键 · ",
+   "text": "<<1>> keys · "
+  },
+  {
+   "zh": "<<1>> 键 · <<2>> 首 · ",
+   "text": "<<1>> keys · <<2>> sheets · "
+  },
+  {
+   "zh": "<<1>> 键 · <<2>> 首乐谱 · <<3>>",
+   "text": "<<1>> keys · <<2>> sheets · <<3>>"
+  },
+  {
+   "zh": "<<1>> 键标定",
+   "text": "<<1>> key calibration"
+  },
+  {
+   "zh": "<<1>> 音 · <<2>> · BPM <<3>>",
+   "text": "<<1>> notes · <<2>> · BPM <<3>>"
+  },
+  {
+   "zh": "<<1>> 音符",
+   "text": "<<1>> notes"
+  },
+  {
+   "zh": "<<1>> 首",
+   "text": "<<1>> songs"
+  },
+  {
+   "zh": "<<1>> 首收藏",
+   "text": "<<1>> favorites"
+  },
+  {
+   "zh": "<<1>> 首，<<2>>ms；首项：<<3>>",
+   "text": "<<1>> songs, <<2>>ms; first: <<3>>"
+  },
+  {
+   "zh": "<<1>> 默认色",
+   "text": "<<1>> default color"
+  },
+  {
+   "zh": "<<1>>% · 只调面板背景，文字和按钮保持不透明",
+   "text": "<<1>>% · Only adjust panel background; text and buttons stay opaque"
+  },
+  {
+   "zh": "<<1>>已就绪，可以不开无障碍",
+   "text": "<<1>> ready, accessibility can be off"
+  },
+  {
+   "zh": "<<1>>已就绪：<<2>>",
+   "text": "<<1>> ready: <<2>>"
+  },
+  {
+   "zh": "<<1>>点击",
+   "text": "<<1>> tap"
+  },
+  {
+   "zh": "<<1>>键",
+   "text": "<<1>> keys"
+  },
+  {
+   "zh": "ABC 头部字段不足: <<1>>",
+   "text": "ABC header field missing: <<1>>"
+  },
+  {
+   "zh": "ABC 头部数值非法: <<1>>",
+   "text": "ABC header value invalid: <<1>>"
+  },
+  {
+   "zh": "AES 解密失败: <<1>>",
+   "text": "AES decryption failed: <<1>>"
+  },
+  {
+   "zh": "BPM <<1>> · <<2>> 个音 · <<3>>",
+   "text": "BPM <<1>> · <<2>> notes · <<3>>"
+  },
+  {
+   "zh": "CA 导入失败：<<1>>",
+   "text": "CA import failed: <<1>>"
+  },
+  {
+   "zh": "InputManager KeyEvent（<<1>> 键）",
+   "text": "InputManager KeyEvent (<<1>> key)"
+  },
+  {
+   "zh": "JSON 解析失败: 多余内容 @<<1>>",
+   "text": "JSON parse failed: extra content @<<1>>"
+  },
+  {
+   "zh": "JSON 解析失败: 对象内意外字符 '<<1>>' @<<2>>",
+   "text": "JSON parse failed: unexpected character '<<1>>' in object @<<2>>"
+  },
+  {
+   "zh": "JSON 解析失败: 意外字符 '<<1>>' @<<2>>",
+   "text": "JSON parse failed: unexpected character '<<1>>' @<<2>>"
+  },
+  {
+   "zh": "JSON 解析失败: 数组内意外字符 '<<1>>' @<<2>>",
+   "text": "JSON parse failed: unexpected character '<<1>>' in array @<<2>>"
+  },
+  {
+   "zh": "JSON 解析失败: 期望 <<1>> @<<2>>",
+   "text": "JSON parse failed: expected <<1>> @<<2>>"
+  },
+  {
+   "zh": "JSON 解析失败: 期望字符串 @<<1>>",
+   "text": "JSON parse failed: expected string @<<1>>"
+  },
+  {
+   "zh": "JSON 解析失败: 未知转义 \\<<1>>",
+   "text": "JSON parse failed: unknown escape \\<<1>>"
+  },
+  {
+   "zh": "JSON 解析失败: 缺冒号 @<<1>>",
+   "text": "JSON parse failed: missing colon @<<1>>"
+  },
+  {
+   "zh": "JSON 解析失败: 非法数字 <<1>>",
+   "text": "JSON parse failed: invalid number <<1>>"
+  },
+  {
+   "zh": "Keystore 主密钥生成失败（strongBox=<<1>>）：<<2>>",
+   "text": "Keystore master key generation failed (strongBox=<<1>>): <<2>>"
+  },
+  {
+   "zh": "R3 没发出去：<<1>>",
+   "text": "R3 not sent: <<1>>"
+  },
+  {
+   "zh": "R3 请求 gamepad=<<1>> daemon=<<2>> ready=<<3>>",
+   "text": "R3 request gamepad=<<1>> daemon=<<2>> ready=<<3>>"
+  },
+  {
+   "zh": "Sky Studio 加密谱解密失败: 字符码越界 <<1>>",
+   "text": "Sky Studio encrypted sheet decryption failed: character code out of range <<1>>"
+  },
+  {
+   "zh": "TLS 证书 · <<1>>",
+   "text": "TLS certificate · <<1>>"
+  },
+  {
+   "zh": "UHID create 失败：<<1>>: <<2>>",
+   "text": "UHID create failed: <<1>>: <<2>>"
+  },
+  {
+   "zh": "UHID send 失败：<<1>>",
+   "text": "UHID send failed: <<1>>"
+  },
+  {
+   "zh": "UHID 失败，退回 uinput：<<1>>",
+   "text": "UHID failed, falling back to uinput: <<1>>"
+  },
+  {
+   "zh": "UHID/uinput 都失败：<<1>> / <<2>>",
+   "text": "Both UHID/uinput failed: <<1>> / <<2>>"
+  },
+  {
+   "zh": "a11y screenshot 失败 code=<<1>>，回退 shell 截图",
+   "text": "a11y screenshot failed code=<<1>>, falling back to shell screenshot"
+  },
+  {
+   "zh": "ack 超时 id=<<1>>",
+   "text": "ack timeout id=<<1>>"
+  },
+  {
+   "zh": "addStroke 失败 key=<<1>> <<2>>",
+   "text": "addStroke failed key=<<1>> <<2>>"
+  },
+  {
+   "zh": "addView(calib) 失败：<<1>>",
+   "text": "addView(calib) failed: <<1>>"
+  },
+  {
+   "zh": "addView(panel) 失败：<<1>>",
+   "text": "addView(panel) failed: <<1>>"
+  },
+  {
+   "zh": "api 不合法: <<1>>",
+   "text": "invalid api: <<1>>"
+  },
+  {
+   "zh": "auto: 像素 <<1>>x<<2>> getPixels=<<3>>ms detect=<<4>>ms ",
+   "text": "auto: pixel <<1>>x<<2>> getPixels=<<3>>ms detect=<<4>>ms"
+  },
+  {
+   "zh": "bz2 解不开：<<1>>",
+   "text": "bz2 decompression failed: <<1>>"
+  },
+  {
+   "zh": "config <<1>>x<<2>>：面板/小球/标定已重新贴合",
+   "text": "config <<1>>x<<2>>: panel/ball/calibration re-aligned"
+  },
+  {
+   "zh": "create 失败：<<1>>",
+   "text": "create failed: <<1>>"
+  },
+  {
+   "zh": "daemon 不可用（<<1>>），",
+   "text": "daemon unavailable (<<1>>),"
+  },
+  {
+   "zh": "dispatch 连续 <<1>> 次被拒，停止",
+   "text": "dispatch rejected <<1>> consecutive times, stopping"
+  },
+  {
+   "zh": "dispatch 重新缩放键位 -> <<1>>x<<2>>（base=<<3>>x<<4>>）",
+   "text": "dispatch rescaled key layout -> <<1>>x<<2>> (base=<<3>>x<<4>>)"
+  },
+  {
+   "zh": "display <<1>>x<<2>> 键位重新缩放",
+   "text": "display <<1>>x<<2>> key layout rescaled"
+  },
+  {
+   "zh": "gz 解不开：<<1>>",
+   "text": "gz unparsable: <<1>>"
+  },
+  {
+   "zh": "index page=<<1>> 解析 <<2>> 首（流式）",
+   "text": "index page=<<1>> parsed <<2>> items (streaming)"
+  },
+  {
+   "zh": "indexPageSize=<<1>>，首屏可能很慢，建议 200 左右",
+   "text": "indexPageSize=<<1>>, first screen may be slow, around 200 recommended"
+  },
+  {
+   "zh": "key ack 超时 id=<<1>>",
+   "text": "key ack timeout id=<<1>>"
+  },
+  {
+   "zh": "load libskykbd.so 失败：<<1>>: <<2>>",
+   "text": "Failed to load libskykbd.so: <<1>>: <<2>>"
+  },
+  {
+   "zh": "name 有 <<1>> 个字符，列表/页签可能被截断",
+   "text": "name has <<1>> characters, list/tab may be truncated"
+  },
+  {
+   "zh": "open 失败：<<1>>",
+   "text": "open failed: <<1>>"
+  },
+  {
+   "zh": "panelFocusable(<<1>>) 失败：<<2>>",
+   "text": "panelFocusable(<<1>>) failed: <<2>>"
+  },
+  {
+   "zh": "prepare <<1>> notes=<<2>>（等用户点播放）",
+   "text": "prepare <<1>> notes=<<2>> (waiting for user to press Play)"
+  },
+  {
+   "zh": "reader 结束：<<1>>",
+   "text": "reader ended: <<1>>"
+  },
+  {
+   "zh": "scan <<1>> 首 in <<2>>ms（缓存 <<3>> / 解析 <<4>>）",
+   "text": "scanned <<1>> items in <<2>>ms (cached <<3>> / parsed <<4>>)"
+  },
+  {
+   "zh": "scoreEncoding=<<1>>.scoreEncoding 时 scoreKey 不会生效",
+   "text": "scoreKey has no effect when scoreEncoding=<<1>>.scoreEncoding"
+  },
+  {
+   "zh": "scoreEncoding=<<1>>.scoreEncoding，但 scoreKey 和 key 都为空",
+   "text": "scoreEncoding=<<1>>.scoreEncoding, but both scoreKey and key are empty"
+  },
+  {
+   "zh": "su 超时 <<1>>ms（授权框没点？）",
+   "text": "su timeout <<1>>ms (authorization dialog not tapped?)"
+  },
+  {
+   "zh": "tar 读不下去：<<1>>",
+   "text": "tar unreadable: <<1>>"
+  },
+  {
+   "zh": "write 返回 <<1>> @ <<2>>ms",
+   "text": "write returned <<1>> @ <<2>>ms"
+  },
+  {
+   "zh": "zip 里没有 <<1>>",
+   "text": "<<1>> not found in zip"
+  },
+  {
+   "zh": "±<<1>>px ＝ 间距 × 0.5% × 倍率",
+   "text": "±<<1>>px = spacing × 0.5% × multiplier"
+  },
+  {
+   "zh": "· 时间 ±<<1>>ms · 按压 ±<<2>>ms",
+   "text": "· time ±<<1>>ms · press ±<<2>>ms"
+  },
+  {
+   "zh": "……还有 <<1>> 条没列",
+   "text": "…and <<1>> more not listed"
+  },
+  {
+   "zh": "「<<1>>」其实是 <<2>>，已跳过",
+   "text": "\"<<1>>\" is actually <<2>>, skipped"
+  },
+  {
+   "zh": "「<<1>>」加了密码。密码只在本机解包时用，不会上传。",
+   "text": "\"<<1>>\" has a password. The password is only used for local unpacking and will not be uploaded."
+  },
+  {
+   "zh": "「<<1>>」数据不完整",
+   "text": "\"<<1>>\" has incomplete data"
+  },
+  {
+   "zh": "「<<1>>」是空的",
+   "text": "\"<<1>>\" is empty"
+  },
+  {
+   "zh": "「<<1>>」有密码，要先输密码才能解开",
+   "text": "\"<<1>>\" has a password. Enter the password to unpack it."
+  },
+  {
+   "zh": "「<<1>>」有未保存的修改",
+   "text": "\"<<1>>\" has unsaved changes"
+  },
+  {
+   "zh": "「<<1>>」用了 AES 加密，应用里解不开；先解压成不加密的 zip 再来",
+   "text": "\"<<1>>\" uses AES encryption and cannot be unpacked in the app. Unzip it to an unencrypted zip first."
+  },
+  {
+   "zh": "「<<1>>」的压缩方式 <<2>> 解不开",
+   "text": "Compression method <<2>> in \"<<1>>\" cannot be unpacked"
+  },
+  {
+   "zh": "「<<1>>」里的 <<2>> 张图会一起删掉；桌面上已经添加的快捷方式不受影响。",
+   "text": "<<2>> images in \"<<1>>\" will be deleted together; existing shortcuts on the home screen are not affected."
+  },
+  {
+   "zh": "下载 <<1>> -> <<2>> (<<3>>B)",
+   "text": "Download <<1>> -> <<2>> (<<3>>B)"
+  },
+  {
+   "zh": "下载失败：<<1>>",
+   "text": "Download failed: <<1>>"
+  },
+  {
+   "zh": "下面只列前 <<1>> 条，还有 <<2>> 条没列出（数字见上面）",
+   "text": "Only the first <<1>> items are listed, with <<2>> more not shown (see count above)"
+  },
+  {
+   "zh": "不可用：<<1>>",
+   "text": "Unavailable: <<1>>"
+  },
+  {
+   "zh": "不支持的 scoreEncoding：<<1>>",
+   "text": "Unsupported scoreEncoding: <<1>>"
+  },
+  {
+   "zh": "不支持的位深 <<1>>",
+   "text": "Unsupported bit depth <<1>>"
+  },
+  {
+   "zh": "不是乐谱格式（.<<1>>）",
+   "text": "Not a sheet format (.<<1>>)"
+  },
+  {
+   "zh": "不是合法正则：<<1>>",
+   "text": "Not a valid regex: <<1>>"
+  },
+  {
+   "zh": "不是合法的 JSON：<<1>>",
+   "text": "Not valid JSON: <<1>>"
+  },
+  {
+   "zh": "不是标量 @<<1>>",
+   "text": "Not a scalar @<<1>>"
+  },
+  {
+   "zh": "丢弃 <<1>> 个越界键位",
+   "text": "Discarded <<1>> out-of-range key positions"
+  },
+  {
+   "zh": "乐器_<<1>>",
+   "text": "Instrument_<<1>>"
+  },
+  {
+   "zh": "乐器插件目录迁移失败：<<1>>",
+   "text": "Failed to migrate instrument plugin directory: <<1>>"
+  },
+  {
+   "zh": "云曲库读取失败：<<1>>",
+   "text": "Failed to read Cloud Library: <<1>>"
+  },
+  {
+   "zh": "云端曲库读取失败：<<1>>",
+   "text": "Failed to read cloud library: <<1>>"
+  },
+  {
+   "zh": "会移动到 <<1>> 子目录，文件本身不会被删除。",
+   "text": "Will be moved to the <<1>> subdirectory. The file itself will not be deleted."
+  },
+  {
+   "zh": "会移动到 <<1>> 子目录，曲库列表里不再出现。文件本身不会被删除。",
+   "text": "Will be moved to the <<1>> subdirectory and no longer appear in the library list. The file itself will not be deleted."
+  },
+  {
+   "zh": "保存失败：<<1>>",
+   "text": "Save failed: <<1>>"
+  },
+  {
+   "zh": "先标定 <<1>> 个琴键位置",
+   "text": "First calibrate <<1>> key positions"
+  },
+  {
+   "zh": "全部 <<1>>",
+   "text": "All <<1>>"
+  },
+  {
+   "zh": "全部挪到「<<1>>」目录",
+   "text": "Move all to \"<<1>>\" directory"
+  },
+  {
+   "zh": "共 <<1>> 个文件",
+   "text": "<<1>> files in total"
+  },
+  {
+   "zh": "共 <<1>> 份，越靠上越新",
+   "text": "<<1>> items in total, newest at the top"
+  },
+  {
+   "zh": "共 <<1>> 套",
+   "text": "<<1>> sets in total"
+  },
+  {
+   "zh": "共 <<1>> 套 · 可在设置里导入更多",
+   "text": "<<1>> sets in total · Import more in Settings"
+  },
+  {
+   "zh": "共 <<1>> 首",
+   "text": "<<1>> songs in total"
+  },
+  {
+   "zh": "内置 <<1>> 套 · 已导入 <<2>> 套",
+   "text": "Built-in <<1>> sets · Imported <<2>> sets"
+  },
+  {
+   "zh": "内置方案：<<1>>（复制后可改）",
+   "text": "Built-in layout: <<1>> (editable after copying)"
+  },
+  {
+   "zh": "再点 <<1>> 次进入调试设置",
+   "text": "Tap <<1>> more times to enter debug settings"
+  },
+  {
+   "zh": "写不出来 <<1>>: <<2>>",
+   "text": "Unable to write <<1>>: <<2>>"
+  },
+  {
+   "zh": "写不进去，这次改存到 <<1>>",
+   "text": "Unable to write. Saved to <<1>> instead this time"
+  },
+  {
+   "zh": "写入云曲库失败：<<1>>",
+   "text": "Failed to write to Cloud Library: <<1>>"
+  },
+  {
+   "zh": "写入失败：<<1>>",
+   "text": "Write failed: <<1>>"
+  },
+  {
+   "zh": "列数要是 1..<<1>>",
+   "text": "Columns must be 1..<<1>>"
+  },
+  {
+   "zh": "删除「<<1>>」？",
+   "text": "Delete \"<<1>>\"?"
+  },
+  {
+   "zh": "加载更多失败：<<1>>",
+   "text": "Failed to load more: <<1>>"
+  },
+  {
+   "zh": "加载更多搜索结果（已显示 <<1>> 首）",
+   "text": "Load more results (<<1>> shown)"
+  },
+  {
+   "zh": "加载更多（已显示 <<1>> 首）",
+   "text": "Load more (<<1>> shown)"
+  },
+  {
+   "zh": "包里有 <<1>> 条、解开约 <<2>>MB，",
+   "text": "Package contains <<1>> items, extracts about <<2>>MB,"
+  },
+  {
+   "zh": "匹配 <<1>> / <<2>> 首",
+   "text": "Matched <<1>> / <<2>> sheets"
+  },
+  {
+   "zh": "压缩包太大：超过 <<1>> 条上限",
+   "text": "Archive too large: exceeds <<1>> item limit"
+  },
+  {
+   "zh": "压缩包损坏：<<1>>",
+   "text": "Archive corrupted: <<1>>"
+  },
+  {
+   "zh": "压缩包读不下去：<<1>>",
+   "text": "Cannot read archive: <<1>>"
+  },
+  {
+   "zh": "压缩包里有可疑路径「<<1>>」，解包可能写到别的地方",
+   "text": "Suspicious path \"<<1>>\" in archive; extraction may write elsewhere"
+  },
+  {
+   "zh": "压缩包里条目太多（<<1>> 个，这次的包上限 <<2>> 个）",
+   "text": "Too many entries in archive (<<1>>, limit for this archive is <<2>>)"
+  },
+  {
+   "zh": "压缩比 <<1>>:1，疑似压缩炸弹",
+   "text": "Compression ratio <<1>>:1, possible zip bomb"
+  },
+  {
+   "zh": "只识别到 <<1>>/<<2>> 个键，先手动补点",
+   "text": "Only <<1>>/<<2>> keys detected; add some manually first"
+  },
+  {
+   "zh": "可用 <<1>> / <<2>> MB",
+   "text": "Available <<1>> / <<2>> MB"
+  },
+  {
+   "zh": "可选文件 <<1>> 个",
+   "text": "<<1>> optional files"
+  },
+  {
+   "zh": "启动失败：<<1>>",
+   "text": "Launch failed: <<1>>"
+  },
+  {
+   "zh": "响应超过 <<1>>MB",
+   "text": "Response exceeds <<1>>MB"
+  },
+  {
+   "zh": "响应里没有字段「<<1>>」",
+   "text": "Response missing field \"<<1>>\""
+  },
+  {
+   "zh": "回退无障碍：<<1>>",
+   "text": "Rollback accessibility: <<1>>"
+  },
+  {
+   "zh": "图标 <<1>>",
+   "text": "Icon <<1>>"
+  },
+  {
+   "zh": "填绝对路径，例如 <<1>>",
+   "text": "Enter absolute path, e.g. <<1>>"
+  },
+  {
+   "zh": "处理出错：<<1>>",
+   "text": "Processing error: <<1>>"
+  },
+  {
+   "zh": "多余内容 @<<1>>",
+   "text": "Extra content @<<1>>"
+  },
+  {
+   "zh": "字符串越界 <<1>>",
+   "text": "String out of bounds <<1>>"
+  },
+  {
+   "zh": "字符串里有控制字符 @<<1>>",
+   "text": "Control character in string @<<1>>"
+  },
+  {
+   "zh": "存到 <<1>>",
+   "text": "Save to <<1>>"
+  },
+  {
+   "zh": "安全：<<1>>",
+   "text": "Security: <<1>>"
+  },
+  {
+   "zh": "安装失败：<<1>>",
+   "text": "Install failed: <<1>>"
+  },
+  {
+   "zh": "完成 <<1>> 首",
+   "text": "Completed <<1>> songs"
+  },
+  {
+   "zh": "客户端证书导入失败：<<1>>",
+   "text": "Client certificate import failed: <<1>>"
+  },
+  {
+   "zh": "密码不对或者数据坏了：<<1>>",
+   "text": "Incorrect password or corrupted data: <<1>>"
+  },
+  {
+   "zh": "密码不对，解不开「<<1>>」",
+   "text": "Incorrect password, cannot decrypt \"<<1>>\""
+  },
+  {
+   "zh": "密钥与「<<1>>」不匹配：<<2>>",
+   "text": "Key does not match \"<<1>>\": <<2>>"
+  },
+  {
+   "zh": "密钥保存失败：<<1>>",
+   "text": "Key save failed: <<1>>"
+  },
+  {
+   "zh": "密钥已保存，但暂时无法验证：<<1>>",
+   "text": "Key saved, but cannot verify yet: <<1>>"
+  },
+  {
+   "zh": "密钥未保存：<<1>>",
+   "text": "Key not saved: <<1>>"
+  },
+  {
+   "zh": "对象缺少 , 或 } @<<1>>",
+   "text": "Object missing , or } @<<1>>"
+  },
+  {
+   "zh": "导入 <<1>> 套，失败 <<2>> 个",
+   "text": "Imported <<1>> sets, <<2>> failed"
+  },
+  {
+   "zh": "导入 <<1>> 套：",
+   "text": "Imported <<1>> sets:"
+  },
+  {
+   "zh": "导入失败：<<1>>",
+   "text": "Import failed: <<1>>"
+  },
+  {
+   "zh": "导入完成：<<1>> 套音色（含大包里的一次多套）",
+   "text": "Import complete: <<1>> tones (including multiple sets from a bundle)"
+  },
+  {
+   "zh": "导入完成：进库 <<1>> 首",
+   "text": "Import complete: <<1>> songs added to library"
+  },
+  {
+   "zh": "导入明细-<<1>>.txt",
+   "text": "Import details-<<1>>.txt"
+  },
+  {
+   "zh": "层2 <<1>>",
+   "text": "Layer 2 <<1>>"
+  },
+  {
+   "zh": "已下载，但打开预览失败：<<1>>",
+   "text": "Downloaded, but preview failed to open: <<1>>"
+  },
+  {
+   "zh": "已下载，点播放开始「<<1>>」",
+   "text": "Downloaded. Tap Play to start \"<<1>>\""
+  },
+  {
+   "zh": "已保存 <<1>>",
+   "text": "Saved <<1>>"
+  },
+  {
+   "zh": "已保存 <<1>> 个坐标",
+   "text": "Saved <<1>> coordinates"
+  },
+  {
+   "zh": "已保存 <<1>>（UTF-16LE）",
+   "text": "Saved <<1>> (UTF-16LE)"
+  },
+  {
+   "zh": "已关闭<<1>>，回到无障碍手势",
+   "text": "Closed <<1>>, returned to accessibility gestures"
+  },
+  {
+   "zh": "已删除 <<1>>",
+   "text": "Deleted <<1>>"
+  },
+  {
+   "zh": "已回退到 <<1>>",
+   "text": "Reverted to <<1>>"
+  },
+  {
+   "zh": "已安装 <<1>> 个；按需下载到 Sky音乐/云曲库/",
+   "text": "Installed <<1>>; download as needed to Sky Music/Cloud Library/"
+  },
+  {
+   "zh": "已安装「<<1>>」",
+   "text": "Installed \"<<1>>\""
+  },
+  {
+   "zh": "已安装插件 <<1>> (<<2>>)，密钥校验=<<3>>",
+   "text": "Installed plugin <<1>> (<<2>>), key check=<<3>>"
+  },
+  {
+   "zh": "已导入 <<1>> 个图标",
+   "text": "Imported <<1>> icons"
+  },
+  {
+   "zh": "已导入 <<1>> 个文件",
+   "text": "Imported <<1>> files"
+  },
+  {
+   "zh": "已导入 <<1>> 套音色",
+   "text": "Imported <<1>> tones"
+  },
+  {
+   "zh": "已导入 <<1>> 套：",
+   "text": "Imported <<1>> sets:"
+  },
+  {
+   "zh": "已导入 <<1>>（<<2>> 个采样）",
+   "text": "Imported <<1>> (<<2>> samples)"
+  },
+  {
+   "zh": "已导入音色 <<1>>（<<2>> 个采样）",
+   "text": "Imported tone <<1>> (<<2>> samples)"
+  },
+  {
+   "zh": "已导出到 <<1>>",
+   "text": "Exported to <<1>>"
+  },
+  {
+   "zh": "已扫描 <<1>> / <<2>>",
+   "text": "Scanned <<1>> / <<2>>"
+  },
+  {
+   "zh": "已挪走 <<1>> 个文件到「无法解析」",
+   "text": "Moved <<1>> files to Unparsable"
+  },
+  {
+   "zh": "已收藏 <<1>> 首",
+   "text": "Added <<1>> to Favorites"
+  },
+  {
+   "zh": "已清理<<1>>",
+   "text": "Cleaned <<1>>"
+  },
+  {
+   "zh": "已经数到 <<1>> 条还没数完，超过了默认上限 <<2>> 条。",
+   "text": "Counted <<1>> items and still not finished, exceeding the default limit of <<2>> items."
+  },
+  {
+   "zh": "已获得全部文件访问权限，重试 <<1>> 个之前 EACCES 的谱面",
+   "text": "Full file access granted, retrying <<1>> sheets that previously had EACCES"
+  },
+  {
+   "zh": "已载入 <<1>> · <<2>> 音符",
+   "text": "Loaded <<1>> · <<2>> notes"
+  },
+  {
+   "zh": "已通过 <<1>> 开启演奏服务",
+   "text": "Playback service started via <<1>>"
+  },
+  {
+   "zh": "应用堆 <<1>>MB / <<2>>MB · 系统可用 <<3>>MB",
+   "text": "App heap <<1>>MB / <<2>>MB · System available <<3>>MB"
+  },
+  {
+   "zh": "建议漂移 ±<<1>>px",
+   "text": "Suggested offset ±<<1>>px"
+  },
+  {
+   "zh": "开启后游戏会识别成 <<1>>；进游戏要重新打开乐器，琴键才会显示手柄提示。",
+   "text": "When enabled, the game will recognize it as <<1>>; reopen the instrument in game for key hints to appear."
+  },
+  {
+   "zh": "异常 <<1>>: <<2>> @ <<3>>ms",
+   "text": "Error <<1>>: <<2>> @ <<3>>ms"
+  },
+  {
+   "zh": "引擎：<<1>> (<<2>>)",
+   "text": "Engine: <<1>> (<<2>>)"
+  },
+  {
+   "zh": "当前走 <<1>>，无障碍服务未参与",
+   "text": "Currently using <<1>>, Accessibility service not involved"
+  },
+  {
+   "zh": "当前键盘方案是 <<1>> 键，和谱面的 <<2>> 键不一致",
+   "text": "Current keyboard layout is <<1>> keys, which does not match the sheet's <<2>> keys"
+  },
+  {
+   "zh": "当前：<<1>>",
+   "text": "Current: <<1>>"
+  },
+  {
+   "zh": "当前：<<1>>。选另一个物理键；重复目标会和当前音对调。",
+   "text": "Current: <<1>>. Select another physical key; the duplicate target will swap with the current note."
+  },
+  {
+   "zh": "悬浮窗已开启（<<1>>）",
+   "text": "Overlay enabled (<<1>>)"
+  },
+  {
+   "zh": "意外结束 @<<1>>",
+   "text": "Unexpected exit @<<1>>"
+  },
+  {
+   "zh": "截图失败：<<1>>",
+   "text": "Screenshot failed: <<1>>"
+  },
+  {
+   "zh": "截图文件没内容（<<1>> B，<<2>>）",
+   "text": "Screenshot file is empty (<<1>> B, <<2>>)"
+  },
+  {
+   "zh": "截图解码失败（<<1>> B，<<2>>）",
+   "text": "Screenshot decode failed (<<1>> B, <<2>>)"
+  },
+  {
+   "zh": "手柄 create 失败：<<1>>: <<2>>",
+   "text": "Gamepad create failed: <<1>>: <<2>>"
+  },
+  {
+   "zh": "手柄 send 失败：<<1>>",
+   "text": "Gamepad send failed: <<1>>"
+  },
+  {
+   "zh": "手柄模式只支持 15 键谱面，这首是 <<1>> 键",
+   "text": "Gamepad mode only supports 15-key sheets, this one has <<1>> keys"
+  },
+  {
+   "zh": "打开失败：<<1>>",
+   "text": "Open failed: <<1>>"
+  },
+  {
+   "zh": "按键映射 · <<1>> 个音",
+   "text": "Key mapping · <<1>> notes"
+  },
+  {
+   "zh": "按顺序点 <<1>> 个琴键，点满自动保存",
+   "text": "Tap <<1>> keys in order, auto-save when complete"
+  },
+  {
+   "zh": "挑一首来改 · <<1>> 个文件",
+   "text": "Pick one to edit · <<1>> files"
+  },
+  {
+   "zh": "挪不动 <<1>>",
+   "text": "Cannot move <<1>>"
+  },
+  {
+   "zh": "挪走 <<1>> 个，<<2>> 个失败",
+   "text": "Moved <<1>>, <<2>> failed"
+  },
+  {
+   "zh": "挪走「<<1>>」？",
+   "text": "Move \"<<1>>\"?"
+  },
+  {
+   "zh": "挪走全部 <<1>> 个文件？",
+   "text": "Move all <<1>> files?"
+  },
+  {
+   "zh": "插件 <<1>> 密钥迁移后清理失败：<<2>>",
+   "text": "Plugin <<1>> key migration cleanup failed: <<2>>"
+  },
+  {
+   "zh": "插件 <<1>> 的 TLS 配置加载失败：<<2>>",
+   "text": "Plugin <<1>> TLS config load failed: <<2>>"
+  },
+  {
+   "zh": "插件 <<1>> 的密钥仓不可用，暂保留明文",
+   "text": "Plugin <<1>> keystore unavailable, keeping plaintext for now"
+  },
+  {
+   "zh": "插件 <<1>> 的密钥保存失败：<<2>>",
+   "text": "Plugin <<1>> key save failed: <<2>>"
+  },
+  {
+   "zh": "插件 <<1>> 的密钥校验未通过：<<2>>",
+   "text": "Key verification failed for plugin <<1>>: <<2>>"
+  },
+  {
+   "zh": "插件 <<1>> 的密钥读取失败：<<2>>",
+   "text": "Failed to read key for plugin <<1>>: <<2>>"
+  },
+  {
+   "zh": "插件 <<1>> 的鉴权密钥已更新",
+   "text": "Auth key updated for plugin <<1>>"
+  },
+  {
+   "zh": "插件内置 CA 无效：<<1>>",
+   "text": "Built-in CA invalid for plugin: <<1>>"
+  },
+  {
+   "zh": "插件导入失败：<<1>>",
+   "text": "Plugin import failed: <<1>>"
+  },
+  {
+   "zh": "插件目录里有 <<1>> 个包",
+   "text": "<<1>> packages in plugin directory"
+  },
+  {
+   "zh": "插件目录：<<1>>\n",
+   "text": "Plugin directory: <<1>>\n"
+  },
+  {
+   "zh": "插件读取失败 <<1>>: <<2>>",
+   "text": "Plugin read failed <<1>>: <<2>>"
+  },
+  {
+   "zh": "搜索到 <<1>> 首",
+   "text": "Found <<1>> songs"
+  },
+  {
+   "zh": "播放中 · <<1>>",
+   "text": "Playing · <<1>>"
+  },
+  {
+   "zh": "播放失败：<<1>>",
+   "text": "Playback failed: <<1>>"
+  },
+  {
+   "zh": "播放结束：<<1>>ms",
+   "text": "Playback finished: <<1>>ms"
+  },
+  {
+   "zh": "收藏 <<1>>",
+   "text": "Favorite <<1>>"
+  },
+  {
+   "zh": "收藏 <<1>> 首",
+   "text": "Favorite <<1>> songs"
+  },
+  {
+   "zh": "放到 <<1>>/ 里从上面导入。导入后的采样只在本机，不联网。",
+   "text": "Place in <<1>>/ to import from above. Imported samples stay on this device and are not uploaded."
+  },
+  {
+   "zh": "数组缺少 , 或 ] @<<1>>",
+   "text": "Array missing , or ] @<<1>>"
+  },
+  {
+   "zh": "文件太大：<<1>>MB，上限 <<2>>MB",
+   "text": "File too large: <<1>>MB, limit <<2>>MB"
+  },
+  {
+   "zh": "文件超过 <<1>>MB",
+   "text": "File exceeds <<1>>MB"
+  },
+  {
+   "zh": "方格谱没有 bpm 信息，按 <<1>> 处理",
+   "text": "Grid sheet has no bpm info, using <<1>>"
+  },
+  {
+   "zh": "方框标定 · <<1>> 键",
+   "text": "Key calibration · <<1>> keys"
+  },
+  {
+   "zh": "无法显示标定浮层：<<1>>",
+   "text": "Unable to show calibration overlay: <<1>>"
+  },
+  {
+   "zh": "无法解析：<<1>>",
+   "text": "Unparsable: <<1>>"
+  },
+  {
+   "zh": "无法识别的格 token: '<<1>>' (第 <<2>> 个)",
+   "text": "Unrecognized grid token: '<<1>>' (the <<2>> one)"
+  },
+  {
+   "zh": "无法识别的谱面格式：<<1>>",
+   "text": "Unrecognized sheet format: <<1>>"
+  },
+  {
+   "zh": "时间轴 ±<<1>>ms、按压 ±<<2>>ms、落点 ±<<3>>px 随机",
+   "text": "Timeline ±<<1>>ms, press ±<<2>>ms, landing ±<<3>>px random"
+  },
+  {
+   "zh": "明细：<<1>>（就在曲库目录旁边，每条都带原因）",
+   "text": "Details: <<1>> (right next to the library folder, each with a reason)"
+  },
+  {
+   "zh": "暂时无法验证：<<1>>",
+   "text": "Unable to verify for now: <<1>>"
+  },
+  {
+   "zh": "曲库已从 <<1>> 迁到 <<2>>",
+   "text": "Library moved from <<1>> to <<2>>"
+  },
+  {
+   "zh": "曲库已刷新：<<1>> 首",
+   "text": "Library refreshed: <<1>> sheets"
+  },
+  {
+   "zh": "曲库改名失败，继续用 <<1>>",
+   "text": "Library rename failed, continuing with <<1>>"
+  },
+  {
+   "zh": "最多 <<1>> 张",
+   "text": "Up to <<1>> sheets"
+  },
+  {
+   "zh": "有密码，「<<1>>」要先输密码才能解开",
+   "text": "Password protected, \"<<1>>\" requires a password to unlock"
+  },
+  {
+   "zh": "服务组件：<<1>>",
+   "text": "Service component: <<1>>"
+  },
+  {
+   "zh": "期望 '\"' @<<1>>",
+   "text": "Expected '\"' @<<1>>"
+  },
+  {
+   "zh": "期望 '<<1>>' @<<2>>",
+   "text": "Expected '<<1>>' @<<2>>"
+  },
+  {
+   "zh": "期望 <<1>> @<<2>>",
+   "text": "Expected <<1>> @<<2>>"
+  },
+  {
+   "zh": "未知取值「<<1>>」，回落成「<<2>>」",
+   "text": "Unknown value \"<<1>>\", falling back to \"<<2>>\""
+  },
+  {
+   "zh": "未知的二进制版本 <<1>>",
+   "text": "Unknown binary version <<1>>"
+  },
+  {
+   "zh": "未知转义 \\<<1>>",
+   "text": "Unknown escape \\<<1>>"
+  },
+  {
+   "zh": "本地 <<1>>",
+   "text": "Local <<1>>"
+  },
+  {
+   "zh": "正在下载「<<1>>」…",
+   "text": "Downloading \"<<1>>\"…"
+  },
+  {
+   "zh": "正在导入 <<1>>/<<2>>",
+   "text": "Importing <<1>>/<<2>>"
+  },
+  {
+   "zh": "正在导入 <<1>>/<<2>> · <<3>>",
+   "text": "Importing <<1>>/<<2>> · <<3>>"
+  },
+  {
+   "zh": "正在导入 · 已处理 <<1>> 首",
+   "text": "Importing · <<1>> processed"
+  },
+  {
+   "zh": "正在导入 · 已处理 <<1>> 首 · <<2>>",
+   "text": "Importing · <<1>> processed · <<2>>"
+  },
+  {
+   "zh": "正在弹「<<1>>」",
+   "text": "Playing \"<<1>>\""
+  },
+  {
+   "zh": "正在检查 <<1>>…",
+   "text": "Checking <<1>>…"
+  },
+  {
+   "zh": "正在注入 <<1>> 个音…",
+   "text": "Injecting <<1>> notes…"
+  },
+  {
+   "zh": "正在自检「<<1>>」…",
+   "text": "Self-checking \"<<1>>\"…"
+  },
+  {
+   "zh": "正在读取乐谱目录… <<1>> / <<2>>",
+   "text": "Reading sheet directory… <<1>> / <<2>>"
+  },
+  {
+   "zh": "正在转换 <<1>> …",
+   "text": "Converting <<1>>…"
+  },
+  {
+   "zh": "每页 <<1>> 格",
+   "text": "<<1>> cells per page"
+  },
+  {
+   "zh": "没有匹配「<<1>>」的曲名",
+   "text": "No song title matches \"<<1>>\""
+  },
+  {
+   "zh": "没有匹配「<<1>>」的谱面",
+   "text": "No sheet matches \"<<1>>\""
+  },
+  {
+   "zh": "没能导入：<<1>>",
+   "text": "Could not import: <<1>>"
+  },
+  {
+   "zh": "注入进程起不来：<<1>>",
+   "text": "Injection process failed to start: <<1>>"
+  },
+  {
+   "zh": "注入：<<1>> · Shizuku=<<2>> · root=<<3>>",
+   "text": "Injection: <<1>> · Shizuku=<<2>> · root=<<3>>"
+  },
+  {
+   "zh": "清理<<1>>？",
+   "text": "Clear <<1>>?"
+  },
+  {
+   "zh": "演奏服务（<<1>>）",
+   "text": "Playback service (<<1>>)"
+  },
+  {
+   "zh": "演完 <<1>>ms / <<2>> 音符",
+   "text": "Played <<1>>ms / <<2>> notes"
+  },
+  {
+   "zh": "看不懂这个压缩包：<<1>>",
+   "text": "Cannot read this archive: <<1>>"
+  },
+  {
+   "zh": "第 <<1>> / <<2>> 格",
+   "text": "Cell <<1>> / <<2>>"
+  },
+  {
+   "zh": "第 <<1>> 排第 <<2>> 个琴键",
+   "text": "Row <<1>>, key <<2>>"
+  },
+  {
+   "zh": "第 <<1>> 格",
+   "text": "Cell <<1>>"
+  },
+  {
+   "zh": "第 <<1>> 音",
+   "text": "Note <<1>>"
+  },
+  {
+   "zh": "第 <<1>> 页 · 拖动=跳格",
+   "text": "Page <<1>> · Drag to jump"
+  },
+  {
+   "zh": "第 <<1>>/<<2>> 页",
+   "text": "Page <<1>>/<<2>>"
+  },
+  {
+   "zh": "第 <<1>>–",
+   "text": "Page <<1>>–"
+  },
+  {
+   "zh": "系统不让截图（<<1>>），",
+   "text": "System blocked screenshot (<<1>>),"
+  },
+  {
+   "zh": "索引写入失败：<<1>>",
+   "text": "Index write failed: <<1>>"
+  },
+  {
+   "zh": "索引字段「<<1>>」不是数组",
+   "text": "Index field \"<<1>>\" is not an array"
+  },
+  {
+   "zh": "索引格式已升级为 SKYIDX3（旧格式 v<<1>>）",
+   "text": "Index format upgraded to SKYIDX3 (old format v<<1>>)"
+  },
+  {
+   "zh": "索引版本 <<1>> -> <<2>>：重扫 <<3>> 个转换源、",
+   "text": "Index version <<1>> -> <<2>>: rescanning <<3>> conversion sources,"
+  },
+  {
+   "zh": "索引读取 <<1>> 条 in <<2>>ms（读盘 <<3>>ms · 解析 <<4>>ms · <<5>>KB · v<<6>>）",
+   "text": "Index read <<1>> entries in <<2>>ms (disk <<3>>ms · parse <<4>>ms · <<5>>KB · v<<6>>)"
+  },
+  {
+   "zh": "索引读取失败：<<1>>",
+   "text": "Index read failed: <<1>>"
+  },
+  {
+   "zh": "索引路径已从 <<1>> 迁到 <<2>>",
+   "text": "Index path migrated from <<1>> to <<2>>"
+  },
+  {
+   "zh": "索引路径迁移失败：<<1>>",
+   "text": "Index path migration failed: <<1>>"
+  },
+  {
+   "zh": "线程退出 @ <<1>>ms（谱面最后一个音符 <<2>>ms）",
+   "text": "Thread exited @ <<1>>ms (last sheet note <<2>>ms)"
+  },
+  {
+   "zh": "自定义 <<1>> 键",
+   "text": "Custom <<1>> keys"
+  },
+  {
+   "zh": "自定义 <<1>> 键，已保存 <<2>> 个坐标",
+   "text": "Custom <<1>> keys, saved <<2>> coordinates"
+  },
+  {
+   "zh": "自检 <<1>>: errors=<<2>> warnings=<<3>>",
+   "text": "Self-check <<1>>: errors=<<2>> warnings=<<3>>"
+  },
+  {
+   "zh": "色相 <<1>>° · 饱和 <<2>>% · 明度 <<3>>%",
+   "text": "Hue <<1>>° · Saturation <<2>>% · Lightness <<3>>%"
+  },
+  {
+   "zh": "萤火琴匣 <<1>>",
+   "text": "Skyfire <<1>>"
+  },
+  {
+   "zh": "萤火琴匣 <<1>> (<<2>>)",
+   "text": "Skyfire <<1>> (<<2>>)"
+  },
+  {
+   "zh": "虚拟手柄/UHID（15 键 · <<1>>）",
+   "text": "Virtual gamepad/UHID (15 keys · <<1>>)"
+  },
+  {
+   "zh": "虚拟键盘/UHID（<<1>> 键 · <<2>>）",
+   "text": "Virtual keyboard/UHID (<<1>> keys · <<2>>)"
+  },
+  {
+   "zh": "虚拟键盘/uinput（<<1>> 键 · <<2>>）",
+   "text": "Virtual keyboard/uinput (<<1>> keys · <<2>>)"
+  },
+  {
+   "zh": "被服务器拒绝：<<1>>",
+   "text": "Rejected by server: <<1>>"
+  },
+  {
+   "zh": "解开后超过 <<1>>MB 上限",
+   "text": "Exceeds <<1>>MB limit after extraction"
+  },
+  {
+   "zh": "解析不了：<<1>>（原件已放进「<<2>>」）",
+   "text": "Unparsable: <<1>> (original placed in \"<<2>>\")"
+  },
+  {
+   "zh": "计数越界 <<1>>",
+   "text": "Count out of bounds <<1>>"
+  },
+  {
+   "zh": "认不出 <<1>>，转不成 txt",
+   "text": "Cannot recognize <<1>>, cannot convert to txt"
+  },
+  {
+   "zh": "认不出来 <<1>>: <<2>>",
+   "text": "Cannot recognize <<1>>: <<2>>"
+  },
+  {
+   "zh": "设备：<<1>> <<2>>",
+   "text": "Device: <<1>> <<2>>"
+  },
+  {
+   "zh": "识别到 <<1>>",
+   "text": "Detected <<1>>"
+  },
+  {
+   "zh": "试听失败：<<1>>",
+   "text": "Preview failed: <<1>>"
+  },
+  {
+   "zh": "请阅读完（<<1>>s）",
+   "text": "Please finish reading (<<1>>s)"
+  },
+  {
+   "zh": "读不出来：<<1>>",
+   "text": "Cannot read: <<1>>"
+  },
+  {
+   "zh": "读取中 <<1>>/<<2>>",
+   "text": "Loading <<1>>/<<2>>"
+  },
+  {
+   "zh": "谱面有 <<1>> 个音符无法解析或超出 32 键范围，播放时会跳过",
+   "text": "Sheet has <<1>> notes that cannot be parsed or exceed 32-key range, will be skipped during playback"
+  },
+  {
+   "zh": "谱面解密失败：<<1>>",
+   "text": "Sheet decryption failed: <<1>>"
+  },
+  {
+   "zh": "谱面读取失败：<<1>>",
+   "text": "Failed to load sheet: <<1>>"
+  },
+  {
+   "zh": "谱面需要 <<1>> 键，当前方案只有 <<2>> 键，超出的 <<3>> 个音会跳过",
+   "text": "Sheet needs <<1>> keys, current layout only has <<2>>; <<3>> extra notes will be skipped"
+  },
+  {
+   "zh": "贴纸 <<1>>",
+   "text": "Sticker <<1>>"
+  },
+  {
+   "zh": "起不来：<<1>>",
+   "text": "Could not start: <<1>>"
+  },
+  {
+   "zh": "跳过 <<1>> 条非法音符",
+   "text": "Skipped <<1>> invalid notes"
+  },
+  {
+   "zh": "跳过 <<1>>（不是琴谱脚本）",
+   "text": "Skipped <<1>> (not a sheet script)"
+  },
+  {
+   "zh": "跳过加密或损坏条目: <<1>>",
+   "text": "Skipped encrypted or corrupted entry: <<1>>"
+  },
+  {
+   "zh": "转了 <<1>> 首，<<2>> 个没认出来",
+   "text": "Converted <<1>> sheets, <<2>> unrecognized"
+  },
+  {
+   "zh": "转了 <<1>> 首，已放进转换输出",
+   "text": "Converted <<1>> sheets, placed in conversion output"
+  },
+  {
+   "zh": "转换结果会放到「<<1>>」",
+   "text": "Conversion results will be placed in \"<<1>>\""
+  },
+  {
+   "zh": "转换结果重新放进 <<1>>",
+   "text": "Conversion results placed back in <<1>>"
+  },
+  {
+   "zh": "返回 <<1>> 条",
+   "text": "Returned <<1>> entries"
+  },
+  {
+   "zh": "还差 <<1>> 项",
+   "text": "<<1>> items remaining"
+  },
+  {
+   "zh": "这个包 <<1>>MB，",
+   "text": "This package is <<1>> MB,"
+  },
+  {
+   "zh": "这个包 <<1>>MB，超过本次 <<2>>MB 上限",
+   "text": "This package is <<1>> MB, exceeding the <<2>> MB limit"
+  },
+  {
+   "zh": "这个包有 <<1>> 条，超过本次 <<2>> 条上限",
+   "text": "This package has <<1>> entries, exceeding the <<2>> entry limit"
+  },
+  {
+   "zh": "这个包没导完：<<1>>",
+   "text": "This package was not fully imported: <<1>>"
+  },
+  {
+   "zh": "这些占位符不会被替换：<<1>>",
+   "text": "These placeholders will not be replaced: <<1>>"
+  },
+  {
+   "zh": "这其实是 <<1>>，不是乐谱",
+   "text": "This is actually <<1>>, not a sheet"
+  },
+  {
+   "zh": "通用引擎 · <<1>>",
+   "text": "Generic engine · <<1>>"
+  },
+  {
+   "zh": "通用引擎 · <<1>> · <<2>> 首",
+   "text": "General engine · <<1>> · <<2>> songs"
+  },
+  {
+   "zh": "通过（<<1>>）",
+   "text": "Pass (<<1>>)"
+  },
+  {
+   "zh": "里面夹着网页脚本（<<1>>），不当谱面处理",
+   "text": "Contains a web script (<<1>>), not treated as a sheet"
+  },
+  {
+   "zh": "键 <<1>>×<<2>>px · 间距 <<3>>px · ",
+   "text": "Key <<1>>×<<2>>px · spacing <<3>>px · "
+  },
+  {
+   "zh": "键位保存失败：<<1>>",
+   "text": "Key layout save failed: <<1>>"
+  },
+  {
+   "zh": "键位已保存（<<1>> 键）",
+   "text": "Key layout saved (<<1>> keys)"
+  },
+  {
+   "zh": "键位已保存（<<1>> 键，平均 <<2>>×<<3>>px）",
+   "text": "Key layout saved (<<1>> keys, average <<2>>×<<3>>px)"
+  },
+  {
+   "zh": "键位已导入（<<1>> 键）",
+   "text": "Key layout imported (<<1>> keys)"
+  },
+  {
+   "zh": "键位还没标定完整（<<1>>/<<2>>）",
+   "text": "Key layout not fully calibrated (<<1>>/<<2>>)"
+  },
+  {
+   "zh": "键必须是字符串 @<<1>>",
+   "text": "Key must be a string @<<1>>"
+  },
+  {
+   "zh": "键数要是 1..<<1>>",
+   "text": "Key count must be 1..<<1>>"
+  },
+  {
+   "zh": "键盘/手柄模式：落点漂移无效；时间 ±<<1>>ms、按压 ±<<2>>ms 仍生效",
+   "text": "Keyboard/gamepad mode: landing drift has no effect; time ±<<1>>ms and press ±<<2>>ms still apply"
+  },
+  {
+   "zh": "键盘后端：<<1>>（下次开启生效）",
+   "text": "Keyboard backend: <<1>> (takes effect next launch)"
+  },
+  {
+   "zh": "键盘方案「<<1>>」还有键没设置",
+   "text": "Keyboard layout \"<<1>>\" still has unset keys"
+  },
+  {
+   "zh": "键盘模式支持 1–<<1>> 个音。键数决定方案里有几个音；列数只影响 2Key4 这种行列式谱面，扁平 1KeyN 谱面用不到列数。",
+   "text": "Keyboard mode supports 1–<<1>> notes. Key count determines how many notes are in the layout; column count only affects grid sheets like 2Key4, flat 1KeyN sheets don't use columns."
+  },
+  {
+   "zh": "间距 <<1>>px",
+   "text": "Spacing <<1>>px"
+  },
+  {
+   "zh": "间距 <<1>>px · 漂移 ±<<2>>px ",
+   "text": "Spacing <<1>>px · drift ±<<2>>px "
+  },
+  {
+   "zh": "非法 \\u 转义 '<<1>>'",
+   "text": "Invalid \\u escape '<<1>>'"
+  },
+  {
+   "zh": "非法字符 '<<1>>' @<<2>>",
+   "text": "Invalid character '<<1>>' @<<2>>"
+  },
+  {
+   "zh": "非法数字 '<<1>>'",
+   "text": "Invalid number '<<1>>'"
+  },
+  {
+   "zh": "非法键名: '<<1>>'",
+   "text": "Invalid key name: '<<1>>'"
+  },
+  {
+   "zh": "非法键名: <<1>>",
+   "text": "Invalid key name: <<1>>"
+  },
+  {
+   "zh": "音符全部超出 <<1>> 键范围",
+   "text": "All notes exceed the <<1>>-key range"
+  },
+  {
+   "zh": "音符越界: '<<1>>'",
+   "text": "Note out of range: '<<1>>'"
+  },
+  {
+   "zh": "音色 <<1>>",
+   "text": "Tone <<1>>"
+  },
+  {
+   "zh": "音色: <<1>>",
+   "text": "Tone: <<1>>"
+  },
+  {
+   "zh": "音量键不可用：<<1>>",
+   "text": "Volume keys unavailable: <<1>>"
+  },
+  {
+   "zh": "音量键改用无障碍：<<1>>",
+   "text": "Volume keys switched to accessibility: <<1>>"
+  },
+  {
+   "zh": "音量键：<<1>> 已拦截音量变化",
+   "text": "Volume keys: <<1>> intercepted volume changes"
+  },
+  {
+   "zh": "音量键：<<1>> 放行音量（系统音量照常变化）",
+   "text": "Volume keys: <<1>> passed volume through (system volume changes normally)"
+  },
+  {
+   "zh": "首次启动需阅读以下条款 <<1>> 秒；继续使用即视为同意本条款。",
+   "text": "On first launch, read the following terms for <<1>> seconds; continuing to use the app means you agree to these terms."
+  },
+  {
+   "zh": "默认：<<1>>",
+   "text": "Default: <<1>>"
+  },
+  {
+   "zh": "，从 <<1>>ms 续播",
+   "text": ", resuming from <<1>>ms"
+  }
+ ]
+}
