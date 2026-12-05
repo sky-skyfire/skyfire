@@ -5,6 +5,7 @@ import com.skyfire.piano.core.Playback
 import com.skyfire.piano.data.Prefs
 import com.skyfire.piano.data.VolumeAction
 import com.skyfire.piano.service.OverlayService
+import com.skyfire.piano.service.PianoService
 
 /**
  * 音量键动作的统一入口。
@@ -31,9 +32,15 @@ object VolumeActions {
             }
             VolumeAction.PAUSE -> if (c != null && st.playing) c.pause()
             VolumeAction.RESUME -> if (c != null && st.paused) c.resume()
-            VolumeAction.HIDE_PANEL -> OverlayService.hidePanelOnly(ctx)
+            VolumeAction.HIDE_PANEL -> {
+                PianoService.suppressLeavePause()
+                OverlayService.hidePanelOnly(ctx)
+            }
             // 不要求已经载入歌曲：选谱页也允许用音量键呼出
-            VolumeAction.SHOW_PANEL -> OverlayService.show(ctx)
+            VolumeAction.SHOW_PANEL -> {
+                PianoService.suppressLeavePause()
+                OverlayService.show(ctx)
+            }
             VolumeAction.SPEED_UP -> c?.setSpeed((st.speed + 0.1f).coerceIn(0.1f, 3f))
             VolumeAction.SPEED_DOWN -> c?.setSpeed((st.speed - 0.1f).coerceIn(0.1f, 3f))
             VolumeAction.SPEED_RESET -> c?.setSpeed(1f)

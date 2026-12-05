@@ -149,10 +149,20 @@ class OverlayService : Service() {
                 hideAll()
                 stopSelf()
             }
-            // 主界面在前台时不需要悬浮面板，但播放要继续
+            // 主界面在前台时不需要悬浮面板，但播放要继续。
+            // 只隐藏不 dispose：removePanel() 会 detachCompose，主线程在窗口切换的
+            // 时机做组合销毁容易把播放调度一起卡住；保留 Compose 树还能让下次呼出免首帧。
             ACTION_HIDE_PANEL -> {
                 PianoService.suppressLeavePause()
-                removePanel()
+                // 只把窗口透明并设为不可触摸：保留 overlay window 本身，
+                // 避免隐藏瞬间的窗口/焦点重排把游戏输入和播放调度一起卡住。
+                panel?.let { v ->
+                    v.alpha = 0f
+                    panelParams?.let { p ->
+                        p.flags = p.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                        runCatching { wm.updateViewLayout(v, p) }
+                    }
+                }
                 removeBubble()
             }
             ACTION_SHOW_PANEL -> {
@@ -232,7 +242,11 @@ class OverlayService : Service() {
             // App 可能在面板收起期间收藏了云曲，重开时重新读一次。
             cloudPlugin?.let { cloudLocalFavorites = prefs.cloudFavoritesFor(it.id) }
             panelLevel = startLevel ?: if (Playback.state.value.title.isBlank()) 0 else 1
-            old.visibility = android.view.View.VISIBLE
+            old.alpha = 1f
+            panelParams?.let { p ->
+                p.flags = p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+                runCatching { wm.updateViewLayout(old, p) }
+            }
             panelFocusable(panelLevel == 0)
             return
         }

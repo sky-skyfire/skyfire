@@ -11,6 +11,14 @@
 
 默认只接受 HTTPS。确需连接可信内网或自建 HTTP 服务时，用户需要在「设置 → 云曲库」中显式打开「允许 HTTP 插件」。
 
+### 1.1 快速开始
+
+1. 先准备一个只含 `cloud-plugin.json` 的 zip。最小配置只需要 `api`、`base`、`indexPath`、`indexListPath`、`indexNameField`、`songPath` 和 `songField`；如果列表项没有 ID，再补 `indexIdField` 或 `idPattern`。
+2. 把 zip 放进手机后导入，打开应用内的插件自检。自检没有「错误」级问题后，再加载索引和取一首谱验证字段路径。
+3. 需要分页、搜索、收藏或签名时，再逐步增加对应字段。每加一组字段就重新自检一次，避免一次改太多导致定位困难。
+
+最小可运行示例见第 7 节；字段含义见第 3 节。
+
 ## 2. 插件包结构
 
 ```text
@@ -216,3 +224,17 @@ Schema 见 [`cloud-plugin.schema.json`](cloud-plugin.schema.json)，可直接放
 - [ ] AES 密钥、IV、前缀和字符集与谱面实际格式一致
 - [ ] 自检没有「错误」级问题
 - [ ] 不在插件或文档中放真实密钥
+
+## 9. 常见问题
+
+| 现象 | 先检查 |
+|---|---|
+| 索引为空或数量不对 | `base` 是否只写到主机、`indexPath` 是否正确、`indexListPath` 是否指向数组、`indexNameField` / `indexIdField` 是否匹配响应、`indexFileSuffix` 是否过滤过严、`indexCodeField` / `indexCodeValues` 是否把成功响应当成失败 |
+| 搜索没有请求服务器 | 必须同时配置 `searchPath` 和 `searchParam`；只配置其中一个时，应用会退化为本地过滤 |
+| 取谱 404 或提示缺少 ID | 检查 `songPath` 是否包含 `{id}`，或 `songIdParam` / `songNameParam` 是否与服务端参数一致；列表项没有可用 ID 时补 `indexIdField` 或 `idPattern` |
+| 签名校验失败 | 检查 `authScope` 是否覆盖当前请求、模板变量是否都有值、`authAlgorithm` / `authEncoding` / `authIn` / `authName` 是否与服务端一致；同时确认手机时间准确 |
+| AES 解码失败或谱面乱码 | 检查 `scoreEncoding`、`scoreKeyEncoding`、`scoreIvMode`、`scorePrefix`、`scoreCharset`；服务端直接返回明文时确认 `scoreAllowPlain` |
+| HTTPS / 证书报错 | 确认 `base` 使用 HTTPS 且证书链完整；自签 CA 放在 `tls/ca.pem`。只有确认服务可信时才打开「允许 HTTP 插件」 |
+| 自检出现「错误」 | 先按提示修正再安装；不要带着错误级问题导入，否则索引或取谱失败时很难判断是字段还是网络问题 |
+
+错误信息只描述失败的阶段和字段，不会输出 `key` / `scoreKey` 明文。排查时也不要把他人的真实密钥贴进 issue。

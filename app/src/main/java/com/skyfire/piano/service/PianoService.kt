@@ -68,8 +68,9 @@ class PianoService : AccessibilityService(), PianoController {
     }
 
     override fun onInterrupt() {
-        // 系统打断（窗口切换、音量面板等）不应把整首演奏清空；
-        // 正在播时只暂停，用户切回游戏仍可继续。
+        // 隐藏/显示悬浮窗会触发窗口切换；这类自家动作不算打断。
+        if (SystemClock.uptimeMillis() < ignoreWindowsUntil) return
+        // 真正的外部打断：正在播时只暂停，保留谱面，用户切回游戏仍可继续。
         if (Playback.state.value.playing) Playback.controller?.pause() else stop()
     }
 

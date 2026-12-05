@@ -2,41 +2,37 @@
 
 English · [简体中文](README.md)
 
-A local performance assistant for Sky, written in Kotlin with Jetpack Compose. It is offline by default: no sign-in, no telemetry, and no network access unless the user enables the optional cloud library plugin.
+Skyfire is a local performance assistant for Sky. It reads sheets on the device, delivers notes to the game along a timeline, and lets you control playback from an overlay. It is written in Kotlin with Jetpack Compose and is offline by default: no sign-in, no telemetry, and no network access unless you enable the optional cloud-library plugin.
 
-## Overview
-
-Skyfire breaks playing into three parts: reading local sheets, delivering notes along a timeline, and controlling playback from an overlay. No account is required and sheets never need to be uploaded. The library, key layouts, instruments and settings all stay on the device.
-
-The app is written in Kotlin with Jetpack Compose, with UI and playback kept separate. Cloud libraries use declarative plugins that never execute code. The source is released under GPL-3.0, and you are welcome to build and modify it for your own device.
+Download the APK from [Releases](https://github.com/sky-skyfire/skyfire/releases/latest). Read the disclaimer at the end before installing.
 
 ## Features
 
-- **Local sheet library**: scans `Sky音乐/曲库/` for `.txt`, `.json`, ABC text sheets, grid sheets and zip collections. Detects UTF-8 / UTF-16 / GB18030, and supports search, favorites and Chinese-first sorting.
-- **Playback**: injects touches along the sheet's absolute timeline; simultaneous notes are merged into multiple strokes of one gesture. Supports start, pause, resume, stop and seeking.
-- **Overlay panel**: a first-level sheet picker and a second-level playback controller for speed, sustain, favorites and progress. The panel can be dragged or collapsed into a floating ball.
-- **Key calibration**: built-in 14 / 15 / 21-key presets, plus custom 1–32 key layouts in touch mode. Align the box with the keys and tap each key in order; coordinates scale with the display.
-- **Import and share**: send sheets or plugin zips from a file manager or chat app to Skyfire to import them directly.
-- **Volume keys**: map volume up/down to pause, resume, show/hide the overlay, speed changes and more. Backends include automatic, accessibility, Root and Shizuku.
-- **Localization**: Settings → Interface → Language. Simplified Chinese and English are built in, and switching takes effect immediately without a restart. Language files live in `assets/i18n/`; adding a language does not require Kotlin changes.
-- **Themes**: COUI and Miuix interface themes, with light/dark mode, font scaling, gradient or image backgrounds, dynamic color and preset palettes.
-- **Foreground service and mis-touch protection**: keeps playback alive and pauses automatically when leaving the game, resuming when returning.
+- **Local sheet library**: scans `Sky音乐/曲库/` for `.txt`, `.json`, ABC text sheets, grid sheets and zip collections. Detects UTF-8 / UTF-16 / GB18030, with search, favorites and Chinese-first sorting.
+- **Playback and overlay**: injects touches along the absolute timeline and merges simultaneous notes into one gesture. Supports start, pause, resume, stop, seeking, speed and sustain. A sheet picker and a playback controller are available from the overlay.
+- **Keys and volume buttons**: built-in 14 / 15 / 21-key presets, plus custom 1–32 key layouts in touch mode. Volume up/down can be mapped to pause, resume, show/hide the overlay, speed changes and more, using automatic, accessibility, Root or Shizuku backends.
+- **Import, localization and themes**: import sheets or plugin zips from a file manager or chat app; Simplified Chinese and English are built in; COUI and Miuix themes support light/dark mode, font scaling, backgrounds and theme colors.
+- **Foreground service and mis-touch protection**: keeps playback alive, pauses when leaving the game and resumes when returning, while ignoring system windows and the app's own overlay changes.
 
-## Query specification
+## Plugins
 
-Cloud libraries use declarative plugins: a plugin provides only `cloud-plugin.json`, and the app never executes plugin code. All queries go through one generic engine in three stages:
+Plugins are local zip files and are never executed as code. Run the in-app self-check before installing. Invalid fields, network failures and unsupported sheet formats are reported, and no partial file is written.
 
-1. **Index**: request the declared `indexPath`, read the array at `indexListPath`, and parse names and IDs with `indexNameField` / `indexIdField`. Supports pagination, suffix filtering, index-version caching and cloud favorites.
-2. **Search**: with `searchPath` and `searchParam`, the search box queries the server; otherwise it filters the loaded index. Results use the same field rules as the index.
-3. **Song fetch**: request via `{id}` in `songPath`, `songIdParam` or `songNameParam`, read the payload at `songField`, decode it with `scoreEncoding`, and validate `songNotes`.
+### Cloud library
 
-Authentication is declared with `authTemplate` / `authAlgorithm` and supports md5, sha256 and hmac-sha256 over query parameters or headers. HTTPS is required by default; keys stay on the device and are never logged. See [`docs/CLOUD_PLUGIN_SPEC.md`](docs/CLOUD_PLUGIN_SPEC.md) for all fields, template variables and examples.
+The cloud library is optional and disabled by default. A plugin contains `cloud-plugin.json` (and an optional `tls/` certificate directory) and declares the server address, index, search, song, favorites, authentication and score-decoding settings. All queries use one generic engine:
 
-## Instrument plugin specification
+- **Index**: request `indexPath`, read the array at `indexListPath`, and parse names and IDs with `indexNameField` / `indexIdField`. Supports pagination, suffix filtering, version caching and cloud favorites.
+- **Search**: with `searchPath` and `searchParam`, the search box queries the server; otherwise it filters the loaded index.
+- **Song fetch**: use `{id}` in `songPath`, `songIdParam` or `songNameParam`, read the payload at `songField`, decode it with `scoreEncoding`, and validate `songNotes`.
 
-An instrument plugin is a zip containing an optional `instrument.json` and fifteen samples named `0.wav` through `14.wav`, matching Sky's 15-key layout. A single zip may contain multiple instruments in subfolders. `instrument.json` currently exposes only a `name` field.
+HTTPS is required by default, and keys stay on the device. See the [cloud-plugin specification](docs/CLOUD_PLUGIN_SPEC.md) for all fields, template variables, AES options and the release checklist. A [JSON Schema](docs/cloud-plugin.schema.json) and a [minimal example](docs/examples/cloud-plugin.example.json) are included.
 
-Samples should be PCM WAV, 16-bit, mono, 44.1 kHz, and 0.2–2 seconds long. Put plugin zips in `Sky音乐/乐器插件/` for batch import, or select a zip directly from the instrument page. A piano sample set is bundled so the editor can preview out of the box; import your own packs for other instruments. See [`docs/INSTRUMENT_PLUGIN_SPEC.md`](docs/INSTRUMENT_PLUGIN_SPEC.md).
+### Instruments
+
+An instrument plugin is a zip containing an optional `instrument.json` and fifteen samples named `0.wav` through `14.wav`, matching Sky's 15-key layout. A single zip may contain several instruments in subfolders. Samples should be PCM WAV, 16-bit, mono, 44.1 kHz and 0.2–2 seconds long.
+
+Put the zip in `Sky音乐/乐器插件/` for batch import, or select it directly from the instrument page. A piano sample set is bundled. See the [instrument-plugin specification](docs/INSTRUMENT_PLUGIN_SPEC.md) for the complete format.
 
 ## Building
 
@@ -53,30 +49,31 @@ Then run:
 ./gradlew :app:testDebugUnitTest
 ```
 
-Release builds enable R8 and resource shrinking and read a local `keystore.properties`; the file is not committed, and the build falls back to debug signing when it is absent. After changing C sources under `app/src/main/jni/`, set `ANDROID_NDK_HOME` to the NDK directory and run `bash tools/build_native.sh` to rebuild `libskykbd.so`.
-
-## Layout
-
-```text
-app/src/main/java/com/skyfire/piano/
-├─ core/          sheet parsing, timeline, key layouts, volume actions
-├─ data/          preferences, library index, plugin manifests, instrument samples
-├─ service/       accessibility playback service, overlay panel
-├─ inject/        Root / Shizuku injection daemon
-├─ ui/            Compose UI and components
-└─ i18n/          runtime language-file loader
- app/src/main/assets/i18n/     language files
- app/src/main/jni/            JNI sources
- docs/                        plugin specs and examples
-```
+Release builds enable R8 and resource shrinking and read a local `keystore.properties`; the file is not committed, and the build falls back to debug signing when it is absent. After changing C sources under `app/src/main/jni/`, set `ANDROID_NDK_HOME` and run `bash tools/build_native.sh` to rebuild `libskykbd.so`.
 
 ## Compatibility
 
 Android 12 (API 31) or later, primarily arm64-v8a; x86_64 is intended for emulators. Vendor background limits, accessibility implementations and input-device permissions can affect the experience. Accessibility is the baseline backend; Root / Shizuku are optional and only needed for more stable injection or the volume-key backend.
 
-## Contributing
+## Acknowledgements
 
-Issues and pull requests are welcome. Run the unit tests before submitting, and make sure no real server addresses, keys, device information or third-party plugins are included in the commit.
+Thanks to the following projects and communities. The in-app About page lists the complete set of components, versions and licenses.
+
+**Used:**
+
+- [Kotlin](https://github.com/JetBrains/kotlin) (Apache-2.0) and [Jetpack Compose](https://github.com/JetBrains/compose-multiplatform) (Apache-2.0): language, coroutines and UI framework.
+- [Miuix UI](https://github.com/compose-miuix-ui/miuix) (Apache-2.0): cards, navigation bars, dialogs, base controls and liquid-glass effects.
+- [COUI-Kit](https://github.com/ItosEO/COUI-Kit) (MPL-2.0): ColorOS 17-style components and the floating navigation bar.
+- [material-color-utilities](https://github.com/jordond/materialkolor) (Apache-2.0): HCT palettes and dynamic color.
+- [Shizuku API](https://github.com/RikkaApps/Shizuku-API) (Apache-2.0): user-authorized shell-level calls.
+- [Apache Commons Compress](https://github.com/apache/commons-compress) (Apache-2.0): tar / gzip / bzip2 / zip sheet archives.
+
+**Referenced:**
+
+- [InstallerX-Revived](https://github.com/wxxsfxyzm/InstallerX-Revived): interaction references for predictive back, theme dialogs and secondary-page transitions.
+- [SukiSU Ultra](https://github.com/SukiSU-Ultra/SukiSU-Ultra) and [KernelSU](https://github.com/tiann/KernelSU): interaction references for status cards, floating navigation bars and multi-engine layouts.
+
+Thanks also to the authors of cloud-library and instrument plugins. Third-party components remain under their respective licenses; see each project and the in-app About page.
 
 ## Disclaimer
 
@@ -92,4 +89,4 @@ The software is provided under GPL-3.0 "as is", without any express or implied w
 
 ## License
 
-Released under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE). Copyright (C) 2026 Skyfire contributors. Third-party dependencies retain their own licenses; see each project and the in-app About page.
+Released under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE). Copyright (C) 2026 Skyfire contributors. Third-party dependencies and referenced projects retain their own licenses; the in-app About page provides the corresponding links.
