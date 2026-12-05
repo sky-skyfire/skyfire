@@ -151,10 +151,12 @@ class OverlayService : Service() {
             }
             // 主界面在前台时不需要悬浮面板，但播放要继续
             ACTION_HIDE_PANEL -> {
+                PianoService.suppressLeavePause()
                 removePanel()
                 removeBubble()
             }
             ACTION_SHOW_PANEL -> {
+                PianoService.suppressLeavePause()
                 if (Playback.state.value.title.isNotBlank()) showPanel()
             }
             ACTION_CALIBRATE -> {
@@ -164,7 +166,10 @@ class OverlayService : Service() {
                 suppressPanelAfterCalibration = intent.getBooleanExtra(EXTRA_QUIET, false)
                 showCalibration(rows, keyCount = keyCount, cols = cols)
             }
-            else -> showPanel()
+            else -> {
+                PianoService.suppressLeavePause()
+                showPanel()
+            }
         }
         return START_NOT_STICKY
     }

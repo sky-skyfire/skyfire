@@ -3,6 +3,9 @@ package com.skyfire.piano.service
 import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.content.res.Configuration
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import com.skyfire.piano.core.Logx
@@ -32,6 +35,8 @@ class PianoService : AccessibilityService(), PianoController {
     private var pausedByLeave = false
     private var inGameSeen = false
     private var lastPackage: String? = null
+    private val main = Handler(Looper.getMainLooper())
+    private var leaveCheck: Runnable? = null
 
     private val prefs get() = Prefs.get(this)
 
@@ -62,9 +67,14 @@ class PianoService : AccessibilityService(), PianoController {
         super.onDestroy()
     }
 
-    override fun onInterrupt() = stop()
+    override fun onInterrupt() {
+        // 系统打断（窗口切换、音量面板等）不应把整首演奏清空；
+        // 正在播时只暂停，用户切回游戏仍可继续。
+        if (Playback.state.value.playing) Playback.controller?.pause() else stop()
+    }
 
     private fun teardown() {
+        cancelLeaveCheck()
         instance = null
         Playback.unbind(this)
         engine?.shutdown()
@@ -126,7 +136,11 @@ class PianoService : AccessibilityService(), PianoController {
         event ?: return
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        if (pkg == packageName) return
+        if (SystemClock.uptimeMillis() < ignoreWindowsUntil) return
+        if (pkg == packageName || pkg in IGNORED_PACKAGES) {
+            cancelLeaveCheck()
+            return
+        }
         if (pkg == lastPackage) return
         lastPackage = pkg
         // 引擎可能已经切到 shell 注入；防误触也要打到真正接管的那个引擎，
@@ -135,6 +149,7 @@ class PianoService : AccessibilityService(), PianoController {
         val playing = c.isPlaying() || Playback.state.value.playing
         if (!prefs.antiMistouch || !(playing || Playback.state.value.paused)) return
         if (pkg in SKY_PACKAGES) {
+            cancelLeaveCheck()
             inGameSeen = true
             if (pausedByLeave) {
                 pausedByLeave = false
@@ -142,13 +157,34 @@ class PianoService : AccessibilityService(), PianoController {
                 Logx.log("演奏", "back to game -> resume")
             }
         } else if (inGameSeen && playing) {
-            // 只有「已经进过游戏」之后再离开才暂停：从 App 里点开始演奏会先回到桌面，
-            // 那一拍还没进过游戏，暂停会让整首歌一开始就停住。
+            // 音量面板、系统设置、权限弹窗等瞬时窗口不算「离开游戏」。
+            // 真正的离开延迟 900ms 再确认，避免隐藏悬浮窗/按音量键时误暂停。
+            scheduleLeaveCheck()
+        }
+    }
+
+    private fun scheduleLeaveCheck() {
+        cancelLeaveCheck()
+        val task = Runnable {
+            leaveCheck = null
+            if (SystemClock.uptimeMillis() < ignoreWindowsUntil) return@Runnable
+            val st = Playback.state.value
+            if (!st.playing && !st.paused) return@Runnable
+            val pkg = lastPackage ?: return@Runnable
+            if (pkg == packageName || pkg in SKY_PACKAGES || pkg in IGNORED_PACKAGES) return@Runnable
+            val c = Playback.controller ?: return@Runnable
             pausedByLeave = true
             c.pause()
             Playback.update { it.copy(message = "离开游戏，已暂停（切回游戏自动继续）") }
             Logx.log("演奏", "leave game -> pause ($pkg)")
         }
+        leaveCheck = task
+        main.postDelayed(task, 900L)
+    }
+
+    private fun cancelLeaveCheck() {
+        leaveCheck?.let { main.removeCallbacks(it) }
+        leaveCheck = null
     }
 
     override fun onKeyEvent(event: KeyEvent?): Boolean {
@@ -175,6 +211,30 @@ class PianoService : AccessibilityService(), PianoController {
             "com.tgc.sky.android",    // 国际服
             "com.tgc.sky.android.huawei",
         )
+
+        /** 系统窗口/输入法不算离开游戏；音量面板在部分 ROM 上也走 systemui。 */
+        val IGNORED_PACKAGES = setOf(
+            "com.android.systemui",
+            "com.hihonor.systemui",
+            "com.huawei.systemui",
+            "com.android.settings",
+            "com.android.permissioncontroller",
+            "com.google.android.permissioncontroller",
+            "com.android.packageinstaller",
+            "com.google.android.packageinstaller",
+            "com.google.android.inputmethod.latin",
+            "com.sohu.inputmethod.sogou",
+            "com.baidu.input",
+            "com.iflytek.inputmethod",
+        )
+
+        @Volatile
+        private var ignoreWindowsUntil = 0L
+
+        /** 隐藏/显示悬浮窗会带来窗口切换事件；短时间内不要当成「离开游戏」。 */
+        fun suppressLeavePause(ms: Long = 1500L) {
+            ignoreWindowsUntil = SystemClock.uptimeMillis() + ms
+        }
 
         @Volatile
         var instance: PianoService? = null
