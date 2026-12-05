@@ -76,6 +76,18 @@ class HumanizeTest {
     }
 
     @Test
+    fun `密集音符的抖动不会越过相邻事件`() {
+        // 8ms 一个音，±6ms 的原始抖动足以让两个音交换顺序；现在按间隔的一半封顶。
+        val src = (0 until 40).map { ev(it * 8L, it) }
+        val out = Timeline.humanize(src, Random(13), timeMs = 6, pressMs = 0)
+        assertEquals(src.size, out.size)
+        for ((a, b) in src.zip(out)) {
+            assertTrue("base=${a.timeMs} out=${b.timeMs}", kotlin.math.abs(b.timeMs - a.timeMs) <= 4)
+        }
+        assertTrue(out.zipWithNext().all { (a, b) -> a.timeMs <= b.timeMs })
+    }
+
+    @Test
     fun `抖动是随机的 不是每次同一个偏移`() {
         val src = (0 until 20).map { ev(it * 100L, it) }
         val a = Timeline.humanize(src, Random(1)).map { it.timeMs }

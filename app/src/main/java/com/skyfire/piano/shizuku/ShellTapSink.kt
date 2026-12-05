@@ -9,6 +9,7 @@ import com.skyfire.piano.core.Logx
 import com.skyfire.piano.core.play.TapSink
 import com.skyfire.piano.core.sheet.GestureWindow
 import com.skyfire.piano.inject.KeyPlan
+import kotlin.math.roundToInt
 import java.io.BufferedWriter
 import java.io.OutputStreamWriter
 import java.util.concurrent.ConcurrentHashMap
@@ -417,7 +418,9 @@ class ShellTapSink(
     /** W <id> <count> 然后每个 stroke 四段：x y off press */
     private fun buildLine(id: Int, strokes: List<Stroke>): String {
         val sb = StringBuilder("W ").append(id).append(' ').append(strokes.size)
-        strokes.forEach { sb.append(' ').append(it.x.toInt()).append(' ').append(it.y.toInt()).append(' ').append(it.off).append(' ').append(it.press) }
+        // 标定点是浮点像素；直接 toInt() 会把落点系统性地向左上截断近 1px。
+        // roundToInt() 让触摸中心和标定中心对齐（对按键准确度是低风险收益）。
+        strokes.forEach { sb.append(' ').append(it.x.roundToInt()).append(' ').append(it.y.roundToInt()).append(' ').append(it.off).append(' ').append(it.press) }
         return sb.toString()
     }
 

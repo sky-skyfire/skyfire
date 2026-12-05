@@ -151,7 +151,12 @@ class SongRepo(private val ctx: Context, private val prefs: Prefs) {
         val dir = prefs.sheetPath
         val dirMtime = runCatching { File(dir).lastModified() }.getOrDefault(0L)
         val tList = System.currentTimeMillis()
-        val files = cachedListing(dir, dirMtime) ?: Storage.listSheets(dir)
+        val files = cachedListing(dir, dirMtime) ?: Storage.listSheets(
+            dir,
+            // 目录 mtime 变了才走到这里；索引里的路径是已知文件，不必再逐个 isFile。
+            cache.keys + sources.keys,
+            trustNames = true,
+        )
         val listMs = System.currentTimeMillis() - tList
         if (files.isEmpty()) {
             ScanProgress.end()
@@ -353,7 +358,9 @@ class SongRepo(private val ctx: Context, private val prefs: Prefs) {
         val paths = LinkedHashSet<String>()
         fun add(path: String) {
             val f = File(path)
-            if (f.parentFile?.absolutePath?.trimEnd('/') == rootPath && f.isFile) paths.add(path)
+            // 目录 mtime 未变，说明这里不可能有人把文件换成目录；先不 stat，
+            // 交给 cachedFor 的 Os.stat 统一核对，省掉每首一次重复系统调用。
+            if (f.parentFile?.absolutePath?.trimEnd('/') == rootPath) paths.add(path)
         }
         cache.keys.forEach { path -> if (path !in outputs) add(path) }
         sources.keys.forEach(::add)

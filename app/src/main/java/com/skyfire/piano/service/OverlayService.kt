@@ -242,6 +242,9 @@ class OverlayService : Service() {
             // App 可能在面板收起期间收藏了云曲，重开时重新读一次。
             cloudPlugin?.let { cloudLocalFavorites = prefs.cloudFavoritesFor(it.id) }
             panelLevel = startLevel ?: if (Playback.state.value.title.isBlank()) 0 else 1
+            // collapse() 会把面板设为 GONE；重新展开时必须同时恢复 visibility，
+            // 只改 alpha 会让面板继续不可见，看起来就是“隐藏后再也打不开”。
+            old.visibility = android.view.View.VISIBLE
             old.alpha = 1f
             panelParams?.let { p ->
                 p.flags = p.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()

@@ -23,14 +23,27 @@ object Storage {
     /** 能直接读的 + 需要 sky-sheet-kit 转换的，全都收进来 */
     private val SHEET_EXT = setOf("txt", "json", "js", "abc", "zip", "text", "sheet", "skystudio")
 
-    fun listSheets(dir: String): List<File> = runCatching {
+    fun listSheets(
+        dir: String,
+        knownFiles: Collection<String> = emptySet(),
+        /** 曲库目录由用户维护：按扩展名信任文件名，省掉每个 entry 的 stat；目录误入解析会失败，不会进列表。 */
+        trustNames: Boolean = false,
+    ): List<File> = runCatching {
         val root = File(dir).absoluteFile
-        root.listFiles { f ->
-            f.isFile &&
-                !f.name.startsWith(".") &&
-                f.extension.lowercase() in SHEET_EXT &&
-                !inQuarantine(root, f)
-        }?.toList().orEmpty()
+        // 不要用 listFiles(filter)：过滤里每个 File.isFile 都会触发一次 stat。
+        // 曲库有 4.8 万首时，这一下光列目录就要 50 秒以上（FUSE 上每个 entry 一次 IPC）。
+        // 先只拿文件名，已知索引里的路径直接放行，只有新文件才 stat 确认是不是普通文件。
+        val known = if (knownFiles.isEmpty()) null else knownFiles.toHashSet()
+        val names = root.list() ?: return emptyList()
+        names.asSequence()
+            .filter { !it.startsWith(".") }
+            .filter { it.substringAfterLast('.', "").lowercase() in SHEET_EXT }
+            .map { File(root, it) }
+            .filter { f ->
+                !inQuarantine(root, f) &&
+                    (trustNames || known?.contains(f.absolutePath) == true || f.isFile)
+            }
+            .toList()
     }.getOrDefault(emptyList())
 
     /**

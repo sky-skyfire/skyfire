@@ -51,7 +51,7 @@ object Timeline {
      *
      * 三条约束：
      * 1. 同一时刻的音必须抖同一个值，否则和弦会被拆成几个手势窗口；
-     * 2. 抖完要重排，+6ms 的音可能跑到 -6ms 的音前面；
+     * 2. 抖动会被相邻时间差限制，不能把相邻音推过彼此；排序仍保留作为兜底；
      * 3. 时长只小幅伸缩，抬指仍要明显晚于按下。
      */
     fun humanize(
@@ -67,35 +67,46 @@ object Timeline {
             return events
         }
         val start = events.firstOrNull()?.timeMs ?: 0L
-        var lastTime = Long.MIN_VALUE
-        var shift = 0L
         val out = ArrayList<PressEvent>(events.size + 8)
-        for (e in events) {
-            if (e.timeMs != lastTime) {
-                lastTime = e.timeMs
-                shift = if (timeMs > 0) rnd.nextInt(-timeMs, timeMs + 1).toLong() else 0L
-            }
+        var groupStart = 0
+        while (groupStart < events.size) {
+            val groupTime = events[groupStart].timeMs
+            var groupEnd = groupStart + 1
+            while (groupEnd < events.size && events[groupEnd].timeMs == groupTime) groupEnd++
+            // 抖动不能把相邻事件推过彼此：快速谱面里 ±6ms 已经能让两个相距 8ms 的音
+            // 交换顺序，听感会变成「抢拍」。以最近的相邻时间差的一半为局部上限。
+            val before = if (groupStart > 0) groupTime - events[groupStart - 1].timeMs else Long.MAX_VALUE
+            val after = if (groupEnd < events.size) events[groupEnd].timeMs - groupTime else Long.MAX_VALUE
+            val cap = (minOf(before, after).coerceAtLeast(0L) / 2L)
+            val shift = if (timeMs > 0) {
+                rnd.nextInt(-timeMs, timeMs + 1).toLong().coerceIn(-cap, cap)
+            } else 0L
             // 慢速呼吸：整首曲子按几秒一个周期轻轻前后摆，不是每个音独立抖
             val breath = if (breathMs > 0) {
-                (sin((e.timeMs - start) / 2600.0 * 2.0 * PI) * breathMs).roundToLong()
+                (sin((groupTime - start) / 2600.0 * 2.0 * PI) * breathMs).roundToLong()
+                    .coerceIn(-cap, cap)
             } else 0L
-            val base = (e.timeMs + shift + breath).coerceAtLeast(0L)
-            val strokes = e.strokes.map { st ->
-                val d = if (pressMs > 0) rnd.nextInt(-pressMs, pressMs + 1) else 0
-                // 只给本来就比较长的音加尾音，短促音保持干脆
-                val tail = if (tailMs > 0 && st.pressMs >= 30) rnd.nextInt(0, tailMs + 1) else 0
-                st.copy(pressMs = (st.pressMs + d + tail).coerceAtLeast(12))
-            }
-            // 和弦散开：真人不会把和弦弹得绝对同一毫秒；拆成带微偏移的独立事件，
-            // 仍会被 Timeline.pack 装进同一个窗口，不会多一次等待。
-            if (chordSpreadMs > 0 && strokes.size > 1) {
-                for (st in strokes) {
-                    val offset = rnd.nextInt(-chordSpreadMs, chordSpreadMs + 1).toLong()
-                    out.add(PressEvent((base + offset).coerceAtLeast(0L), listOf(st)))
+            val base = (groupTime + shift + breath).coerceAtLeast(0L)
+            for (e in events.subList(groupStart, groupEnd)) {
+                val strokes = e.strokes.map { st ->
+                    val d = if (pressMs > 0) rnd.nextInt(-pressMs, pressMs + 1) else 0
+                    // 只给本来就比较长的音加尾音，短促音保持干脆
+                    val tail = if (tailMs > 0 && st.pressMs >= 30) rnd.nextInt(0, tailMs + 1) else 0
+                    st.copy(pressMs = (st.pressMs + d + tail).coerceAtLeast(12))
                 }
-            } else {
-                out.add(PressEvent(base, strokes))
+                // 和弦散开：真人不会把和弦弹得绝对同一毫秒；拆成带微偏移的独立事件，
+                // 仍会被 Timeline.pack 装进同一个窗口，不会多一次等待。
+                if (chordSpreadMs > 0 && strokes.size > 1) {
+                    for (st in strokes) {
+                        val offset = rnd.nextInt(-chordSpreadMs, chordSpreadMs + 1).toLong()
+                            .coerceIn(-cap, cap)
+                        out.add(PressEvent((base + offset).coerceAtLeast(0L), listOf(st)))
+                    }
+                } else {
+                    out.add(PressEvent(base, strokes))
+                }
             }
+            groupStart = groupEnd
         }
         out.sortBy { it.timeMs }
         return out
@@ -148,11 +159,21 @@ object Timeline {
             out[i] = dur.roundToInt().coerceAtLeast(1)
         }
 
-        // 同一键上的下一次按下之前必须抬起，否则会被游戏当成一次长按
+        // 同一键上的下一次按下之前必须抬起，否则会被游戏当成一次长按。
+        // 先从后往前建「下一个同键、且时间严格更大」的索引表，避免每个音都向后扫一遍：
+        // 密集谱（几万个音）时原来的 O(n²) 会在播放前的准备阶段吃掉大量时间。
+        val nextSame = IntArray(n) { n }
+        val lastSame = HashMap<Int, Int>(minOf(n, 32))
+        for (i in n - 1 downTo 0) {
+            val note = sheet.notes[i]
+            var j = lastSame[note.key] ?: n
+            // 同刻的重复键不是「下一次按下」，沿已经算好的链继续往后找。
+            while (j < n && sheet.notes[j].timeMs <= note.timeMs) j = nextSame[j]
+            nextSame[i] = j
+            lastSame[note.key] = i
+        }
         for (i in 0 until n) {
-            val key = sheet.notes[i].key
-            var j = i + 1
-            while (j < n && !(sheet.notes[j].key == key && sheet.notes[j].timeMs > sheet.notes[i].timeMs)) j++
+            val j = nextSame[i]
             if (j < n) {
                 val gap = (sheet.notes[j].timeMs - sheet.notes[i].timeMs).toInt()
                 if (out[i] > gap - 1) out[i] = max(1, gap - 1)
