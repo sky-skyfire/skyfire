@@ -209,6 +209,9 @@ fun SettingsTab(
     val volStatus = remember(volTick) { VolumeKeyDaemon.status }
     var volDown by remember { mutableStateOf(prefs.volumeDownAction) }
     var pressFloor by remember { mutableIntStateOf(prefs.pressFloorMs) }
+    var absTimeline by remember { mutableStateOf(prefs.absoluteTimeline) }
+    var voiceMode by remember { mutableStateOf(prefs.voiceMode) }
+    var outOfRange by remember { mutableStateOf(prefs.outOfRangeMode) }
     var overlayAlpha by remember { mutableIntStateOf(prefs.overlayAlpha) }
     var showPath by remember { mutableStateOf(false) }
     var showA11y by remember { mutableStateOf(false) }
@@ -442,6 +445,66 @@ fun SettingsTab(
                             height = 26.dp,
                         )
                     }
+                },
+            )
+            DividerLine()
+            OptionPreference(
+                title = "声部筛选",
+                subtitle = "按推断/编辑器写入的声部过滤，只弹需要的层",
+                options = listOf("全部", "主旋律 + 和声", "仅主旋律"),
+                selectedIndex = when (voiceMode) {
+                    "melody_harmony" -> 1
+                    "melody" -> 2
+                    else -> 0
+                },
+                onSelect = { i ->
+                    voiceMode = when (i) {
+                        1 -> "melody_harmony"
+                        2 -> "melody"
+                        else -> "full"
+                    }
+                    prefs.voiceMode = voiceMode
+                },
+            )
+            DividerLine()
+            OptionPreference(
+                title = "超范围音符",
+                subtitle = "谱面超过当前键数时：折八度最接近原调；跳过会少音；最近键可能走音",
+                options = listOf("折叠八度", "跳过", "夹到最近键"),
+                selectedIndex = when (outOfRange) {
+                    "skip" -> 1
+                    "nearest" -> 2
+                    else -> 0
+                },
+                onSelect = { i ->
+                    outOfRange = when (i) {
+                        1 -> com.skyfire.piano.core.sheet.OutOfRangeMode.SKIP
+                        2 -> com.skyfire.piano.core.sheet.OutOfRangeMode.NEAREST
+                        else -> com.skyfire.piano.core.sheet.OutOfRangeMode.FOLD
+                    }
+                    prefs.outOfRangeMode = outOfRange
+                },
+            )
+            DividerLine()
+            SettingRow(
+                title = "绝对时间轴（实验）",
+                subtitle = if (absTimeline) {
+                    "shell/root 一次排完整首，长音可跨键、暂停立即释放；出问题可关掉退回窗口派发"
+                } else {
+                    "已关闭：退回旧窗口派发；无障碍始终使用窗口"
+                },
+                trailing = {
+                    Switch(
+                        checked = absTimeline,
+                        onCheckedChange = {
+                            absTimeline = it
+                            prefs.absoluteTimeline = it
+                        },
+                    )
+                },
+                onClick = {
+                    absTimeline = !absTimeline
+                    prefs.absoluteTimeline = absTimeline
                 },
             )
         }
@@ -1033,7 +1096,7 @@ fun SettingsTab(
                 val gp = state.gamepadProfile
                 SettingRow(
                     title = "手柄布局",
-                    subtitle = "只适配Sky第0套方框；弹琴时点悬浮面板「布局 R3」逐次切换",
+                    subtitle = "只适配光遇第0套方框；弹琴时点悬浮面板「布局 R3」逐次切换",
                     trailing = { Text("固定", fontSize = 12.sp, color = colors.onSurfaceVariantSummary) },
                 )
                 DividerLine()

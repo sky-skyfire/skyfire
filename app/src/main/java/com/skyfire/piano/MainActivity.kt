@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
@@ -40,7 +42,6 @@ import com.skyfire.piano.ui.AppBackendHint
 import com.skyfire.piano.ui.MainScreen
 import com.skyfire.piano.ui.MainState
 import com.skyfire.piano.ui.DisclaimerDialog
-import com.skyfire.piano.ui.PlayerScreen
 import com.skyfire.piano.ui.ProbeScreen
 import com.skyfire.piano.ui.SkyTheme
 import com.skyfire.piano.ui.TapProbe
@@ -209,54 +210,52 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        val opened = state.opened
-        if (opened != null) {
-            val cloudRef = state.openedCloud
-            BackHandler { state.closeOpened() }
-            PlayerScreen(
-                song = opened,
-                // 收藏状态跟着 favoritesRev / cloudFavoritesRev 重组；云端曲看 cloud_favorites，
-                // 本地谱面看路径收藏，和各自列表里的星星保持一致。
-                favorite = remember(opened.path, state.favoritesRev, state.openedCloud, state.cloudFavoritesRev) {
-                    val ref = state.openedCloud
-                    if (ref != null) {
-                        state.cloudFavoritesFor(ref.pluginId).contains(ref.name)
-                    } else {
-                        state.prefs.favorites.contains(opened.path)
+        // 单曲页/谱面预览现在是 NavDisplay 的标准二级页，预测性返回由 NavDisplay 接。
+        // 这里只保留「主界面切到收藏/设置」的 tab 返回：它不在 NavDisplay 栈里。
+        var overlayBack by remember { mutableFloatStateOf(0f) }
+        val tabBackActive = state.tab != 0 && state.sub == null
+        if (tabBackActive && Build.VERSION.SDK_INT >= 34) {
+            androidx.compose.runtime.DisposableEffect(tabBackActive) {
+                val dispatcher = window.onBackInvokedDispatcher
+                val callback = object : android.window.OnBackAnimationCallback {
+                    override fun onBackStarted(backEvent: android.window.BackEvent) {
+                        overlayBack = 0f
                     }
-                },
-                keyCount = when {
-                    state.gamepadMode -> 15
-                    state.keyboardMode -> state.keyboardProfile.keyCount
-                    else -> state.prefs.touchKeyCount()
-                },
-                calibrated = state.layoutComplete,
-                serviceReady = state.serviceOk,
-                overlayOk = state.overlayOk,
-                busy = state.busy,
-                allowFavorite = true,
-                onBack = { state.closeOpened() },
-                onPlay = { startOrCheck(opened) },
-                onFavorite = {
-                    val added = state.toggleOpenedFavorite()
-                    state.toast(
-                        when {
-                            cloudRef != null && added -> "已收藏云端曲"
-                            cloudRef != null -> "已取消收藏"
-                            added -> "已收藏"
-                            else -> "已取消收藏"
-                        }
-                    )
-                },
-                onCalibrate = { startCalibration() },
-            )
-            return
+                    override fun onBackProgressed(backEvent: android.window.BackEvent) {
+                        overlayBack = backEvent.progress.coerceIn(0f, 1f)
+                    }
+                    override fun onBackCancelled() {
+                        overlayBack = 0f
+                    }
+                    override fun onBackInvoked() {
+                        overlayBack = 0f
+                        state.tab = 0
+                    }
+                }
+                dispatcher.registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_OVERLAY,
+                    callback,
+                )
+                onDispose {
+                    dispatcher.unregisterOnBackInvokedCallback(callback)
+                }
+            }
         }
 
-        // 二级页打开时让位给 PredictiveBackHandler，否则后注册的回调会顶掉跟手动画
-        BackHandler(enabled = state.tab != 0 && state.sub == null) { state.tab = 0 }
+        // Android 14+ 由上面的平台动画回调接；这里只给旧系统兜底。
+        BackHandler(enabled = Build.VERSION.SDK_INT < 34 && tabBackActive) { state.tab = 0 }
 
-        Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    val p = if (tabBackActive) overlayBack.coerceIn(0f, 1f) else 0f
+                    scaleX = 1f - 0.06f * p
+                    scaleY = 1f - 0.06f * p
+                    translationX = -size.width * 0.04f * p
+                    alpha = 1f - 0.18f * p
+                },
+        ) {
             MainScreen(
                 state = state,
                 onToggleA11y = { toggleService() },
@@ -264,6 +263,7 @@ class MainActivity : ComponentActivity() {
                 onRequestOverlay = { requestOverlay() },
                 onOpenPanel = { OverlayService.show(this@MainActivity) },
                 onOpenSong = { state.openSong(it) },
+                onPlayOpened = { state.opened?.let { startOrCheck(it) } },
                 onOpenFileAccess = { requestAllFiles() },
                 onOpenFolder = { scope.launch { state.refreshSongs() } },
                 onOpenProbe = { state.probe = true; TapProbe.reset() },

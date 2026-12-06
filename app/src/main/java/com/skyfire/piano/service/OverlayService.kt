@@ -107,7 +107,7 @@ class OverlayService : Service() {
     private var cloudLocalFavorites by mutableStateOf<Set<String>>(emptySet())
     private var cloudRemoteFavorites by mutableStateOf<Set<String>>(emptySet())
     private var cloudFavoritesListener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null
-    // 示例曲库 B这类分页曲库不能靠「只加载前两页 + 本地 contains」搜全库，
+    // 小鱼这类分页曲库不能靠「只加载前两页 + 本地 contains」搜全库，
     // 悬浮窗也要走服务端搜索；其余插件仍回落到本地过滤。
     private var cloudSearchResults by mutableStateOf<List<String>?>(null)
     private var cloudSearching by mutableStateOf(false)
@@ -204,7 +204,7 @@ class OverlayService : Service() {
 
     /**
      * 主界面/悬浮窗共用一个「上次选中的云曲库」配置；面板已存在时也要跟上，
-     * 否则 App 里收藏的曲目属于Legacy、面板还停在上一个插件，看起来就是「点了收藏却打不开」。
+     * 否则 App 里收藏的曲目属于三花、面板还停在上一个插件，看起来就是「点了收藏却打不开」。
      */
     private fun syncLastCloudPlugin() {
         val id = prefs.lastCloudPlugin ?: return
@@ -621,7 +621,7 @@ class OverlayService : Service() {
         cloudSearchError = null
     }
 
-    /** 悬浮窗搜索框：支持服务端搜索的插件（示例曲库 B）走远端，其余保留本地过滤。 */
+    /** 悬浮窗搜索框：支持服务端搜索的插件（小鱼）走远端，其余保留本地过滤。 */
     private fun searchCloud(raw: String) {
         if (!prefs.cloudEnabled || !cloudMode) return
         val plugin = cloudPlugin ?: return
@@ -710,7 +710,7 @@ class OverlayService : Service() {
                         keyCount = 32,
                         cols = targetCols,
                     )
-                    probe.fitToKeys(targetCount, targetCols)
+                    probe.fitToKeys(targetCount, targetCols, prefs.outOfRangeMode)
                 }
             }
             cloudBusy = null

@@ -46,7 +46,7 @@ internal data class ConvertedSheet(val path: String, val entry: SongCacheEntry)
 /**
  * 「源文件本身不是能直接读的谱面」时的缓存：要么转出了一串 txt，要么压根不是谱。
  *
- * 没有这一层的话，ABC / 方格谱 / Sky乐谱加密 JSON / AutoJs 脚本每次刷新都要重新
+ * 没有这一层的话，ABC / 方格谱 / 光遇乐谱加密 JSON / AutoJs 脚本每次刷新都要重新
  * 解密、重新转换、重新写文件 —— 目录里这类 JSON 一多，「刷新列表」就明显卡住。
  */
 internal data class SourceCacheEntry(

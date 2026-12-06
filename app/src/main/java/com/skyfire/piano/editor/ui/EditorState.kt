@@ -9,6 +9,8 @@ import com.skyfire.piano.editor.core.Codec
 import com.skyfire.piano.editor.core.Note
 import com.skyfire.piano.editor.core.Sampler
 import com.skyfire.piano.editor.core.Sheet
+import com.skyfire.piano.editor.core.defaultDurationMs
+import com.skyfire.piano.editor.core.nearestDurationSlots
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -19,13 +21,26 @@ class EditorState(private val context: Context) {
         private set
     var fileLabel: String by mutableStateOf("新建")
         private set
-    var tool: Int by mutableStateOf(1)          // 1/2 = 画笔层, 0 = 橡皮
-    var slotsPerPage: Int by mutableStateOf(24)
-    var page: Int by mutableStateOf(0)
+    var tool: Int by mutableStateOf(1)          // 1=主旋律，2=和声，3=伴奏，0=橡皮，4=选择
+    /** 新音符默认长度（格数）；0 = 不写 dur，播放时按延音档推算；-1 = 按声部默认值 */
+    var noteLenSlots: Int by mutableIntStateOf(1)
+    var slotsPerPage: Int by mutableIntStateOf(24)
+    var page: Int by mutableIntStateOf(0)
     var playing: Boolean by mutableStateOf(false)
     var position: Int by mutableStateOf(0)
     var message: String by mutableStateOf("")
     var rev: Int by mutableIntStateOf(0)         // 每次编辑 +1，驱动 Canvas 重绘
+
+    /** 当前选中的音符（time,key）；只有 tool=4 时用来改长度 */
+    var selectedTime: Int? by mutableStateOf(null)
+        private set
+    var selectedKey: Int? by mutableStateOf(null)
+        private set
+
+    /** 当前格剪贴板：只存音符内容，粘贴时重新定位到目标格 */
+    private var slotClipboard: List<Note> = emptyList()
+    var hasSlotClipboard: Boolean by mutableStateOf(false)
+        private set
 
     /** 有未保存的改动：返回时据此弹「要不要存」 */
     var dirty by mutableStateOf(false)
@@ -94,7 +109,11 @@ class EditorState(private val context: Context) {
     }
 
     fun toAbc(): ByteArray = Codec.encodeUtf16Bom(Codec.toAbc(sheet))
-    fun toJson(): ByteArray = Codec.encodeUtf16Bom(Codec.toJson(sheet))
+    fun toJson(): ByteArray {
+        // 保存前统一做一次同键防吞音封顶，作者能看到提示；播放时还会再夹一次。
+        sanitizeDurations()
+        return Codec.encodeUtf16Bom(Codec.toJson(sheet))
+    }
     fun suggestedName(): String = (sheet.name.ifBlank { "sheet" }) + ".txt"
 
     // ---------------------------------------------------------- 光标 + 键盘录入
@@ -109,11 +128,14 @@ class EditorState(private val context: Context) {
 
     fun stepCursor(delta: Int) = seek(cursor + delta)
 
-    /** 某个键在某一格是第几层，0 = 没有 */
+    /** 某个键在某一格是哪个声部，0 = 没有 */
     fun layerAt(key: Int, slot: Int = cursor): Int {
         val t = slot * sheet.slotMs
         return sheet.notes.firstOrNull { it.time == t && it.key == key }?.layer ?: 0
     }
+
+    fun durationAt(slot: Int, key: Int): Int =
+        sheet.notes.firstOrNull { it.time == slot * sheet.slotMs && it.key == key }?.durationMs ?: 0
 
     /** 清掉某一格里的全部音 */
     fun clearSlot(slot: Int = cursor) {
@@ -124,15 +146,93 @@ class EditorState(private val context: Context) {
         markDirty()
     }
 
-    /** 15 键面板点一下：有就删，没有就按当前画笔层写上（同格连点 = 和弦） */
+    /** 复制当前格的音符（时间会换成相对 0，粘贴时再落到目标格） */
+    fun copySlot(slot: Int = cursor) {
+        val t = slot * sheet.slotMs
+        val copied = sheet.notes.filter { it.time == t }.map { it.copy(time = 0) }
+        if (copied.isEmpty()) {
+            message = "第 ${slot + 1} 格没有音符"
+            return
+        }
+        slotClipboard = copied
+        hasSlotClipboard = true
+        message = "已复制第 ${slot + 1} 格 · ${copied.size} 个音"
+    }
+
+    /** 把剪贴板粘贴到当前格；目标格原有音符会被替换 */
+    fun pasteSlot(slot: Int = cursor) {
+        if (slotClipboard.isEmpty()) {
+            message = "剪贴板是空的，先复制一格"
+            return
+        }
+        snapshot()
+        val t = slot * sheet.slotMs
+        sheet.notes.removeAll { it.time == t }
+        sheet.notes.addAll(slotClipboard.map { it.copy(time = t) })
+        sheet.sort()
+        if (selectedTime == t) {
+            selectedTime = null
+            selectedKey = null
+        }
+        markDirty()
+        message = "已粘贴到第 ${slot + 1} 格 · ${slotClipboard.size} 个音"
+    }
+
+    /** 试听当前格的和弦/单音，不启动整曲播放 */
+    fun auditionSlot(slot: Int = cursor) {
+        val notes = sheet.notes.filter { it.time == slot * sheet.slotMs }
+        if (notes.isEmpty()) {
+            message = "第 ${slot + 1} 格没有音符"
+            return
+        }
+        notes.forEach {
+            runCatching { sampler.preview(sheet.instrument, it.key, sheet.pitch) }
+        }
+        message = "试听第 ${slot + 1} 格 · ${notes.size} 个音"
+    }
+
+    /**
+     * 把显式时长吸附到标准时值档（1/2/4/8/12/16 格）。
+     * dur=0 的“自动”音保持不变；整次操作可撤销。
+     */
+    fun quantizeDurations(): Int {
+        val sm = sheet.slotMs
+        val targets = HashMap<Note, Int>()
+        for (n in sheet.notes) {
+            if (n.durationMs <= 0) continue
+            val slots = (n.durationMs.toDouble() / sm).roundToInt().coerceAtLeast(1)
+            val ms = (nearestDurationSlots(slots) * sm).coerceIn(1, 8000)
+            if (ms != n.durationMs) targets[n] = ms
+        }
+        if (targets.isEmpty()) {
+            message = "时值已经是标准档"
+            return 0
+        }
+        snapshot()
+        targets.forEach { (note, ms) -> note.durationMs = ms }
+        markDirty()
+        message = "已量化 ${targets.size} 个音的时值"
+        return targets.size
+    }
+
+    /** 15 键面板点一下：有就删，没有就按当前声部写上（同格连点 = 和弦） */
     fun toggleKey(key: Int) {
         snapshot()
         val t = cursor * sheet.slotMs
         val i = sheet.notes.indexOfFirst { it.time == t && it.key == key }
         if (i >= 0) sheet.notes.removeAt(i)
-        else sheet.notes.add(Note(t, key, if (tool == 0) 1 else tool))
+        else {
+            val layer = if (tool == 0 || tool == 4) 1 else tool
+            sheet.notes.add(Note(t, key, layer, newDurationMs(layer)))
+        }
         markDirty()
         if (autoAdvance) seek(cursor + 1)
+    }
+
+    private fun newDurationMs(layer: Int): Int = when {
+        noteLenSlots < 0 -> defaultDurationMs(layer, sheet.slotMs)
+        noteLenSlots == 0 -> 0
+        else -> (noteLenSlots * sheet.slotMs).coerceIn(sheet.slotMs, 8000)
     }
 
     // ---------------------------------------------------------- 撤销
@@ -170,10 +270,68 @@ class EditorState(private val context: Context) {
             if (i >= 0) {
                 if (sheet.notes[i].layer != tool) sheet.notes[i].layer = tool
             } else {
-                sheet.notes.add(Note(t, key, tool))
+                sheet.notes.add(Note(t, key, tool, newDurationMs(tool)))
             }
         }
         markDirty()
+    }
+
+    /** 选择工具：点已有音符，供下方长度 +/- 使用 */
+    fun select(slot: Int, key: Int) {
+        val note = sheet.notes.firstOrNull { it.time == slot * sheet.slotMs && it.key == key }
+        if (note == null) {
+            selectedTime = null
+            selectedKey = null
+            message = "这一格没有音符"
+            return
+        }
+        selectedTime = note.time
+        selectedKey = note.key
+        message = "已选中 ${com.skyfire.piano.editor.core.noteName(key)} · " +
+            "长度 ${note.durationMs.coerceAtLeast(sheet.slotMs)}ms"
+    }
+
+    fun selectedNote(): Note? {
+        val t = selectedTime ?: return null
+        val k = selectedKey ?: return null
+        return sheet.notes.firstOrNull { it.time == t && it.key == k }
+    }
+
+    /** 选中音符长度 ± 一格；- 到 0 表示改回自动 */
+    fun adjustSelectedDuration(deltaSlots: Int) {
+        val note = selectedNote() ?: return
+        snapshot()
+        val current = note.durationMs.coerceAtLeast(sheet.slotMs)
+        val next = (current + deltaSlots * sheet.slotMs).coerceIn(0, 8000)
+        note.durationMs = if (next < sheet.slotMs) 0 else next
+        markDirty()
+        message = "长度 ${if (note.durationMs == 0) "自动" else "${note.durationMs}ms"}"
+    }
+
+    /**
+     * 保存前把同键长音夹到「下一次同键 - 20ms」。
+     * 这层是给作者看的提示；播放时 [Timeline.pressDurations] 还会再夹一次。
+     */
+    fun sanitizeDurations(): Int {
+        val sm = sheet.slotMs
+        var changed = 0
+        val nextSame = HashMap<Int, Int>()
+        for (n in sheet.notes.sortedByDescending { it.time }) {
+            val next = nextSame[n.key]
+            if (next != null) {
+                val cap = (next - n.time - 20).coerceAtLeast(40)
+                if (n.durationMs > cap) {
+                    n.durationMs = cap
+                    changed++
+                }
+            }
+            nextSame[n.key] = n.time
+        }
+        if (changed > 0) {
+            markDirty()
+            message = "同键防吞音：已自动封顶 $changed 个音"
+        }
+        return changed
     }
 
     fun previewKey(key: Int) {
@@ -187,7 +345,7 @@ class EditorState(private val context: Context) {
         snapshot()
         val sm = sheet.slotMs
         val shifted = sheet.notes.map { n ->
-            if (n.time >= atSlot * sm) Note(n.time + sm, n.key, n.layer) else n
+            if (n.time >= atSlot * sm) n.copy(time = n.time + sm) else n
         }
         sheet.notes.clear(); sheet.notes.addAll(shifted)
         markDirty()
@@ -198,7 +356,7 @@ class EditorState(private val context: Context) {
         val sm = sheet.slotMs
         val kept = sheet.notes.filterNot { it.time in atSlot * sm until (atSlot + 1) * sm }
         val shifted = kept.map { n ->
-            if (n.time >= (atSlot + 1) * sm) Note(n.time - sm, n.key, n.layer) else n
+            if (n.time >= (atSlot + 1) * sm) n.copy(time = n.time - sm) else n
         }
         sheet.notes.clear(); sheet.notes.addAll(shifted)
         markDirty()
@@ -208,9 +366,17 @@ class EditorState(private val context: Context) {
         snapshot(); sheet.notes.clear(); markDirty()
     }
 
+    /** 主旋律 ↔ 和声互换；伴奏不动。 */
     fun swapLayers() {
         snapshot()
-        val swapped = sheet.notes.map { Note(it.time, it.key, if (it.layer == 1) 2 else 1) }
+        val swapped = sheet.notes.map {
+            val layer = when (it.layer) {
+                1 -> 2
+                2 -> 1
+                else -> it.layer
+            }
+            it.copy(layer = layer)
+        }
         sheet.notes.clear(); sheet.notes.addAll(swapped)
         markDirty()
     }
@@ -234,7 +400,10 @@ class EditorState(private val context: Context) {
         val slots = sheet.notes.map { (it.time.toDouble() / old).roundToInt() }
         sheet.bpm = max(20, sheet.bpm + delta)
         val sm = sheet.slotMs
-        sheet.notes.forEachIndexed { i, n -> n.time = slots[i] * sm }
+        sheet.notes.forEachIndexed { i, n ->
+            n.time = slots[i] * sm
+            if (n.durationMs > 0) n.durationMs = (n.durationMs.toDouble() * sm / old).roundToInt().coerceIn(1, 8000)
+        }
         markDirty()
     }
 
@@ -247,7 +416,10 @@ class EditorState(private val context: Context) {
         val slots = sheet.notes.map { (it.time.toDouble() / old).roundToInt() }
         sheet.bpm = target
         val sm = sheet.slotMs
-        sheet.notes.forEachIndexed { i, n -> n.time = slots[i] * sm }
+        sheet.notes.forEachIndexed { i, n ->
+            n.time = slots[i] * sm
+            if (n.durationMs > 0) n.durationMs = (n.durationMs.toDouble() * sm / old).roundToInt().coerceIn(1, 8000)
+        }
         markDirty()
     }
 

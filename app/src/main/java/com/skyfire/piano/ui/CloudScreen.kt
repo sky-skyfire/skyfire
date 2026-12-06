@@ -1709,7 +1709,7 @@ private fun CloudTabRow(
 private fun cloudChipLabel(name: String): String =
     name.removeSuffix("云曲库").removeSuffix("曲库").ifBlank { name }.take(6)
 
-/** 示例曲库 B索引名形如「曲名 #123.txt」，界面只显示曲名；文件名由 CloudLibrary 再剥一次。 */
+/** 小鱼索引名形如「曲名 #123.txt」，界面只显示曲名；文件名由 CloudLibrary 再剥一次。 */
 private val CLOUD_ID_SUFFIX = Regex("""\s*#\d+\s*$""")
 
 fun cloudDisplayName(name: String): String =

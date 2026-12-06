@@ -21,8 +21,17 @@ object Keys {
     fun name(i: Int): String = names[i]
 }
 
-/** 一个音符；时间是毫秒，层号 1/2。 */
-data class Note(var time: Int, var key: Int, var layer: Int = 1)
+/**
+ * 一个音符；时间是毫秒，层号 1/2/3 = 主旋律/和声/伴奏（0 表示无）。
+ *
+ * [durationMs] 是显式时长；0 = 不写，播放时按延音档/相邻音推算。
+ */
+data class Note(
+    var time: Int,
+    var key: Int,
+    var layer: Int = 1,
+    var durationMs: Int = 0,
+)
 
 class Sheet(
     var name: String = "",
@@ -49,7 +58,6 @@ class Sheet(
         bits = bits, pitch = pitch, instrument = instrument,
         notes = notes.map { it.copy() }.toMutableList(),
     )
-
     fun layerCount(layer: Int) = notes.count { it.layer == layer }
 
     /** 在第 slot 格上找到某个键（不分层）。 */
@@ -66,6 +74,22 @@ val NOTE_NAMES = listOf(
 )
 
 fun noteName(key: Int): String = NOTE_NAMES[key.coerceIn(0, 14)]
+
+/** 按声部落音时的默认音长：主旋律 380 / 和声 560 / 伴奏 960ms（不小于一格）。 */
+fun defaultDurationMs(layer: Int, slotMs: Int): Int = when (layer) {
+    2 -> 560
+    3 -> 960
+    else -> 380
+}.coerceAtLeast(slotMs).coerceAtMost(8000)
+
+/** 编辑器可用的标准时值档（单位：格）：16 分 / 8 分 / 4 分 / 2 分 / 附点 2 分 / 全音符。 */
+val DURATION_STEPS = intArrayOf(1, 2, 4, 8, 12, 16)
+
+/** 把任意格数吸附到最近的标准时值档；相等时取较短的一档。 */
+fun nearestDurationSlots(slots: Int): Int {
+    val s = slots.coerceAtLeast(1)
+    return DURATION_STEPS.minBy { kotlin.math.abs(it - s) }
+}
 
 /** 乐器列表（与 APK assets/Instruments 下的目录一致）。 */
 val INSTRUMENTS = listOf(

@@ -65,6 +65,7 @@ fun PlayerScreen(
     onPlay: () -> Unit,
     onFavorite: () -> Unit,
     onCalibrate: () -> Unit,
+    onPreview: () -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     Box(
@@ -166,6 +167,9 @@ fun PlayerScreen(
             )
 
             Spacer(Modifier.weight(1f))
+
+            GhostPill("谱面预览", onClick = onPreview, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(10.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (!calibrated) {

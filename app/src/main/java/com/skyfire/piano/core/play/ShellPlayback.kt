@@ -132,7 +132,7 @@ object ShellPlayback {
         engine?.onDisplayChanged()
     }
 
-    /** 手动发一次长按 R3，循环Sky的布局方案；给悬浮面板的「布局」按钮用。 */
+    /** 手动发一次长按 R3，循环光遇的布局方案；给悬浮面板的「布局」按钮用。 */
     @Synchronized
     fun pressLayoutR3(): Boolean {
         val s = sink

@@ -11,7 +11,7 @@ import org.junit.Test
 class GamepadMapTest {
 
     @Test
-    fun `默认布局 15 键顺序和Sky一致`() {
+    fun `默认布局 15 键顺序和光遇一致`() {
         val notes = GamepadMap.notes15
         assertEquals(15, notes.size)
         assertEquals(
@@ -29,7 +29,7 @@ class GamepadMapTest {
     }
 
     @Test
-    fun `按键和轴的 Linux 编码与Sky手柄布局一致`() {
+    fun `按键和轴的 Linux 编码与光遇手柄布局一致`() {
         val lt = GamepadMap.input(0)!!
         assertEquals(PadKind.KEY, lt.kind)
         assertEquals(0x138, lt.code) // BTN_TL2

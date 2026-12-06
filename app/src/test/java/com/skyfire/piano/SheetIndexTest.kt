@@ -42,7 +42,7 @@ class SheetIndexTest {
                     ConvertedSheet("/data/converted/ab12/共舞_2.txt", entry("共舞_2.txt", notes = 88)),
                 ),
             ),
-            "/storage/emulated/0/sheets/legacy-script.js" to SourceCacheEntry(
+            "/storage/emulated/0/sheets/三花弹琴.js" to SourceCacheEntry(
                 mtime = 333,
                 size = 444,
                 skipped = true,
@@ -73,7 +73,7 @@ class SheetIndexTest {
         assertEquals("/data/converted/ab12/共舞.txt", abc.outputs[0].path)
         assertEquals(340, abc.outputs[0].entry.notes)
 
-        val script = decoded.sources["/storage/emulated/0/sheets/legacy-script.js"]!!
+        val script = decoded.sources["/storage/emulated/0/sheets/三花弹琴.js"]!!
         assertTrue("跳过标记要保留，不然下次刷新又会重跑一遍转换", script.skipped)
         assertTrue(script.outputs.isEmpty())
     }

@@ -28,7 +28,7 @@ data class KeyboardBinding(
  * 一套键盘方案：谱面第 i 个音 → 一个物理键。
  *
  * [keyRows] 决定它能接哪种谱面（14/15/21 键）；[bindings] 必须正好有这么多个。
- * 内置的Sky 15 键方案不可删除，用户可以复制它再改。
+ * 内置的光遇 15 键方案不可删除，用户可以复制它再改。
  */
 data class KeyboardProfile(
     val id: String,

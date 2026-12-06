@@ -328,7 +328,7 @@
   "只看收藏": "Favorites only",
   "只解析你点的那一首。js / json / zip 会先转成 txt 再打开。": "Only parses the one you tap. js / json / zip will be converted to txt before opening.",
   "只走无障碍": "Accessibility only",
-  "只适配Sky第0套方框；弹琴时点悬浮面板「布局 R3」逐次切换": "Only fits Sky's 0th square layout; tap the overlay 'Layout R3' while playing to cycle through",
+  "只适配光遇第0套方框；弹琴时点悬浮面板「布局 R3」逐次切换": "Only fits Sky's 0th square layout; tap the overlay 'Layout R3' while playing to cycle through",
   "可以一次多选，几个包会一个接一个导；包很大时会问一句要不要整包导入": "You can select multiple; packages import one after another. For very large packages, you'll be asked whether to import the whole package",
   "可以多选；转好的 txt 放进上面那个目录": "You can select multiple; converted txt files go into the folder above",
   "可以开始": "Ready to start",
@@ -1227,7 +1227,53 @@
   "谱面解析、键位标定、触摸注入与采样播放均在本机完成；源代码以 GPL-3.0 开源。": "Sheet parsing, key calibration, touch injection and sample playback all run on-device; the source is available under GPL-3.0.",
   "本应用是独立的本地演奏辅助工具，与 Sky 及其官方无关联，也未获得其授权、认可或赞助。": "This is an independent local performance aid, not affiliated with, authorized by, endorsed by, or sponsored by Sky or its official entities.",
   "© 2026 Skyfire contributors。本项目以 GPL-3.0 开源；开源组件版权归各自作者所有，许可证见上。感谢开源社区与云曲库插件作者。": "© 2026 Skyfire contributors. This project is released under GPL-3.0; third-party components remain under their respective licenses. Thanks to the open-source community and cloud-plugin authors.",
-  "使用中如遇问题，可在项目仓库提交 issue，或先查阅设置中的帮助信息。": "If you run into a problem, open an issue in the project repository or check the help information in Settings."
+  "使用中如遇问题，可在项目仓库提交 issue，或先查阅设置中的帮助信息。": "If you run into a problem, open an issue in the project repository or check the help information in Settings.",
+  "absolute 不接受，回退窗口派发": "absolute not accepted, falling back to window dispatch",
+  "rename 失败": "rename failed",
+  "shell/root 一次排完整首，长音可跨键、暂停立即释放；出问题可关掉退回窗口派发": "shell/root schedules the whole song at once; sustained notes can cross keys and pause releases immediately. Turn off if issues occur to fall back to window dispatch.",
+  "主旋律": "Melody",
+  "主旋律 + 和声": "Melody + Harmony",
+  "仅主旋律": "Melody only",
+  "伴奏": "Accompaniment",
+  "停止并释放": "Stop and release",
+  "和声": "Harmony",
+  "声部筛选": "Voice filter",
+  "已关闭：退回旧窗口派发；无障碍始终使用窗口": "Off: falls back to window dispatch; accessibility always uses windows",
+  "当前声部筛选后没有可弹的音符": "No playable notes after voice filtering",
+  "当前按键": "Active keys",
+  "按推断/编辑器写入的声部过滤，只弹需要的层": "Filter by inferred/editor-assigned voices and play only the layers you need",
+  "播放": "Play",
+  "新音长度": "New note length",
+  "格": " slots",
+  "正在解析谱面…": "Parsing sheet…",
+  "点「选择」后点音符": "Tap Select, then tap a note",
+  "绝对时间轴（实验）": "Absolute timeline (experimental)",
+  "谱面预览": "Sheet preview",
+  "这一格没有音符": "No note in this cell",
+  "通话中，已暂停演奏": "In a call; playback paused",
+  "长度 +": "Length +",
+  "长度 -": "Length -",
+  "中音": "Mid",
+  "低": "Low",
+  "光阵": "Grid",
+  "卷帘": "Roll",
+  "夹到最近键": "Nearest key",
+  "折叠八度": "Octave fold",
+  "谱面超过当前键数时：折八度最接近原调；跳过会少音；最近键可能走音": "When a sheet exceeds the current key count: octave fold keeps the original key; skip drops notes; nearest may be out of tune",
+  "超范围音符": "Out-of-range notes",
+  "高": "High",
+  "音量键：该设备的音量键与其它按键共用，未能拦截；已改为按下后静默拨回音量": "Volume keys share a device with other keys and could not be captured; volume is now restored silently after each press",
+  "按声部": "By voice",
+  "试听格": "Audition beat",
+  "复制格": "Copy beat",
+  "粘贴格": "Paste beat",
+  "量化时值": "Quantize durations",
+  "剪贴板是空的，先复制一格": "Clipboard is empty — copy a beat first",
+  "时值已经是标准档": "Durations are already quantized",
+  "五线谱": "Staff",
+  "简谱": "Numbered",
+  "本页没有音符": "No notes on this page",
+  "回到当前播放拍": "Back to current beat"
  },
  "patterns": [
   {
@@ -1341,6 +1387,10 @@
   {
    "zh": "<<1>> · 虚拟手柄(UHID)",
    "text": "<<1>> · Virtual gamepad (UHID)"
+  },
+  {
+   "zh": "<<1>> · 音量钉住",
+   "text": "<<1>> · volume pinned"
   },
   {
    "zh": "<<1>> → <<2>> 首",
@@ -1523,6 +1573,10 @@
    "text": "BPM <<1>> · <<2>> notes · <<3>>"
   },
   {
+   "zh": "BPM <<1>> · <<2>> 音符 · <<3>>",
+   "text": "BPM <<1>> · <<2>> notes · <<3>>"
+  },
+  {
    "zh": "CA 导入失败：<<1>>",
    "text": "CA import failed: <<1>>"
   },
@@ -1607,6 +1661,14 @@
    "text": "a11y screenshot failed code=<<1>>, falling back to shell screenshot"
   },
   {
+   "zh": "abs ack 超时 base=<<1>> remaining=<<2>>",
+   "text": "abs ack timeout base=<<1>> remaining=<<2>>"
+  },
+  {
+   "zh": "abs 写入失败：<<1>>",
+   "text": "abs write failed: <<1>>"
+  },
+  {
    "zh": "ack 超时 id=<<1>>",
    "text": "ack timeout id=<<1>>"
   },
@@ -1689,6 +1751,14 @@
   {
    "zh": "panelFocusable(<<1>>) 失败：<<2>>",
    "text": "panelFocusable(<<1>>) failed: <<2>>"
+  },
+  {
+   "zh": "pin restore 失败：<<1>>",
+   "text": "pin restore failed: <<1>>"
+  },
+  {
+   "zh": "pin 注册音量广播失败：<<1>>",
+   "text": "pin volume receiver registration failed: <<1>>"
   },
   {
    "zh": "prepare <<1>> notes=<<2>>（等用户点播放）",
@@ -1971,6 +2041,10 @@
    "text": "<<1>> optional files"
   },
   {
+   "zh": "同键防吞音：已自动封顶 <<1>> 个音",
+   "text": "Same-key anti-swallow: capped <<1>> notes"
+  },
+  {
    "zh": "启动失败：<<1>>",
    "text": "Launch failed: <<1>>"
   },
@@ -2187,6 +2261,10 @@
    "text": "Loaded <<1>> · <<2>> notes"
   },
   {
+   "zh": "已选中 <<1>> · ",
+   "text": "Selected <<1>> · "
+  },
+  {
    "zh": "已通过 <<1>> 开启演奏服务",
    "text": "Playback service started via <<1>>"
   },
@@ -2261,6 +2339,10 @@
   {
    "zh": "打开失败：<<1>>",
    "text": "Open failed: <<1>>"
+  },
+  {
+   "zh": "折叠 <<1>>",
+   "text": "Folded <<1>>"
   },
   {
    "zh": "按键映射 · <<1>> 个音",
@@ -2429,6 +2511,10 @@
   {
    "zh": "最多 <<1>> 张",
    "text": "Up to <<1>> sheets"
+  },
+  {
+   "zh": "有 <<1>> 个超出键位的音符已折叠到低八度（原调可能变化）",
+   "text": "<<1>> notes beyond the key range were folded down an octave (key may change)"
   },
   {
    "zh": "有密码，「<<1>>」要先输密码才能解开",
@@ -2851,6 +2937,14 @@
    "text": "Keyboard mode supports 1–<<1>> notes. Key count determines how many notes are in the layout; column count only affects grid sheets like 2Key4, flat 1KeyN sheets don't use columns."
   },
   {
+   "zh": "长度 <<1>>",
+   "text": "Length <<1>>"
+  },
+  {
+   "zh": "长度 <<1>>ms",
+   "text": "Length <<1>>ms"
+  },
+  {
    "zh": "间距 <<1>>px",
    "text": "Spacing <<1>>px"
   },
@@ -2921,6 +3015,38 @@
   {
    "zh": "，从 <<1>>ms 续播",
    "text": ", resuming from <<1>>ms"
+  },
+  {
+   "zh": "已复制第 <<1>> 格 · <<2>> 个音",
+   "text": "Copied beat <<1>> · <<2>> notes"
+  },
+  {
+   "zh": "已粘贴到第 <<1>> 格 · <<2>> 个音",
+   "text": "Pasted to beat <<1>> · <<2>> notes"
+  },
+  {
+   "zh": "已量化 <<1>> 个音的时值",
+   "text": "Quantized durations on <<1>> notes"
+  },
+  {
+   "zh": "第 <<1>> 格没有音符",
+   "text": "Beat <<1>> has no notes"
+  },
+  {
+   "zh": "试听第 <<1>> 格 · <<2>> 个音",
+   "text": "Audition beat <<1>> · <<2>> notes"
+  },
+  {
+   "zh": "共 <<1>> 套 · 和单曲页共用",
+   "text": "<<1>> sets · shared with the player"
+  },
+  {
+   "zh": "五线谱 · 第 <<1>> 页 · 1=C",
+   "text": "Staff · page <<1>> · 1=C"
+  },
+  {
+   "zh": "简谱 · 1=C · 第 <<1>> 页",
+   "text": "Numbered · 1=C · page <<1>>"
   }
  ]
 }

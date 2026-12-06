@@ -124,7 +124,18 @@ object Timeline {
     /** 延音上限，防止极慢 BPM 下按出「长按」把下一个音吞掉。 */
     const val MAX_PRESS_MS = 4000
 
-    fun pressDurations(sheet: Sheet, mode: SustainMode, floorMs: Int): IntArray {
+    /**
+     * 同键抬起余量：下一次同键按下之前至少留这么多毫秒给系统采样到“抬起”。
+     * 1ms 在 120Hz 屏幕上可能整帧被吞，下一音会被游戏当成连按/长按。
+     */
+    const val LIFT_MARGIN_MS = 6
+
+    fun pressDurations(
+        sheet: Sheet,
+        mode: SustainMode,
+        floorMs: Int,
+        liftMarginMs: Int = LIFT_MARGIN_MS,
+    ): IntArray {
         val n = sheet.notes.size
         val out = IntArray(n)
         val beat = if (sheet.bpm > 0) 60_000.0 / sheet.bpm else 500.0
@@ -143,6 +154,11 @@ object Timeline {
 
         for (i in 0 until n) {
             val note = sheet.notes[i]
+            // 显式时长优先：编辑器/转谱写进来的 dur 就是作者想要的发音长度。
+            if (note.durationMs > 0) {
+                out[i] = note.durationMs.coerceIn(1, MAX_PRESS_MS)
+                continue
+            }
             val next = sheet.notes.getOrNull(i + 1)
             val prev = if (i > 0) sheet.notes[i - 1] else null
             var isMain = false
@@ -176,25 +192,40 @@ object Timeline {
             val j = nextSame[i]
             if (j < n) {
                 val gap = (sheet.notes[j].timeMs - sheet.notes[i].timeMs).toInt()
-                if (out[i] > gap - 1) out[i] = max(1, gap - 1)
+                val cap = (gap - liftMarginMs).coerceAtLeast(1)
+                if (out[i] > cap) out[i] = cap
             }
             if (out[i] > MAX_PRESS_MS) out[i] = MAX_PRESS_MS
         }
 
-        // 下限（防「按下与抬起落在两帧之间被游戏吞掉」）
-        if (floorMs > 0) for (i in out.indices) if (out[i] < floorMs) out[i] = floorMs
+        // 下限（防「按下与抬起落在两帧之间被游戏吞掉」）。
+        // 下限不能反过来跨过下一次同键：否则 floor 会把刚夹好的 cap 又顶回去。
+        if (floorMs > 0) {
+            for (i in out.indices) {
+                val j = nextSame[i]
+                val maxByGap = if (j < n) {
+                    val gap = (sheet.notes[j].timeMs - sheet.notes[i].timeMs).toInt()
+                    (gap - liftMarginMs).coerceAtLeast(1)
+                } else Int.MAX_VALUE
+                val floor = minOf(floorMs, maxByGap)
+                if (out[i] < floor) out[i] = floor
+            }
+        }
         return out
     }
 
     /**
      * @param speed 0.1～3.0，越大越快；时间与延音一起按比例缩短。
      * @param floorMs 最短按压时长（防吞），0 表示不限制。
+     * @param allowOverlap True 时不做「下一个任意事件前 1ms」的整体夹取，
+     *   让长音可以跨过其它键继续按住（shell/root 的绝对时间轴用；无障碍手势仍要 false）。
      */
     fun buildEvents(
         sheet: Sheet,
         mode: SustainMode,
         speed: Float = 1f,
         floorMs: Int = 0,
+        allowOverlap: Boolean = false,
     ): List<PressEvent> {
         if (sheet.notes.isEmpty()) return emptyList()
         val s = speed.coerceIn(0.1f, 3f)
@@ -206,10 +237,10 @@ object Timeline {
             val press = (durations[i] / s).roundToInt().coerceAtLeast(if (floorMs > 0) floorMs else 1)
             grouped.getOrPut(t) { ArrayList(4) }.add(Stroke(note.key, press))
         }
-        return grouped.entries
+        val events = grouped.entries
             .sortedBy { it.key }
             .map { (t, strokes) -> PressEvent(t, strokes.sortedBy { it.key }) }
-            .let { events -> clampToNext(events) }
+        return if (allowOverlap) events else clampToNext(events)
     }
 
     /**
@@ -226,6 +257,35 @@ object Timeline {
             if (gap <= 1) return@mapIndexed e
             PressEvent(e.timeMs, e.strokes.map { it.copy(pressMs = it.pressMs.coerceAtMost(gap - 1)) })
         }
+    }
+
+    /**
+     * 只夹「同一键」的下一次按下，不夹其它键。
+     * shell/root 的绝对时间轴允许长音跨过伴奏继续按住，但同一根手指不能重叠。
+     */
+    fun clampToNextSameKey(events: List<PressEvent>, marginMs: Int = LIFT_MARGIN_MS): List<PressEvent> {
+        if (events.size < 2) return events
+        val nextSame = HashMap<Int, Long>()
+        val out = events.toMutableList()
+        for (i in events.indices.reversed()) {
+            val e = events[i]
+            var changed = false
+            val strokes = e.strokes.map { st ->
+                val next = nextSame[st.key]
+                if (next == null) {
+                    st
+                } else {
+                    val cap = (next - e.timeMs - marginMs).toInt().coerceAtLeast(1)
+                    if (st.pressMs > cap) {
+                        changed = true
+                        st.copy(pressMs = cap)
+                    } else st
+                }
+            }
+            if (changed) out[i] = e.copy(strokes = strokes)
+            for (st in e.strokes) nextSame[st.key] = e.timeMs
+        }
+        return out
     }
 
     /** 把事件装进一次次的 dispatchGesture：不超过 20 条 stroke、不超过 900ms。 */

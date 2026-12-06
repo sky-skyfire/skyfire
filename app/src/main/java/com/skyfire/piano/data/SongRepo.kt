@@ -324,7 +324,7 @@ class SongRepo(private val ctx: Context, private val prefs: Prefs) {
             keyCount = 32,
             cols = targetCols,
         )
-        probe.fitToKeys(targetCount, targetCols)
+        probe.fitToKeys(targetCount, targetCols, prefs.outOfRangeMode)
     }
 
     /** 重新解析并刷新缓存（例如用户改动了文件内容但 mtime 没变时手动触发）。 */

@@ -27,6 +27,20 @@ object Codec {
     private val RE_NOTE_KEY = Regex("""^([1-9])Key(\d{1,2})$""")
     private val RE_WS = Regex("""\s+""")
 
+    /** 编辑器层号：1=主旋律、2=和声、3=伴奏；核心 role：0=伴奏、1=主旋律、2=和声。 */
+    private fun layerToRole(layer: Int): Int = when (layer) {
+        1 -> 1
+        2 -> 2
+        3 -> 0
+        else -> 1
+    }
+
+    private fun roleToLayer(role: Int): Int = when (role) {
+        0 -> 3
+        2 -> 2
+        else -> 1
+    }
+
     // ------------------------------------------------------------ 编码
 
     fun decodeText(bytes: ByteArray): String {
@@ -139,7 +153,14 @@ object Codec {
             val m = RE_NOTE_KEY.find(key) ?: continue
             val layer = m.groupValues[1].toInt()
             val idx = m.groupValues[2].toInt()
-            if (idx in 0..14) notes.add(Note(t, idx, layer))
+            val voice = item?.optInt("voice", -1) ?: -1
+            val dur = when {
+                item != null && item.has("dur") -> item.optInt("dur", 0)
+                item != null && item.has("duration") -> item.optInt("duration", 0)
+                else -> 0
+            }
+            val finalLayer = if (voice in 0..2) roleToLayer(voice) else layer
+            if (idx in 0..14) notes.add(Note(t, idx, finalLayer, dur.coerceIn(0, 8000)))
         }
         val sheet = Sheet(
             name = obj.optString("name").ifBlank { stem(filename) },
@@ -366,7 +387,16 @@ object Codec {
 
     fun toJson(sheet: Sheet, encrypted: Boolean = false): String {
         val notes = JSONArray()
-        for (n in sheet.notes) notes.put(JSONObject().put("time", n.time).put("key", "${n.layer}Key${n.key}"))
+        for (n in sheet.notes) {
+            // 前导数字固定写 1（行号），声部单独写 "voice"：
+            // Sky Studio 的 2KeyN 是「第二排」，不能拿层号当行号，否则重进曲库会整体 +5。
+            val item = JSONObject()
+                .put("time", n.time)
+                .put("key", "1Key${n.key}")
+                .put("voice", layerToRole(n.layer))
+            if (n.durationMs > 0) item.put("dur", n.durationMs)
+            notes.put(item)
+        }
         val o = JSONObject()
         o.put("name", sheet.name.ifBlank { "untitled" })
         o.put("author", sheet.author)

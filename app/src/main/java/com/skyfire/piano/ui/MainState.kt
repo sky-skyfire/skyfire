@@ -71,6 +71,9 @@ class MainState(val ctx: Context) {
     var query by mutableStateOf("")
     var opened by mutableStateOf<SongInfo?>(null)
 
+    /** 单曲页打开只读谱面预览；返回时回到单曲页 */
+    var previewOpen by mutableStateOf(false)
+
     /** 二级页当前这首的云端身份；本地谱面为 null。 */
     var openedCloud by mutableStateOf<CloudRef?>(null)
     var message by mutableStateOf<String?>(null)
@@ -145,13 +148,13 @@ class MainState(val ctx: Context) {
     /** 手柄身份预设/自定义；改动后重启守护进程 */
     var gamepadProfile by mutableStateOf(prefs.activeGamepadProfile)
 
-    /** 手柄模式开始前等待时长（毫秒），给用户拖动Sky布局留时间 */
+    /** 手柄模式开始前等待时长（毫秒），给用户拖动光遇布局留时间 */
     var gamepadStartDelayMs by mutableStateOf(prefs.gamepadStartDelayMs)
 
-    /** 跳过第 10 个音（B/Circle），避免Sky把它当返回键 */
+    /** 跳过第 10 个音（B/Circle），避免光遇把它当返回键 */
     var gamepadSkipBack by mutableStateOf(prefs.gamepadSkipBack)
 
-    /** 开始前按一下 R3，触发Sky布局操作；不是按秒等待 */
+    /** 开始前按一下 R3，触发光遇布局操作；不是按秒等待 */
     var gamepadPressR3 by mutableStateOf(prefs.gamepadPressR3)
 
     /** 当前 15 键映射：内置用固定表，自定义用保存的 15 项 */
@@ -877,7 +880,7 @@ class MainState(val ctx: Context) {
     }
 
     /**
-     * 搜索框变化时调用。支持服务端搜索的曲库（目前是示例曲库 B）走 `obscure_search`，
+     * 搜索框变化时调用。支持服务端搜索的曲库（目前是小鱼）走 `obscure_search`，
      * 不支持的仍在界面本地过滤已加载列表。防抖 350ms，避免每敲一个字发请求。
      */
     fun searchCloud(raw: String) {
@@ -1079,7 +1082,7 @@ class MainState(val ctx: Context) {
         }
     }
 
-    /** 分页型曲库（目前是示例曲库 B）继续加载下一页。 */
+    /** 分页型曲库（目前是小鱼）继续加载下一页。 */
     fun loadMoreCloud() {
         if (!cloudEnabled || cloudLoading || cloudLoadingMore || !cloudHasMore) return
         val plugin = cloudPlugin ?: return
@@ -1202,7 +1205,7 @@ class MainState(val ctx: Context) {
         return true
     }
 
-    /** 尽量把Sky拉到前台；没有安装就留在 App 里，面板仍可操作。 */
+    /** 尽量把光遇拉到前台；没有安装就留在 App 里，面板仍可操作。 */
     private fun launchGame() {
         val pkg = com.skyfire.piano.service.PianoService.SKY_PACKAGES
             .firstOrNull { p -> ctx.packageManager.getLaunchIntentForPackage(p) != null }
@@ -1261,12 +1264,14 @@ class MainState(val ctx: Context) {
     fun openSong(info: SongInfo) {
         openedCloud = null
         opened = info
+        previewOpen = false
     }
 
     /** 二级页返回：两样一起清，避免下一首误用上一首的云端身份 */
     fun closeOpened() {
         opened = null
         openedCloud = null
+        previewOpen = false
     }
 
     /**

@@ -11,6 +11,7 @@ enum class VolumeAction(val id: String, val label: String) {
     SPEED_UP("speed_up", "倍速 +0.1×"),
     SPEED_DOWN("speed_down", "倍速 -0.1×"),
     SPEED_RESET("speed_reset", "复位 1.0×"),
+    STOP("stop", "停止并释放"),
     ;
 
     companion object {

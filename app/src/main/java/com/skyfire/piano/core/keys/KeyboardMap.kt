@@ -3,7 +3,7 @@ package com.skyfire.piano.core.keys
 import com.skyfire.piano.core.sheet.KeyRows
 
 /**
- * Sky 15 键的键盘映射。
+ * 光遇 15 键的键盘映射。
  *
  * 游戏里用实体键盘弹琴时是这套排布（截图里的键标）：
  *

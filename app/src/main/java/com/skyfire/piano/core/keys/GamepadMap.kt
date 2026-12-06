@@ -1,7 +1,7 @@
 package com.skyfire.piano.core.keys
 
 /**
- * Sky手柄乐器布局（15 键）。
+ * 光遇手柄乐器布局（15 键）。
  *
  * 2026-12-04 用户实机布局是：
  *

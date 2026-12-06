@@ -37,7 +37,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  * 键盘模式二级页：选后端、管理多套方案、改每个音对应的物理键。
  *
  * 一套方案包含「键数（14/15/21）+ 每个音的 Android/Linux/HID 三套码」。
- * 内置的Sky 15 键不可改，复制后可以任意编辑。
+ * 内置的光遇 15 键不可改，复制后可以任意编辑。
  */
 @Composable
 internal fun KeyboardScreen(

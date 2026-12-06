@@ -89,12 +89,13 @@ object InjectDaemon {
             deviceName, vendorId, productId, deviceVersion, gamepadPhys, gamepadDescriptor,
             gamepadSkipBack, gamepadMap,
         )
-        System.out.println(
-            "READY mode=${device.name} inj=${if (device.usable) 1 else 0} " +
+        val absolute = AbsScheduler(device)
+        absolute.start()
+        say(
+            "READY mode=${device.name} inj=${if (device.usable) 1 else 0} abs=1 " +
                 (device.keyboardKind?.let { "keyboard=$it " } ?: "") +
                 (device.gamepadKind?.let { "gamepad=$it " } ?: "") + device.note,
         )
-        System.out.flush()
 
         val reader = System.`in`.bufferedReader()
         while (true) {
@@ -104,24 +105,150 @@ object InjectDaemon {
                 when (line[0]) {
                     'S' -> applyTransform(device, line)
                     'C' -> capture(line)
-                    'W' -> playWindow(device, line)
-                    'K' -> playKeys(device, line)
+                    'W' -> {
+                        absolute.requestAbort()
+                        playWindow(device, line)
+                    }
+                    'K' -> {
+                        absolute.requestAbort()
+                        playKeys(device, line)
+                    }
+                    'A', 'P' -> {
+                        val parsed = AbsPlan.parse(line)
+                        if (parsed == null) say("E 0 bad-abs") else absolute.add(parsed)
+                    }
+                    'X' -> absolute.requestAbort()
                     'R' -> device.pressR3()
                     'Q' -> break
-                    'P' -> {
-                        System.out.println("PONG")
-                        System.out.flush()
-                    }
                 }
             } catch (t: Throwable) {
-                System.out.println("E 0 ${t.javaClass.simpleName}: ${t.message}")
-                System.out.flush()
+                say("E 0 ${t.javaClass.simpleName}: ${t.message}")
             }
         }
+        absolute.stop()
         runCatching { device.releaseAll() }
         (device as? KeyboardDevice)?.close()
         (device as? GamepadDevice)?.close()
-        System.out.flush()
+    }
+
+    private fun say(line: String) {
+        synchronized(System.out) {
+            System.out.println(line)
+            System.out.flush()
+        }
+    }
+
+    /**
+     * 绝对时间轴调度器：所有 `A`/`P` 批次共用一个优先队列，手指可以跨批次保持。
+     * 暂停/停止用 `X`：清空队列并立刻抬起当前所有手指。
+     */
+    private class AbsScheduler(private val device: TapDevice) {
+
+        private data class QEv(
+            val batch: Int,
+            val up: Boolean,
+            val touch: Boolean,
+            val key: Int,
+            val x: Float,
+            val y: Float,
+            val atUs: Long,
+            val seq: Long,
+        )
+
+        private val lock = Object()
+        private val queue = java.util.PriorityQueue<QEv>(
+            compareBy<QEv> { it.atUs }.thenBy { if (it.up) 0 else 1 }.thenBy { it.seq },
+        )
+        private val remaining = HashMap<Int, Int>()
+        private var seq = 0L
+
+        @Volatile private var running = true
+        @Volatile private var abortRequested = false
+
+        private val thread = Thread({ loop() }, "skyfire-abs").apply { isDaemon = true }
+
+        fun start() = thread.start()
+
+        fun add(parsed: AbsPlan.Parsed) {
+            synchronized(lock) {
+                remaining[parsed.id] = parsed.strokes.size * 2
+                for (ev in AbsPlan.events(parsed)) {
+                    queue.add(
+                        QEv(
+                            batch = parsed.id,
+                            up = ev.up,
+                            touch = parsed.touch,
+                            key = ev.stroke.key,
+                            x = ev.stroke.x,
+                            y = ev.stroke.y,
+                            atUs = ev.timeUs,
+                            seq = seq++,
+                        ),
+                    )
+                }
+                lock.notifyAll()
+            }
+        }
+
+        fun requestAbort() {
+            synchronized(lock) {
+                queue.clear()
+                remaining.clear()
+                abortRequested = true
+                lock.notifyAll()
+            }
+        }
+
+        fun stop() {
+            running = false
+            requestAbort()
+            runCatching { thread.interrupt() }
+        }
+
+        private fun loop() {
+            while (running) {
+                if (abortRequested) {
+                    abortRequested = false
+                    runCatching { device.releaseAll() }
+                    say("X ok")
+                    continue
+                }
+                val ev = synchronized(lock) { queue.peek() }
+                if (ev == null) {
+                    synchronized(lock) {
+                        runCatching { lock.wait(50) }
+                    }
+                    continue
+                }
+                val now = System.nanoTime() / 1000L
+                val waitUs = ev.atUs - now
+                if (waitUs > 0) {
+                    // 最后 2ms 自旋，其它时间小睡；比 Thread.sleep(1) 的 1–2ms 量化更准。
+                    if (waitUs > 2_000) {
+                        runCatching { Thread.sleep((waitUs - 1_000).coerceAtMost(4_000L) / 1_000L) }
+                    } else {
+                        Thread.yield()
+                    }
+                    continue
+                }
+                synchronized(lock) {
+                    queue.poll()
+                    val left = (remaining[ev.batch] ?: 0) - 1
+                    if (left <= 0) remaining.remove(ev.batch) else remaining[ev.batch] = left
+                }
+                runCatching {
+                    if (ev.up) {
+                        if (ev.touch) device.release(ev.x, ev.y) else device.key(ev.key, false)
+                    } else {
+                        if (ev.touch) device.press(ev.x, ev.y) else device.key(ev.key, true)
+                    }
+                }.onFailure {
+                    say("E ${ev.batch} ${it.javaClass.simpleName}: ${it.message}")
+                }
+                val done = synchronized(lock) { !remaining.containsKey(ev.batch) }
+                if (done) say("D ${ev.batch} ok")
+            }
+        }
     }
 
     // ---------------- 音量键监听 ----------------
@@ -437,7 +564,7 @@ object InjectDaemon {
     }
 
     /**
-     * 手柄设备：固定按Sky默认 15 键布局发事件。
+     * 手柄设备：固定按光遇默认 15 键布局发事件。
      * 键盘/手柄互斥，守护进程里只会有一个设备。
      */
     private class GamepadDevice(
@@ -482,7 +609,7 @@ object InjectDaemon {
         /** 开始前触发一次 R3；GamepadMap 不把 R3 当第 16 个音。 */
         override fun pressR3() {
             if (!available) return
-            // Sky的「点击拖动布局」要按住 R3 才响应；实测 120ms 太短，
+            // 光遇的「点击拖动布局」要按住 R3 才响应；实测 120ms 太短，
             // 1.2s 能切换布局方案；这里取 1.5s，避免不同帧率/对局状态下判成短按。
             NativeGamepad.send(1, GamepadMap.R3_CODE, 1)
             Thread.sleep(1500)

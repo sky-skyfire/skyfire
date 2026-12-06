@@ -153,7 +153,7 @@ fun PanelContent(
         }
     }
 
-    // 切换插件后把当前关键词重新交给服务端搜一次（示例曲库 B不能只过滤前两页）。
+    // 切换插件后把当前关键词重新交给服务端搜一次（小鱼不能只过滤前两页）。
     LaunchedEffect(cloudOn, cloudPluginId) {
         if (cloudOn) onCloudSearch(searchQuery)
     }
@@ -463,7 +463,7 @@ private fun FilterChips(
 private fun cloudChipLabel(name: String): String =
     name.removeSuffix("云曲库").removeSuffix("曲库").ifBlank { name }.take(6)
 
-/** 示例曲库 B索引名形如「曲名 #123.txt」，面板只显示曲名。 */
+/** 小鱼索引名形如「曲名 #123.txt」，面板只显示曲名。 */
 private val CLOUD_ID_SUFFIX = Regex("""\s*#\d+\s*$""")
 
 fun cloudDisplayName(name: String): String =

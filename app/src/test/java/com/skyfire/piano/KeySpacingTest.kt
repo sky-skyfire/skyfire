@@ -39,7 +39,7 @@ class KeySpacingTest {
     }
 
     @Test
-    fun `Sky实际尺寸大概 1_5px`() {
+    fun `光遇实际尺寸大概 1_5px`() {
         // 2560x1440 上 5 列铺开，列距约 300px
         val l = grid(5, 3, 300f, 300f)
         assertEquals(1.5f, l.humanizeRadius, 0.05f)

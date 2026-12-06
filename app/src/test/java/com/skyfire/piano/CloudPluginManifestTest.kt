@@ -1,6 +1,7 @@
 package com.skyfire.piano
 
 import com.skyfire.piano.data.CloudPluginStore
+import com.skyfire.piano.data.withGenericDefaults
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -88,6 +89,45 @@ class CloudPluginManifestTest {
         assertEquals("application/json", p.favoritesContentType)
         assertEquals("gbk", p.favoritesResponseCharset)
         assertEquals("{path}{timestampSec}", p.favoritesAuthTemplate)
+    }
+
+    @Test
+    fun `旧内置插件补成通用字段`() {
+        val p = CloudPluginStore.parse(
+            """{"id":"xiaoyu","name":"小鱼","api":"xiaoyu","base":"https://server.example.com"}""",
+            "xiaoyu",
+            allowHttp = false,
+        )
+        val g = p.withGenericDefaults()
+        assertEquals("/api/v2/app/music/{id}/score", g.songPath)
+        assertEquals("data", g.indexListPath)
+        assertEquals("music_name", g.indexNameField)
+        assertEquals("page", g.indexPageParam)
+        assertEquals("obscure_search", g.searchParam)
+        assertEquals("aes-128-ctr", g.scoreEncoding)
+        assertEquals("v1:", g.scorePrefix)
+        assertEquals("X-Auth-Signature", g.authName)
+        assertEquals("all", g.authScope)
+        assertEquals("1.7.8", g.clientVersion)
+        assertTrue(g.scoreAllowPlain)
+    }
+
+    @Test
+    fun `旧三花插件补齐签名和查询参数`() {
+        val p = CloudPluginStore.parse(
+            """{"id":"sanhua","api":"sanhua","base":"https://tqxaz.example.com","key":"secret"}""",
+            "sanhua",
+            allowHttp = false,
+        )
+        val g = p.withGenericDefaults()
+        assertEquals("data|list", g.indexListPath)
+        assertEquals(".txt", g.indexFileSuffix)
+        assertEquals("{timestamp}", g.songParams["timestamp"])
+        assertEquals("{nonce}", g.songParams["nonce"])
+        assertEquals("{name}{key}{timestamp}{nonce}", g.songAuthTemplate)
+        assertEquals("md5", g.authAlgorithm)
+        assertEquals("signature", g.authName)
+        assertEquals("query", g.authIn)
     }
 
     @Test

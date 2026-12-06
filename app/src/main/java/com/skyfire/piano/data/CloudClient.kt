@@ -17,7 +17,7 @@ import java.util.Random
  * 云曲库客户端。
  *
  * 统一走声明式通用引擎：路径、响应字段、签名模板、分页、谱面编码都由插件
- * manifest 声明；旧安装包缺少的通用字段由 withGenericDefaults() 补齐。
+ * manifest 声明；旧版 chumeng/sanhua/xiaoyu 插件由 withGenericDefaults() 补齐字段。
  * 所有网络调用都在 Dispatchers.IO 上发生，这里不碰 UI。
  */
 class CloudException(message: String, cause: Throwable? = null) : Exception(message, cause)
@@ -189,9 +189,9 @@ private abstract class BaseCloudApi(protected val plugin: CloudPlugin) : CloudAp
             Kind.OTHER -> Unit
         }
         requestHeaders.putAll(headers)
-        // 曲库索引是几十万到上百万字的 JSON，服务器普遍支持 gzip：示例曲库 A 820KB→315KB、
-        // Legacy 1.06MB→257KB（curl 实测）。插件自己在 manifest 里声明了 Accept-Encoding
-        // 的（示例曲库 A写了 identity）以插件为准，不覆盖。
+        // 曲库索引是几十万到上百万字的 JSON，服务器普遍支持 gzip：初梦 820KB→315KB、
+        // 三花 1.06MB→257KB（curl 实测）。插件自己在 manifest 里声明了 Accept-Encoding
+        // 的（初梦写了 identity）以插件为准，不覆盖。
         if (requestHeaders.keys.none { it.equals("Accept-Encoding", ignoreCase = true) }) {
             requestHeaders["Accept-Encoding"] = "gzip"
         }
@@ -962,7 +962,7 @@ private fun validateSong(raw: String, name: String) {
 /**
  * 把云端返回的谱面落成本地 .txt。
  *
- * 写 UTF-16LE + BOM，和示例曲库 A/Legacy/Sky Studio 的落盘格式一致；同名自动加序号，
+ * 写 UTF-16LE + BOM，和初梦/三花/Sky Studio 的落盘格式一致；同名自动加序号，
  * 不覆盖用户已有谱面。写完由调用方触发 `SongRepo.scan()`。
  */
 object CloudLibrary {
@@ -1005,7 +1005,7 @@ object CloudLibrary {
     }
 
     private fun safeStem(name: String): String {
-        // 示例曲库 B适配器会在曲名后带「#id」用于回查谱面，落盘文件名不保留编号
+        // 小鱼适配器会在曲名后带「#id」用于回查谱面，落盘文件名不保留编号
         val stripped = name.substringBeforeLast('.', name).replace(Regex("\\s*#\\d+\\s*$"), "")
         val raw = stripped.ifBlank { "cloud" }
         val sb = StringBuilder(raw.length)

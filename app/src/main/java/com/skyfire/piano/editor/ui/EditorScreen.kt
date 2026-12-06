@@ -11,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -23,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -30,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +53,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.skyfire.piano.editor.core.Codec
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -70,8 +76,25 @@ import kotlin.math.roundToInt
 import com.skyfire.piano.ui.kit.tapHaptic
 
 private val ACCENT = Color(0xFF5AC8FA)
-private val LAYER1 = Color(0xFFEAF1FB)
-private val LAYER2 = Color(0xFFFF7A90)
+private val ROLE_MELODY = Color(0xFF5AC8FA)
+private val ROLE_HARMONY = Color(0xFF34C759)
+private val ROLE_ACCOMP = Color(0xFFFFB340)
+
+/** 编辑器层号（1/2/3）→ 声部颜色；0 = 没有。 */
+private fun roleColor(layer: Int): Color = when (layer) {
+    1 -> ROLE_MELODY
+    2 -> ROLE_HARMONY
+    3 -> ROLE_ACCOMP
+    else -> Color.Transparent
+}
+
+/** 层号 → 声部名（用于图例/统计）。 */
+private fun roleLabel(layer: Int): String = when (layer) {
+    1 -> com.skyfire.piano.i18n.I18n.tr("主旋律")
+    2 -> com.skyfire.piano.i18n.I18n.tr("和声")
+    3 -> com.skyfire.piano.i18n.I18n.tr("伴奏")
+    else -> ""
+}
 
 @Composable
 fun EditorScreen(
@@ -132,7 +155,20 @@ fun EditorScreen(
                             ?.forEach { it.delete() }
                     }
                 }
-                out.writeBytes(payload)
+                // 原子写：先写同目录 .tmp，fsync 后再 rename。
+                // 直接覆盖时掉电/被杀会留下半截 txt，撤销栈出了页面就没了。
+                val tmp = java.io.File(dir, ".$base.txt.tmp")
+                java.io.FileOutputStream(tmp).use { stream ->
+                    stream.write(payload)
+                    runCatching { stream.fd.sync() }
+                }
+                if (!tmp.renameTo(out)) {
+                    out.delete()
+                    if (!tmp.renameTo(out)) {
+                        tmp.delete()
+                        error("rename 失败")
+                    }
+                }
             }.isSuccess
         }
         state.message = if (ok) "已保存 ${out.name}" else "保存失败：${out.name}"
@@ -145,10 +181,26 @@ fun EditorScreen(
     }
 
     fun requestBack() {
+        // 离开编辑器前先把播放停掉：Sampler 是页面级对象，退出页面后 AudioTrack
+        // 不会因为 composable 被移除自动停，必须在返回动作里收尾。
+        if (state.playing) state.stop()
         if (state.dirty) askSave = true else onBack()
     }
 
     BackHandler { requestBack() }
+
+    // 兜底：被父导航直接移除（不经过 requestBack）或 App 退到后台时也要停掉 AudioTrack。
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) state.stop()
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            runCatching { state.stop() }
+        }
+    }
 
     val openLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -278,7 +330,7 @@ fun EditorScreen(
         )
         Column(
             Modifier
-                .fillMaxSize()
+                .fillMaxWidth()
                 .padding(horizontal = 12.dp),
         ) {
             Row(
@@ -336,23 +388,72 @@ fun EditorScreen(
                     color = colors.onSurfaceSecondary,
                 )
             }
-            Spacer(Modifier.height(8.dp))
-            MetaPanel(state)
-            Spacer(Modifier.height(8.dp))
-            KeyboardPanel(state)
-            Spacer(Modifier.height(8.dp))
-            GridPanel(state, Modifier.weight(1f).fillMaxWidth())
-            Spacer(Modifier.height(6.dp))
-            SeekBar(state)
-            Spacer(Modifier.height(8.dp))
-            ToolPanel(state)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                state.message,
-                fontSize = 11.sp,
-                color = colors.onSurfaceVariantSummary,
-                modifier = Modifier.padding(bottom = 6.dp),
-            )
+        }
+        Spacer(Modifier.height(6.dp))
+
+        BoxWithConstraints(
+            Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp),
+        ) {
+            val landscape = maxWidth > maxHeight
+            if (landscape) {
+                // 横屏：控制区在左、谱面网格占满右侧，避免整页滚动时拖动谱面变成画音符
+                val leftW = minOf(360.dp, maxWidth * 0.46f)
+                Row(Modifier.fillMaxSize()) {
+                    Column(
+                        Modifier
+                            .width(leftW)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        MetaPanel(state)
+                        Spacer(Modifier.height(8.dp))
+                        KeyboardPanel(state)
+                        Spacer(Modifier.height(8.dp))
+                        ToolPanel(state)
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            state.message,
+                            fontSize = 11.sp,
+                            color = colors.onSurfaceVariantSummary,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f).fillMaxHeight()) {
+                        GridPanel(state, Modifier.fillMaxWidth().weight(1f))
+                        Spacer(Modifier.height(6.dp))
+                        SeekBar(state)
+                        Spacer(Modifier.height(4.dp))
+                    }
+                }
+            } else {
+                // 竖屏：单列滚动，网格给固定高度，保证画得下
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                ) {
+                    MetaPanel(state)
+                    Spacer(Modifier.height(8.dp))
+                    KeyboardPanel(state)
+                    Spacer(Modifier.height(8.dp))
+                    GridPanel(state, Modifier.fillMaxWidth().height(340.dp))
+                    Spacer(Modifier.height(6.dp))
+                    SeekBar(state)
+                    Spacer(Modifier.height(8.dp))
+                    ToolPanel(state)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        state.message,
+                        fontSize = 11.sp,
+                        color = colors.onSurfaceVariantSummary,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                }
+            }
         }
     }
 
@@ -559,12 +660,16 @@ private fun MetaPanel(state: EditorState) {
                     height = 22.dp,
                 )
             }
-            Spacer(Modifier.width(10.dp))
-            Text(
-                "层2 ${if (rev >= 0) state.sheet.layerCount(2) else 0}",
-                fontSize = 12.sp,
-                color = LAYER2,
-            )
+            Spacer(Modifier.weight(1f))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (layer in 1..3) {
+                    Text(
+                        "${roleLabel(layer)} ${if (rev >= 0) state.sheet.layerCount(layer) else 0}",
+                        fontSize = 10.sp,
+                        color = roleColor(layer),
+                    )
+                }
+            }
         }
     }
 }
@@ -633,11 +738,16 @@ private fun PianoRoll(state: EditorState, modifier: Modifier) {
                             state.seek(page * slots + c)
                         }
                         cellAt(down.position.x, down.position.y)?.let { (slot, key) ->
-                            state.beginStroke()
-                            state.paint(slot, key, state.tool == 0)
-                            if (state.tool != 0) state.previewKey(key)
+                            if (state.tool == 4) {
+                                state.select(slot, key)
+                            } else {
+                                state.beginStroke()
+                                state.paint(slot, key, state.tool == 0)
+                                if (state.tool != 0) state.previewKey(key)
+                            }
                         }
                         var last: Pair<Int, Int>? = cellAt(down.position.x, down.position.y)
+                        if (state.tool == 4) return@awaitEachGesture
                         while (true) {
                             val event = awaitPointerEvent()
                             if (event.changes.none { it.pressed }) break
@@ -696,14 +806,27 @@ private fun PianoRoll(state: EditorState, modifier: Modifier) {
                     val row = 14 - n.key
                     val x = lw + s * cw + 1.5f
                     val y = rh + row * ch + 2f
-                    val w = max(2f, cw - 3f)
+                    // 显式时长跨格显示；没写时长就按一格画。
+                    val durSlots = if (n.durationMs > 0) {
+                        max(1, ((n.durationMs + slotMs - 1) / slotMs))
+                    } else 1
+                    val w = max(2f, cw * durSlots - 3f)
                     val h = max(2f, ch - 4f)
                     drawRoundRect(
-                        color = if (n.layer >= 2) LAYER2 else LAYER1,
+                        color = roleColor(n.layer),
                         topLeft = Offset(x, y),
                         size = Size(w, h),
                         cornerRadius = CornerRadius(min(w, h) / 3f),
                     )
+                    if (n.time == state.selectedTime && n.key == state.selectedKey) {
+                        drawRoundRect(
+                            color = Color.White,
+                            topLeft = Offset(x, y),
+                            size = Size(w, h),
+                            cornerRadius = CornerRadius(min(w, h) / 3f),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8f),
+                        )
+                    }
                 }
 
                 // 播放头
@@ -868,8 +991,7 @@ private fun KeyButton(state: EditorState, key: Int, modifier: Modifier) {
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val layer = if (state.rev >= 0) state.layerAt(key) else 0
     val bg = when (layer) {
-        1 -> colors.primary.copy(alpha = 0.85f)
-        2 -> LAYER2.copy(alpha = 0.85f)
+        1, 2, 3 -> roleColor(layer).copy(alpha = 0.85f)
         else -> colors.surfaceVariant
     }
     Box(
@@ -906,7 +1028,10 @@ private fun SeekBar(state: EditorState) {
     val rev = state.rev
     val total = state.totalSlots()
     val cur = if (rev >= 0) state.cursor.coerceIn(0, total - 1) else 0
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().systemGestureExclusion(),
+    ) {
         Chip("⏮") { state.seek(0) }
         Spacer(Modifier.width(8.dp))
         Scrubber(state, Modifier.weight(1f))
@@ -941,6 +1066,9 @@ private fun Scrubber(state: EditorState, modifier: Modifier) {
         Canvas(
             Modifier
                 .fillMaxSize()
+                // 进度条横向拖动和边缘返回是同一方向：声明给系统手势的排除区，
+                // 避免从最左/最右起手时被系统当成返回；同时消费事件，别让 NavDisplay 的 swipeDismiss 接管。
+                .systemGestureExclusion()
                 .pointerInput(total, perPage) {
                     fun pick(x: Float) {
                         val w = size.width.toFloat().coerceAtLeast(1f)
@@ -948,11 +1076,13 @@ private fun Scrubber(state: EditorState, modifier: Modifier) {
                         state.seek((p * (total - 1)).roundToInt())
                     }
                     awaitEachGesture {
-                        val down = awaitFirstDown()
+                        val down = awaitFirstDown(requireUnconsumed = false)
+                        down.consume()
                         pick(down.position.x)
                         while (true) {
                             val e = awaitPointerEvent()
                             val c = e.changes.firstOrNull { it.pressed } ?: break
+                            c.consume()
                             pick(c.position.x)
                         }
                     }
@@ -986,27 +1116,63 @@ private fun Scrubber(state: EditorState, modifier: Modifier) {
 @Composable
 private fun ToolPanel(state: EditorState) {
     val colors = MiuixTheme.colorScheme
+    val s: (String) -> String = { com.skyfire.piano.i18n.I18n.tr(it) }
     Column {
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Chip("层1", active = state.tool == 1) { state.tool = 1 }
-            Chip("层2", active = state.tool == 2) { state.tool = 2 }
-            Chip("橡皮", active = state.tool == 0) { state.tool = 0 }
-            Spacer(Modifier.weight(1f))
-            Chip("撤销") { state.undo() }
-            Chip("重做") { state.redo() }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            for (layer in 1..3) {
+                Chip(roleLabel(layer), active = state.tool == layer) { state.tool = layer }
+            }
+            Chip(s("选择"), active = state.tool == 4) { state.tool = 4 }
+            Chip(s("橡皮"), active = state.tool == 0) { state.tool = 0 }
+            Spacer(Modifier.width(4.dp))
+            Chip(s("撤销")) { state.undo() }
+            Chip(s("重做")) { state.redo() }
         }
         Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Chip("＋格") { state.insertSlot(state.page * state.slotsPerPage) }
-            Chip("－格") { state.deleteSlot(state.page * state.slotsPerPage) }
-            Chip("换层") { state.swapLayers() }
-            Chip("合并层") { state.mergeLayers() }
-            Spacer(Modifier.weight(1f))
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+        ) {
+            Chip(s("长度 -")) { state.adjustSelectedDuration(-1) }
+            val sel = state.selectedNote()
             Text(
-                "长按拖动=连续画",
+                if (sel == null) s("点「选择」后点音符")
+                else "${com.skyfire.piano.editor.core.noteName(sel.key)} · " +
+                    (if (sel.durationMs == 0) s("自动") else "${sel.durationMs}ms"),
                 fontSize = 10.sp,
-                color = colors.onSurfaceVariantSummary,
+                color = if (sel == null) colors.onSurfaceVariantSummary else roleColor(sel.layer),
             )
+            Chip(s("长度 +")) { state.adjustSelectedDuration(1) }
+            Chip(
+                "${s("新音长度")} " + when (state.noteLenSlots) {
+                    -1 -> s("按声部")
+                    0 -> s("自动")
+                    else -> "${state.noteLenSlots}${s("格")}"
+                },
+            ) {
+                state.noteLenSlots = when (state.noteLenSlots) {
+                    1 -> 2
+                    2 -> 4
+                    4 -> 8
+                    8 -> 0
+                    0 -> -1
+                    else -> 1
+                }
+            }
+            Spacer(Modifier.width(4.dp))
+            Chip(s("＋格")) { state.insertSlot(state.page * state.slotsPerPage) }
+            Chip(s("－格")) { state.deleteSlot(state.page * state.slotsPerPage) }
+            Chip(s("换层")) { state.swapLayers() }
+            Chip(s("合并层")) { state.mergeLayers() }
+            Chip(s("试听格")) { state.auditionSlot() }
+            Chip(s("复制格")) { state.copySlot() }
+            Chip(s("粘贴格"), active = state.hasSlotClipboard) { state.pasteSlot() }
+            Chip(s("量化时值")) { state.quantizeDurations() }
         }
     }
 }

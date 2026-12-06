@@ -16,6 +16,18 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /**
+ * 解析守护进程的 `V up|down 1|0` 行：返回 (是否音量加键, 是否按下)。
+ * 放在对象外，避免 JVM 单测初始化 VolumeKeyDaemon 时碰到 Android Handler/Looper。
+ */
+internal fun parseVolumeKeyLine(line: String): Pair<Boolean, Boolean>? {
+    if (!line.startsWith("V ")) return null
+    val parts = line.split(' ')
+    val upKey = parts.getOrNull(1) == "up"
+    val value = parts.getOrNull(2)?.toIntOrNull() ?: return null
+    return upKey to (value == 1)
+}
+
+/**
  * root / Shizuku 下的音量键后端：起一个 `InjectDaemon --mode=keys`。
  *
  * 安全策略：
@@ -50,6 +62,8 @@ object VolumeKeyDaemon {
     private var proc: ShellProcess? = null
     private var reader: Thread? = null
     private var signature: String = ""
+    @Volatile
+    private var pinRequested: Boolean = false
     @Volatile
     private var startingSig: String? = null
     private val main = Handler(Looper.getMainLooper())
@@ -120,6 +134,7 @@ object VolumeKeyDaemon {
     /** 成功返回 null；失败返回原因，由调用方决定试下一个后端还是回退无障碍 */
     private fun attempt(ctx: Context, wantRoot: Boolean, block: Boolean, sig: String): String? {
         val wantName = if (wantRoot) "root" else "Shizuku"
+        pinRequested = block
         val apk = runCatching {
             ctx.packageManager.getApplicationInfo(ctx.packageName, 0).sourceDir
         }.getOrNull() ?: return "拿不到 APK 路径"
@@ -127,11 +142,16 @@ object VolumeKeyDaemon {
             ctx.packageManager.getApplicationInfo(ctx.packageName, 0).nativeLibraryDir
         }.getOrNull().orEmpty()
 
+        // stderr 用每次启动独立的文件：/data/local/tmp 里旧的 skyfire_keys.log 可能是
+        // root 模式留下的 600 文件，Shizuku（shell uid）无法追加，shell 会直接退出，
+        // 表现为 READY 之前就 EOF。独立文件让 Shizuku 自己创建，避开权限残留。
+        val logPath = "/data/local/tmp/skyfire_keys_${android.os.Process.myPid()}_${System.currentTimeMillis()}.log"
+        Logx.log("音量", "stderr -> $logPath")
         val cmd =
             "CLASSPATH='$apk' exec app_process /system/bin --nice-name=skyfire-keys " +
                 "com.skyfire.piano.inject.InjectDaemon --mode=keys " +
                 "--grab=${if (block) 1 else 0} --libs='$libs' " +
-                "2>>/data/local/tmp/skyfire_keys.log"
+                "2>>'$logPath'"
         val p = ShellAccess.startShell(cmd, preferRoot = wantRoot)
             ?: return "$wantName 起不来"
         proc = p
@@ -171,14 +191,15 @@ object VolumeKeyDaemon {
         }
 
         signature = sig
+        if (block && !grabbed) VolumePin.start(ctx) else VolumePin.stop()
         status = when {
             grabbed -> "$backendName · 已拦截"
-            block -> "$backendName · 无法安全拦截，已放行"
+            block -> "$backendName · 音量钉住"
             else -> "$backendName · 放行音量"
         }
         when {
             !block -> note("音量键：$backendName 放行音量（系统音量照常变化）")
-            !grabbed -> note("音量键：该设备的音量键与其它按键共用，未能安全拦截，已改为放行")
+            !grabbed -> note("音量键：该设备的音量键与其它按键共用，未能拦截；已改为按下后静默拨回音量")
             else -> note("音量键：$backendName 已拦截音量变化")
         }
         Logx.log("音量", "daemon ready: $status")
@@ -193,8 +214,11 @@ object VolumeKeyDaemon {
                 // 展示文案由 attempt 统一写，避免和 READY 的先后顺序打架
             }
             line.startsWith("V ") -> {
-                val up = line.contains(" up ")
-                main.post { VolumeActions.dispatch(ctx, up) }
+                // 协议是 V up|down 1|0：1=按下，0=抬起；只处理按下，否则一次按键会执行两遍。
+                val (upKey, pressed) = parseVolumeKeyLine(line) ?: return
+                if (!pressed) return
+                if (pinRequested && !grabbed) VolumePin.onVolumeKey()
+                main.post { VolumeActions.dispatch(ctx, upKey) }
             }
             line.startsWith("E ") -> {
                 val why = line.removePrefix("E keys").trim().ifBlank { line }
@@ -224,10 +248,13 @@ object VolumeKeyDaemon {
     private fun markDead() {
         active = false
         grabbed = false
+        VolumePin.stop()
     }
 
     @Synchronized
     fun stop() {
+        VolumePin.stop()
+        pinRequested = false
         val p = proc
         proc = null
         reader = null

@@ -70,6 +70,25 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         get() = sp.getInt(K_PRESS_FLOOR, 0)
         set(v) = sp.edit().putInt(K_PRESS_FLOOR, v.coerceIn(0, 200)).apply()
 
+    /**
+     * shell/root 注入是否使用整首绝对时间轴。
+     * 关掉就退回旧窗口派发，作为兼容/排障开关；无障碍始终走窗口。
+     */
+    var absoluteTimeline: Boolean
+        get() = sp.getBoolean(K_ABS_TIMELINE, true)
+        set(v) = sp.edit().putBoolean(K_ABS_TIMELINE, v).apply()
+
+    /** 演奏声部：full / melody_harmony / melody。 */
+    var voiceMode: String
+        get() = sp.getString(K_VOICE_MODE, "full") ?: "full"
+        set(v) = sp.edit().putString(K_VOICE_MODE, v).apply()
+
+    /** 超出当前键数：fold（折八度）/ skip（跳过）/ nearest（夹到最近键）。 */
+    var outOfRangeMode: String
+        get() = sp.getString(K_OUT_OF_RANGE, com.skyfire.piano.core.sheet.OutOfRangeMode.FOLD)
+            ?: com.skyfire.piano.core.sheet.OutOfRangeMode.FOLD
+        set(v) = sp.edit().putString(K_OUT_OF_RANGE, v).apply()
+
     /** 悬浮面板背景不透明度（40-100），文字本身不透明 */
     var overlayAlpha: Int
         get() = sp.getInt(K_OVERLAY_ALPHA, 100).coerceIn(40, 100)
@@ -101,7 +120,7 @@ class Prefs private constructor(private val sp: SharedPreferences) {
 
     /** 音量键功能总开关；关掉后按键完全交还系统 */
     var volumeKeysEnabled: Boolean
-        get() = sp.getBoolean(K_VOL_ENABLED, true)
+        get() = sp.getBoolean(K_VOL_ENABLED, false)
         set(v) = sp.edit().putBoolean(K_VOL_ENABLED, v).apply()
 
     /** 音量键实现：auto（无障碍优先）/ a11y / root / shizuku */
@@ -188,6 +207,11 @@ class Prefs private constructor(private val sp: SharedPreferences) {
     var navBlur: Boolean
         get() = sp.getBoolean(K_NAV_BLUR, true)
         set(v) = sp.edit().putBoolean(K_NAV_BLUR, v).apply()
+
+    /** 试听/预览共用音色；默认钢琴。 */
+    var instrument: String
+        get() = sp.getString("instrument", "Piano") ?: "Piano"
+        set(v) = sp.edit().putString("instrument", v).apply()
 
     /** 拟人化：时间抖动幅度（ms，0 = 不抖） */
     var humanTimeMs: Int
@@ -288,7 +312,7 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         }
 
     /**
-     * 手柄模式：起一个虚拟手柄（uinput），按Sky默认手柄布局发 15 个音。
+     * 手柄模式：起一个虚拟手柄（uinput），按光遇默认手柄布局发 15 个音。
      * 和键盘模式互斥；只支持 15 键谱面，需要 root（/dev/uinput）。
      */
     var gamepadMode: Boolean
@@ -348,20 +372,20 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         get() = sp.getString(K_GAMEPAD_DESC, "generic") ?: "generic"
         set(v) = sp.edit().putString(K_GAMEPAD_DESC, if (v == "ds4") "ds4" else "generic").apply()
 
-    /** 手柄模式开始弹奏前等多久，留给用户拖动Sky的手柄布局；0 = 立即开始。 */
+    /** 手柄模式开始弹奏前等多久，留给用户拖动光遇的手柄布局；0 = 立即开始。 */
     var gamepadStartDelayMs: Int
         get() = sp.getInt(K_GAMEPAD_START_DELAY, 5_000).coerceIn(0, 15_000)
         set(v) = sp.edit().putInt(K_GAMEPAD_START_DELAY, v.coerceIn(0, 15_000)).apply()
 
     /**
-     * Sky里 B/Circle 在非乐器界面常被当作「返回」；开着时跳过第 10 个音（B），
+     * 光遇里 B/Circle 在非乐器界面常被当作「返回」；开着时跳过第 10 个音（B），
      * 避免自动弹奏把乐器顶回世界。关掉才弹 B。
      */
     var gamepadSkipBack: Boolean
         get() = sp.getBoolean(K_GAMEPAD_SKIP_BACK, true)
         set(v) = sp.edit().putBoolean(K_GAMEPAD_SKIP_BACK, v).apply()
 
-    /** 开始前长按 R3；实测 R3 会循环Sky的多套布局方案，默认关闭。 */
+    /** 开始前长按 R3；实测 R3 会循环光遇的多套布局方案，默认关闭。 */
     var gamepadPressR3: Boolean
         get() = sp.getBoolean(K_GAMEPAD_PRESS_R3, false)
         set(v) = sp.edit().putBoolean(K_GAMEPAD_PRESS_R3, v).apply()
@@ -586,6 +610,9 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         private const val K_SPEED = "speed"
         private const val K_SUSTAIN = "sustain"
         private const val K_PRESS_FLOOR = "press_floor"
+        private const val K_ABS_TIMELINE = "absolute_timeline"
+        private const val K_VOICE_MODE = "voice_mode"
+        private const val K_OUT_OF_RANGE = "out_of_range_mode"
         private const val K_OVERLAY_ALPHA = "overlay_alpha"
         private const val K_ANTI_MISTOUCH = "anti_mistouch"
         private const val K_VOLUME_KEY = "volume_key"

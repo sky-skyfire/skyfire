@@ -659,3 +659,4 @@ Java_com_skyfire_piano_inject_NativeGamepad_destroy0(JNIEnv *env, jobject thiz) 
     g_pad_ds4 = 0;
     pad_init_report();
 }
+

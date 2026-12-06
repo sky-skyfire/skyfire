@@ -10,7 +10,7 @@ import java.security.MessageDigest
  * 用 sky-sheet-kit 兜底。
  *
  * Sky Studio 原生只认自己那一套明文/加密 JSON，遇到这些就抓瞎：
- * ABC 文本谱、纯方格谱、Sky乐谱 App 的 AES 加密 JSON、AutoJs 弹琴脚本、zip 打包的合集。
+ * ABC 文本谱、纯方格谱、光遇乐谱 App 的 AES 加密 JSON、AutoJs 弹琴脚本、zip 打包的合集。
  * 这里先统一转成标准 txt 塞进缓存目录，再让 [SongRepo] 照常解析 —— 上层完全无感。
  */
 object SheetImport {

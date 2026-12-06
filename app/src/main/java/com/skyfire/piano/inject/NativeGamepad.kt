@@ -4,7 +4,7 @@ package com.skyfire.piano.inject
  * uinput 虚拟手柄的 JNI 薄壳。
  *
  * 和 [NativeKeyboard] 共用 `libskykbd.so`，但用独立的 fd / 设备，
- * 不会把键盘设备踢掉。设备能力在 C 里固定为Sky默认手柄布局需要的
+ * 不会把键盘设备踢掉。设备能力在 C 里固定为光遇默认手柄布局需要的
  * 按键、十字键 HAT 和左右摇杆 X 轴；具体某个音发什么由
  * [com.skyfire.piano.core.keys.GamepadMap] 决定，这里只负责写事件。
  *

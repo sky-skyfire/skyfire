@@ -3,7 +3,7 @@ package com.skyfire.piano.core.keys
 /**
  * 手柄模式挂到系统里的「设备身份」。
  *
- * Sky目前只认 Xbox 360 这套身份（VID 0x045E / PID 0x028E + USB 形态的 phys）；
+ * 光遇目前只认 Xbox 360 这套身份（VID 0x045E / PID 0x028E + USB 形态的 phys）；
  * 这里把它做成预设，另外保留 Xbox One 和一个可编辑的自定义身份，
  * 方便以后换手柄/换游戏时试。预设只改设备信息，不改 15 键映射。
  */

@@ -216,13 +216,29 @@ data class CloudPlugin(
 
     companion object {
         /** 旧安装包的兼容默认路径；新插件应显式声明 indexPath/songPath。 */
-        fun defaultIndexPath(api: String): String = ""
+        fun defaultIndexPath(api: String): String = when (api) {
+            "chumeng" -> "/api/songs_list.php"
+            "sanhua" -> "/api/music_list.php"
+            "xiaoyu" -> "/api/v2/app/music/music-list"
+            else -> ""
+        }
 
-        fun defaultSongPath(api: String): String = ""
+        fun defaultSongPath(api: String): String = when (api) {
+            "chumeng" -> "/api/song_content.php"
+            "sanhua" -> "/api/list_music.php"
+            "xiaoyu" -> "/api/v2/app/music"
+            else -> ""
+        }
 
-        fun defaultUserAgent(api: String): String = "SkyfireCloud/1.0"
+        /** 旧安装包的兼容默认 UA；新插件应在 manifest 里显式写。 */
+        fun defaultUserAgent(api: String): String = when (api) {
+            "chumeng" -> "ChumengAndroid/0.1.5"
+            "sanhua" -> "okhttp/3.11.0"
+            "xiaoyu" -> "okhttp/4.9.3"
+            else -> "SkyfireCloud/1.0"
+        }
 
-        /** v1.1 字段默认 percent；示例曲库 A插件 manifest 显式写 plus 来复刻 URLEncoder。 */
+        /** v1.1 字段默认 percent；初梦插件 manifest 显式写 plus 来复刻 URLEncoder。 */
         fun defaultSpaceEncoding(api: String): String = "percent"
 
         /** 插件 base 是否合法：默认 HTTPS；allowHttp=true 时也接受 HTTP。 */
@@ -237,10 +253,117 @@ data class CloudPlugin(
 }
 
 /**
- * 兼容入口：旧安装包如果只有基础字段，仍交给通用引擎处理。
- * 公开版本不内置任何第三方曲库的适配参数。
+ * 旧版内置插件（chumeng/sanhua/xiaoyu）的 manifest 只有 api 和少量字段。
+ *
+ * 引擎现在已经统一走 GenericHttpCloudApi；这里只把旧安装包缺的通用字段补上，
+ * 新 manifest 只要显式声明这些字段就不会被覆盖。它不是独立适配器，不参与请求，
+ * 只在构造 CloudApi 时做一次数据迁移。
  */
-internal fun CloudPlugin.withGenericDefaults(): CloudPlugin = this
+internal fun CloudPlugin.withGenericDefaults(): CloudPlugin = when (api) {
+    "chumeng" -> copy(
+        indexPath = indexPath.ifBlank { "/api/songs_list.php" },
+        songPath = songPath.ifBlank { "/api/song_content.php" },
+        indexListPath = indexListPath.ifBlank { "data" },
+        indexFileSuffix = indexFileSuffix.ifBlank { ".txt" },
+        songField = songField.ifBlank { "js" },
+        songParams = if (songParams.isEmpty()) mapOf("name" to "{name}") else songParams,
+        indexCodeField = indexCodeField.ifBlank { "code" },
+        indexCodeValues = indexCodeValues.ifBlank { "1" },
+        songCodeField = songCodeField.ifBlank { "code" },
+        songCodeValues = songCodeValues.ifBlank { "200" },
+    )
+
+    "sanhua" -> copy(
+        indexPath = indexPath.ifBlank { "/api/music_list.php" },
+        songPath = songPath.ifBlank { "/api/list_music.php" },
+        indexListPath = indexListPath.ifBlank { "data|list" },
+        indexFileSuffix = indexFileSuffix.ifBlank { ".txt" },
+        songParams = LinkedHashMap<String, String>().apply {
+            putAll(songParams)
+            putIfAbsent("name", "{name}")
+            putIfAbsent("timestamp", "{timestamp}")
+            putIfAbsent("nonce", "{nonce}")
+        },
+        songAuthTemplate = songAuthTemplate.ifBlank { "{name}{key}{timestamp}{nonce}" },
+        authAlgorithm = "md5",
+        authIn = "query",
+        authName = "signature",
+        authScope = "song",
+        songHeaders = if (songHeaders.containsKey("X-APP-SIGNATURE")) songHeaders
+        else songHeaders + ("X-APP-SIGNATURE" to "your-app-signature"),
+        retryCount = if (retryCount == 0) 1 else retryCount,
+        retryDelayMs = if (retryDelayMs == 0L) 5_000L else retryDelayMs,
+        retryBackoff = "fixed",
+        forbiddenHint = forbiddenHint.ifBlank {
+            "HTTP 403：鉴权密钥可能已变更，请在插件页更新密钥后重试"
+        },
+    )
+
+    "xiaoyu" -> {
+        val client = clientVersion.ifBlank { "1.7.8" }
+        val scorePath = when {
+            songPath.isBlank() -> "/api/v2/app/music/{id}/score"
+            songPath.contains("{id}") || songPath.contains("{musicId}") ||
+                songPath.contains("{music_id}") -> songPath
+            songPath.endsWith("/score") -> songPath.removeSuffix("/score") + "/{id}/score"
+            else -> songPath.trimEnd('/') + "/{id}/score"
+        }
+        val searchPath = searchPath.ifBlank { indexPath.ifBlank { "/api/v2/app/music/music-list" } }
+        val defaults = linkedMapOf(
+            "X-Client-Version" to "{clientVersion}",
+            "X-Auth-Timestamp" to "{timestampSec}",
+            "X-Auth-Nonce" to "{nonce}",
+            "X-App-Integrity" to "{integrity}",
+            "X-Device-Name" to "{deviceName}",
+        )
+        copy(
+            indexPath = indexPath.ifBlank { "/api/v2/app/music/music-list" },
+            songPath = scorePath,
+            indexListPath = indexListPath.ifBlank { "data" },
+            indexNameField = indexNameField.ifBlank { "music_name" },
+            indexIdField = indexIdField.ifBlank { "id" },
+            indexFileSuffix = indexFileSuffix.ifBlank { ".txt" },
+            indexPageParam = indexPageParam.ifBlank { "page" },
+            indexLimitParam = indexLimitParam.ifBlank { "limit" },
+            indexPageSize = if (indexPageSize == 200) 200 else indexPageSize,
+            indexPages = if (indexPages == 0) 2 else indexPages,
+            indexPageDelayMs = if (indexPageDelayMs == 0L) 350L else indexPageDelayMs,
+            indexCodeField = indexCodeField.ifBlank { "code" },
+            indexCodeValues = indexCodeValues.ifBlank { "200" },
+            indexTotalField = indexTotalField.ifBlank { "pagination.totalRecords" },
+            searchParam = searchParam.ifBlank { "obscure_search" },
+            searchPath = searchPath,
+            searchPageParam = searchPageParam.ifBlank { "page" },
+            searchLimitParam = searchLimitParam.ifBlank { "limit" },
+            songField = songField.ifBlank { "data" },
+            songCodeField = songCodeField.ifBlank { "code" },
+            songCodeValues = songCodeValues.ifBlank { "200,0,1" },
+            integrity = integrity.ifBlank { "db7488734ab13b9c915ea44184b2c614" },
+            key = key.ifBlank { "b7f2c9a1d4e8f0ab23cd56ef89a0b1c2" },
+            clientVersion = client,
+            authTemplate = authTemplate.ifBlank {
+                "GET&{path}&{query}&&{timestampSec}&{nonce}&{integrity}&{clientVersion}"
+            },
+            authAlgorithm = "hmac-sha256",
+            authIn = "header",
+            authName = "X-Auth-Signature",
+            authScope = "all",
+            headers = defaults + headers,
+            scoreEncoding = "aes-128-ctr",
+            scorePrefix = scorePrefix.ifBlank { "v1:" },
+            scoreKey = scoreKey.ifBlank { "CVwjXt6O5vM9csG8" },
+            scoreIvMode = "prefix",
+            scoreIvLength = 16,
+            scoreCharset = "utf8",
+            scoreAllowPlain = true,
+            retryCount = if (retryCount == 0) 2 else retryCount,
+            retryDelayMs = if (retryDelayMs == 0L) 1_500L else retryDelayMs,
+            retryBackoff = "quadratic",
+        )
+    }
+
+    else -> this
+}
 
 /**
  * 插件安装/管理。
@@ -463,8 +586,11 @@ object CloudPluginStore {
         val indexPath = normalizePath(obj.optString("indexPath"), CloudPlugin.defaultIndexPath(api))
         val songPath = normalizePath(obj.optString("songPath"), CloudPlugin.defaultSongPath(api))
         // 这里只用于判断是否需要显式路径；不是 api 白名单，未知 api 会走通用适配器。
-        require(indexPath.isNotBlank() && songPath.isNotBlank()) {
-            "插件必须声明 indexPath 和 songPath"
+        val builtInApis = setOf("chumeng", "sanhua", "xiaoyu")
+        if (api !in builtInApis) {
+            require(indexPath.isNotBlank() && songPath.isNotBlank()) {
+                "自定义 api 必须声明 indexPath 和 songPath"
+            }
         }
         val authIn = obj.optString("authIn").trim().lowercase().ifBlank { "query" }
         require(authIn == "query" || authIn == "header") { "authIn 只能是 query 或 header" }
@@ -772,8 +898,11 @@ object CloudPluginStore {
         val indexPath = normalizePath(obj.optString("indexPath"), CloudPlugin.defaultIndexPath(api))
         val songPath = normalizePath(obj.optString("songPath"), CloudPlugin.defaultSongPath(api))
         // 这里只用于判断是否需要显式路径；不是 api 白名单，未知 api 会走通用适配器。
-        require(indexPath.isNotBlank() && songPath.isNotBlank()) {
-            "插件必须声明 indexPath 和 songPath"
+        val builtInApis = setOf("chumeng", "sanhua", "xiaoyu")
+        if (api !in builtInApis) {
+            require(indexPath.isNotBlank() && songPath.isNotBlank()) {
+                "自定义 api 必须声明 indexPath 和 songPath"
+            }
         }
         val indexMethod = normalizeChoice(obj.optString("indexMethod"), setOf("get", "post", "put", "patch", "delete"), "get")
         val songMethod = normalizeChoice(obj.optString("songMethod"), setOf("get", "post", "put", "patch", "delete"), "get")
@@ -962,7 +1091,14 @@ object CloudPluginStore {
     /** 旧版安装文件里可能还是 SkyfireCloud/1.0；按 api 补成来源 App 的 UA。 */
     private fun resolveUserAgent(raw: String, api: String): String {
         val ua = raw.trim()
-        return if (ua.isBlank() || ua == "SkyfireCloud/1.0") "SkyfireCloud/1.0" else ua
+        return if (
+            ua.isBlank() ||
+            ua == "SkyfireCloud/1.0" ||
+            (api == "sanhua" && ua == "MyAppUserAgent") ||
+            (api == "xiaoyu" && ua == "okhttp/4.12.0")
+        ) {
+            CloudPlugin.defaultUserAgent(api)
+        } else ua
     }
 
     private fun resolveSpaceEncoding(raw: String, api: String): String {

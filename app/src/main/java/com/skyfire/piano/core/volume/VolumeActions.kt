@@ -44,6 +44,8 @@ object VolumeActions {
             VolumeAction.SPEED_UP -> c?.setSpeed((st.speed + 0.1f).coerceIn(0.1f, 3f))
             VolumeAction.SPEED_DOWN -> c?.setSpeed((st.speed - 0.1f).coerceIn(0.1f, 3f))
             VolumeAction.SPEED_RESET -> c?.setSpeed(1f)
+            // 紧急停止：stop() 会走 sink.release()，shell 下同时发 X 让手指立刻抬起
+            VolumeAction.STOP -> c?.stop()
         }
     }
 }

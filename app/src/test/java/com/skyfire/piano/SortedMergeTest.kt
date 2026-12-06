@@ -24,7 +24,7 @@ class SortedMergeTest {
 
     @Test
     fun `中文与大小写按自然序`() {
-        val a = listOf("A.txt", "Sky.txt", "晴天.txt")
+        val a = listOf("A.txt", "光遇.txt", "晴天.txt")
         val b = listOf("a.txt", "Ура.txt", "夏夜.txt")
         assertEquals((a + b).distinct().sorted(), mergeSorted(a, b))
     }

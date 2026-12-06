@@ -90,6 +90,7 @@ fun MainScreen(
     onRequestOverlay: () -> Unit,
     onOpenPanel: () -> Unit,
     onOpenSong: (SongInfo) -> Unit,
+    onPlayOpened: () -> Unit,
     onOpenFileAccess: () -> Unit,
     onOpenFolder: () -> Unit,
     onOpenProbe: () -> Unit,
@@ -144,8 +145,21 @@ fun MainScreen(
             }
         }
     }
+    LaunchedEffect(state.opened) {
+        if (state.opened == null) return@LaunchedEffect
+        val topId = (navStack.lastOrNull() as? SubRoute)?.id
+        if (topId == null || (topId != "player" && topId != "preview")) {
+            state.sub = "player"
+        }
+    }
     // 返回一层。手势返回/NavDisplay 的返回键都走这里，state.sub 由上面的镜像同步。
     val goBack: () -> Unit = {
+        val topId = (navStack.lastOrNull() as? SubRoute)?.id
+        when (topId) {
+            "preview" -> state.previewOpen = false
+            "player" -> state.closeOpened()
+            else -> Unit
+        }
         if (navStack.size > 1) navStack.removeAt(navStack.lastIndex)
     }
     val swipeDir = if (state.predictiveBack) NavSwipeDirection.LeftToRight else NavSwipeDirection.None
@@ -410,6 +424,75 @@ fun MainScreen(
                 "about" -> AboutScreen(state, onBack = goBack)
                 "debug" -> DebugScreen(state, onBack = goBack)
                 "memory" -> MemoryScreen(state, onBack = goBack)
+                "player" -> {
+                    val song = state.opened
+                    if (song == null) {
+                        LaunchedEffect(Unit) { goBack() }
+                    } else {
+                        val cloudRef = state.openedCloud
+                        PlayerScreen(
+                            song = song,
+                            favorite = remember(song.path, state.favoritesRev, state.openedCloud, state.cloudFavoritesRev) {
+                                if (cloudRef != null) {
+                                    state.cloudFavoritesFor(cloudRef.pluginId).contains(cloudRef.name)
+                                } else {
+                                    state.prefs.favorites.contains(song.path)
+                                }
+                            },
+                            keyCount = when {
+                                state.gamepadMode -> 15
+                                state.keyboardMode -> state.keyboardProfile.keyCount
+                                else -> state.prefs.touchKeyCount()
+                            },
+                            calibrated = state.layoutComplete,
+                            serviceReady = state.serviceOk,
+                            overlayOk = state.overlayOk,
+                            busy = state.busy,
+                            allowFavorite = true,
+                            onBack = goBack,
+                            onPlay = onPlayOpened,
+                            onFavorite = {
+                                val added = state.toggleOpenedFavorite()
+                                state.toast(
+                                    when {
+                                        cloudRef != null && added -> "已收藏云端曲"
+                                        cloudRef != null -> "已取消收藏"
+                                        added -> "已收藏"
+                                        else -> "已取消收藏"
+                                    }
+                                )
+                            },
+                            onCalibrate = onCalibrate,
+                            onPreview = {
+                                state.previewOpen = true
+                                state.sub = "preview"
+                            },
+                        )
+                    }
+                }
+                "preview" -> {
+                    val song = state.opened
+                    if (song == null) {
+                        LaunchedEffect(Unit) { goBack() }
+                    } else {
+                        ScorePreviewScreen(
+                            song = song,
+                            keyRows = state.prefs.keyRows,
+                            keyCount = when {
+                                state.gamepadMode -> 15
+                                state.keyboardMode -> state.keyboardProfile.keyCount
+                                else -> state.prefs.touchKeyCount()
+                            },
+                            cols = when {
+                                state.gamepadMode -> 5
+                                state.keyboardMode -> state.keyboardProfile.cols
+                                else -> state.prefs.touchCols()
+                            },
+                            outOfRange = state.prefs.outOfRangeMode,
+                            onBack = goBack,
+                        )
+                    }
+                }
                 "editor" -> com.skyfire.piano.editor.ui.EditorScreen(
                     sourceFile = state.editorFile,
                     saveDir = state.editorSaveDir,
@@ -423,6 +506,8 @@ fun MainScreen(
             }
         }
 
+        val topSubId = (navStack.lastOrNull() as? SubRoute)?.id
+        val subSwipe = if (topSubId == "editor") NavSwipeDirection.None else swipeDir
         NavDisplay(
             backStack = navStack,
             modifier = Modifier.padding(padding).fillMaxSize(),
@@ -434,7 +519,7 @@ fun MainScreen(
             ),
         ) {
             entry<MainRoute>(swipeDismiss = NavSwipeDirection.None) { mainContent() }
-            entry<SubRoute>(swipeDismiss = swipeDir) { key -> subContent(key.id) }
+            entry<SubRoute>(swipeDismiss = subSwipe) { key -> subContent(key.id) }
         }
     }
 }

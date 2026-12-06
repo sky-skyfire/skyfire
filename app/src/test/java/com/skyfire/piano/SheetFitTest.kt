@@ -38,4 +38,26 @@ class SheetFitTest {
         assertEquals(15, fitted.notes.size)
         assertNull(fitted.warning)
     }
+
+    @Test
+    fun `超范围音符可以折八度而不是直接丢掉`() {
+        val fitted = sheet(21).fitToKeys(
+            15, 5, com.skyfire.piano.core.sheet.OutOfRangeMode.FOLD,
+        )
+        assertEquals(21, fitted.notes.size)
+        assertEquals(6, fitted.folded)
+        assertEquals(8, fitted.notes.first { it.key >= 8 && it.timeMs == 1500L }.key)
+        assertEquals(13, fitted.notes.last().key)
+        assertEquals(0, fitted.dropped)
+    }
+
+    @Test
+    fun `跳过模式保持原行为`() {
+        val fitted = sheet(21).fitToKeys(
+            15, 5, com.skyfire.piano.core.sheet.OutOfRangeMode.SKIP,
+        )
+        assertEquals(15, fitted.notes.size)
+        assertEquals(6, fitted.dropped)
+        assertEquals(0, fitted.folded)
+    }
 }

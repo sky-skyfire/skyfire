@@ -22,7 +22,7 @@ class CloudNamesTest {
         CloudNames.parse(text, listPath, nameField, idField, suffix)?.names
 
     @Test
-    fun `示例曲库 A 字符串数组补后缀并去重排序`() {
+    fun `初梦 字符串数组补后缀并去重排序`() {
         val text = """
             {"code":1,"msg":"success","data":["晴天.txt","起风了.txt","晴天.txt","A.TXT"]}
         """.trimIndent()
@@ -43,7 +43,7 @@ class CloudNamesTest {
     }
 
     @Test
-    fun `示例曲库 C list 无后缀不过滤`() {
+    fun `哆啦 list 无后缀不过滤`() {
         val text = """{"code":1,"list":["Normal No More-Aurora酱","B"]}"""
         assertEquals(
             listOf("B", "Normal No More-Aurora酱"),
@@ -52,7 +52,7 @@ class CloudNamesTest {
     }
 
     @Test
-    fun `根数组直接读且按后缀过滤`() {
+    fun `三花 根数组直接读 且按后缀过滤`() {
         val text = """["a.txt","b.mp3","c.TXT"]"""
         assertEquals(listOf("a.txt", "c.TXT"), names(text, "data|list", suffix = ".txt"))
     }

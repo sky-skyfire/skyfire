@@ -213,7 +213,7 @@ class CloudGenericRequestTest {
               "name": "XY",
               "api": "http",
               "base": "$base",
-              "key": "test-key",
+              "key": "secret",
               "integrity": "abc",
               "clientVersion": "1.7.8",
               "indexPath": "/xy",
@@ -256,14 +256,14 @@ class CloudGenericRequestTest {
             val canonical = "GET&/xy&$q&&${req.headers["x-auth-timestamp"]}&" +
                 "${req.headers["x-auth-nonce"]}&abc&1.7.8"
             val mac = javax.crypto.Mac.getInstance("HmacSHA256")
-            mac.init(javax.crypto.spec.SecretKeySpec("test-key".toByteArray(), "HmacSHA256"))
+            mac.init(javax.crypto.spec.SecretKeySpec("secret".toByteArray(), "HmacSHA256"))
             val expected = mac.doFinal(canonical.toByteArray()).joinToString("") { "%02x".format(it) }
             assertEquals(expected, req.headers["x-auth-signature"])
         }
     }
 
     @Test
-    fun `通用引擎支持Legacy式 md5 查询签名`() {
+    fun `通用引擎支持三花式 md5 查询签名`() {
         val base = "http://127.0.0.1:${serverSocket.localPort}"
         val json = """
             {
@@ -271,7 +271,7 @@ class CloudGenericRequestTest {
               "name": "SAN",
               "api": "http",
               "base": "$base",
-              "key": "example-key",
+              "key": "san-key",
               "indexPath": "/list",
               "songPath": "/san",
               "songParams": {"name": "{name}", "timestamp": "{timestamp}", "nonce": "{nonce}"},
@@ -289,7 +289,7 @@ class CloudGenericRequestTest {
         val req = captured.single { it.path == "/san" }
         val q = req.query.orEmpty().split('&').map { it.substringBefore('=') to it.substringAfter('=') }.toMap()
         val expected = java.security.MessageDigest.getInstance("MD5")
-            .digest(("Foo.txt" + "example-key" + q["timestamp"] + q["nonce"]).toByteArray())
+            .digest(("Foo.txt" + "san-key" + q["timestamp"] + q["nonce"]).toByteArray())
             .joinToString("") { "%02x".format(it) }
         assertEquals(expected, q["signature"])
     }

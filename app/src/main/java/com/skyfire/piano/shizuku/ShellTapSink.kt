@@ -8,8 +8,10 @@ import android.os.SystemClock
 import com.skyfire.piano.core.Logx
 import com.skyfire.piano.core.play.TapSink
 import com.skyfire.piano.core.sheet.GestureWindow
+import com.skyfire.piano.inject.AbsPlan
 import com.skyfire.piano.inject.KeyPlan
 import kotlin.math.roundToInt
+import kotlin.math.max
 import java.io.BufferedWriter
 import java.io.OutputStreamWriter
 import java.util.concurrent.ConcurrentHashMap
@@ -48,6 +50,8 @@ class ShellTapSink(
 
     override val keyboardCapable: Boolean get() = keyboard || gamepad
 
+    override val supportsAbsolute: Boolean get() = ready && daemonMode && absReady
+
     override fun pressR3(): Boolean {
         Logx.log("手柄", "R3 请求 gamepad=$gamepad daemon=$daemonMode ready=$ready")
         if (!gamepad || !daemonMode || !ready) return false
@@ -68,6 +72,20 @@ class ShellTapSink(
     @Volatile
     private var daemonMode = false
 
+    /** 守护进程支持绝对时间轴（READY 里带 abs=1） */
+    @Volatile
+    private var absReady = false
+
+    /** 当前一次绝对时间轴播放的回执状态 */
+    private var absIds = HashSet<Int>()
+    private var absRemaining = 0
+    private var absOnDone: ((Boolean) -> Unit)? = null
+    private var absWatchdog: Runnable? = null
+
+    /** pause/stop 在绝对时间轴写入前发生：io 里看到就不要再发 A */
+    @Volatile
+    private var absCancelled = false
+
     private var proc: ShellProcess? = null
     private var stdin: BufferedWriter? = null
     private var reader: Thread? = null
@@ -77,8 +95,10 @@ class ShellTapSink(
     private val pending = ConcurrentHashMap<Int, (Boolean) -> Unit>()
     private val watchdogs = ConcurrentHashMap<Int, Runnable>()
     private val seq = AtomicInteger(1)
+    private val absSeq = AtomicInteger(1)
     private val readyLine = LinkedBlockingQueue<String>()
     private val captureLine = LinkedBlockingQueue<String>()
+    private val abortLine = LinkedBlockingQueue<String>()
     private val io = Executors.newSingleThreadExecutor { r -> Thread(r, "skyfire-shelltap") }
     private val writeLock = Any()
 
@@ -89,6 +109,10 @@ class ShellTapSink(
     }
 
     companion object {
+        /** 绝对时间轴：留一点余量给守护进程排队 */
+        private const val ABS_LEAD_MS = 90L
+        private const val ABS_CHUNK = 96
+
         /** 最近一次建好的后端：截图这种「顺手借一下 root」的地方用它，避免重复起进程 */
         @Volatile
         var last: ShellTapSink? = null
@@ -211,6 +235,7 @@ class ShellTapSink(
         ) {
             daemonMode = true
             ready = true
+            absReady = first.contains("abs=1")
             detail = when {
                 gamepad -> "${p.backend} · 虚拟手柄(UHID)"
                 keyboard -> {
@@ -278,6 +303,7 @@ class ShellTapSink(
                         when {
                             line.startsWith("READY") -> readyLine.offer(line)
                             line.startsWith("C ") -> captureLine.offer(line)
+                            line.startsWith("X ") -> abortLine.offer(line)
                             line.startsWith("D ") -> ack(line.drop(2).trim().substringBefore(' ').toIntOrNull())
                             line.startsWith("E ") -> {
                                 val id = line.drop(2).trim().substringBefore(' ').toIntOrNull()
@@ -305,6 +331,17 @@ class ShellTapSink(
 
     private fun ack(id: Int?) {
         if (id == null) return
+        var absDone = false
+        synchronized(this) {
+            if (absIds.remove(id)) {
+                absRemaining--
+                if (absRemaining <= 0) absDone = true
+            }
+        }
+        if (absDone) {
+            completeAbs(true)
+            return
+        }
         watchdogs.remove(id)?.let { handler.removeCallbacks(it) }
         pending.remove(id)?.invoke(true)
     }
@@ -326,6 +363,116 @@ class ShellTapSink(
             return true
         }
         return if (daemonMode) dispatchDaemon(strokes, window, onDone) else dispatchInput(strokes, window, onDone)
+    }
+
+    /**
+     * 绝对时间轴：一次把整首的 down/up 交给守护进程，手指可以跨批次保持。
+     *
+     * 旧协议是「一窗演完再发下一窗」，长音会挡住后面的键；这里每个 stroke 自带
+     * `System.nanoTime()` 绝对时间，守护进程用优先队列统一排，暂停时 `X` 立即清空。
+     */
+    override fun dispatchAbsolute(
+        events: List<com.skyfire.piano.core.sheet.PressEvent>,
+        point: (Int) -> PointF?,
+        pressFloorMs: Int,
+        onDone: (accepted: Boolean) -> Unit,
+    ): Boolean {
+        if (!supportsAbsolute) return false
+        if (events.isEmpty()) {
+            onDone(true)
+            return true
+        }
+        // 先把坐标和相对时间算好；绝对时间要等 io 线程处理完上一条 X 才能定。
+        data class Tpl(val key: Int, val x: Float, val y: Float, val atMs: Long, val pressMs: Int)
+        val firstMs = events.first().timeMs
+        val templates = ArrayList<Tpl>(events.size + 8)
+        for (e in events) {
+            for (st in e.strokes) {
+                val press = max(pressFloorMs, st.pressMs).coerceAtLeast(1)
+                if (keyboard || gamepad) {
+                    val limit = if (gamepad) 15 else keyboardProfile.bindings.size
+                    if (st.key !in 0 until limit) continue
+                    templates.add(Tpl(st.key, 0f, 0f, e.timeMs - firstMs, press))
+                } else {
+                    val p = point(st.key) ?: continue
+                    templates.add(Tpl(st.key, p.x, p.y, e.timeMs - firstMs, press))
+                }
+            }
+        }
+        if (templates.isEmpty()) {
+            onDone(true)
+            return true
+        }
+        val baseId = absSeq.getAndIncrement() * 10_000
+        absCancelled = false
+        // 整个 X → 等待 → A 写入都放在单线程 io 里：pause/release 的 X 也走同一条队列，
+        // 保证「旧 A 写完 → X → 新 A」的顺序，不会被后一个 dispatch 插到前面。
+        io.execute {
+            try {
+                abortLine.clear()
+                write("X")
+                runCatching { abortLine.poll(200, TimeUnit.MILLISECONDS) }
+                if (absCancelled) {
+                    completeAbs(false)
+                    return@execute
+                }
+                val nowUs = System.nanoTime() / 1000L
+                val leadUs = ABS_LEAD_MS * 1000L
+                val strokes = templates.map {
+                    val at = nowUs + leadUs + it.atMs * 1000L
+                    AbsPlan.Stroke(it.key, it.x, it.y, at, at + it.pressMs * 1000L)
+                }
+                val chunks = strokes.chunked(ABS_CHUNK)
+                synchronized(this) {
+                    clearAbsLocked(false)
+                    absIds = HashSet(chunks.indices.mapTo(ArrayList()) { baseId + it })
+                    absRemaining = chunks.size
+                    absOnDone = onDone
+                }
+                val lastUs = strokes.maxOf { it.upUs }
+                val watchdog = Runnable {
+                    Logx.log("注入", "abs ack 超时 base=$baseId remaining=$absRemaining")
+                    completeAbs(false)
+                }
+                absWatchdog = watchdog
+                handler.postDelayed(watchdog, ((lastUs - nowUs) / 1000L + 5000L).coerceAtLeast(5000L))
+                transformLine()?.let { write(it) }
+                for ((i, chunk) in chunks.withIndex()) {
+                    val line = if (keyboard || gamepad) {
+                        AbsPlan.encodeKeys(baseId + i, chunk)
+                    } else {
+                        AbsPlan.encodeTouch(baseId + i, chunk)
+                    }
+                    if (!write(line)) {
+                        completeAbs(false)
+                        return@execute
+                    }
+                }
+            } catch (t: Throwable) {
+                Logx.log("注入", "abs 写入失败：${t.message}")
+                completeAbs(false)
+            }
+        }
+        return true
+    }
+
+    private fun completeAbs(ok: Boolean) {
+        val cb: ((Boolean) -> Unit)?
+        synchronized(this) {
+            cb = absOnDone
+            clearAbsLocked(true)
+        }
+        cb?.invoke(ok)
+    }
+
+    private fun clearAbsLocked(cancelWatchdog: Boolean) {
+        if (cancelWatchdog) {
+            absWatchdog?.let { handler.removeCallbacks(it) }
+        }
+        absWatchdog = null
+        absIds = HashSet()
+        absRemaining = 0
+        absOnDone = null
     }
 
     /**
@@ -460,6 +607,11 @@ class ShellTapSink(
     }
 
     override fun release() {
+        // 先叫停守护进程：绝对时间轴里可能还有几十秒的 down/up 排着，
+        // 只清 ack 不够，手指会继续按到下一首。走单线程 io，和 A 写入保持顺序。
+        absCancelled = true
+        if (daemonMode) runCatching { io.execute { write("X") } }
+        completeAbs(false)
         // 停播时清掉等 ack 的窗口，别让引擎等一个不会来的回执
         pending.keys.toList().forEach { id ->
             watchdogs.remove(id)?.let { handler.removeCallbacks(it) }
@@ -475,6 +627,7 @@ class ShellTapSink(
         stopProc()
         ready = false
         daemonMode = false
+        absReady = false
         detail = "已停止"
     }
 

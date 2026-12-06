@@ -2,7 +2,7 @@ package com.skyfire.piano.core.sheet
 
 import com.skyfire.piano.core.json.MiniJson
 
-/** 键位方案：14 / 15 / 21 键，对应Sky里 2×7、3×5、3×7 的琴键排布。 */
+/** 键位方案：14 / 15 / 21 键，对应光遇里 2×7、3×5、3×7 的琴键排布。 */
 enum class KeyRows(val keyCount: Int, val rows: Int, val cols: Int) {
     K14(14, 2, 7),
     K15(15, 3, 5),
@@ -22,7 +22,80 @@ enum class KeyRows(val keyCount: Int, val rows: Int, val cols: Int) {
 /** 谱面里 key 字段的两种写法：扁平索引（`1Key13`）与行列（`2Key4`）。 */
 enum class KeyMapping { AUTO, FLAT, ROW_MAJOR }
 
-data class Note(val timeMs: Long, val key: Int)
+data class Note(
+    val timeMs: Long,
+    val key: Int,
+    /**
+     * 声部角色：0=伴奏，1=主旋律，2=和声。
+     *
+     * Sky Studio 的 `songNotes` 没有这个字段；导入时如果整首都没有显式角色，
+     * 由 [VoiceSplit] 按「同刻最低音=伴奏、最高音=主旋律、中间=和声」推断。
+     * 编辑器写出的 JSON 会带 `"voice"`，重进曲库时保留。
+     */
+    val role: Int = VoiceRole.MELODY,
+    /** 显式时长（毫秒）；0 = 沿用延音档和相邻音推算。 */
+    val durationMs: Int = 0,
+)
+
+/** 声部角色常量；与编辑器三层、预览配色共用。 */
+object VoiceRole {
+    const val ACCOMPANIMENT = 0
+    const val MELODY = 1
+    const val HARMONY = 2
+
+    fun name(role: Int): String = when (role) {
+        ACCOMPANIMENT -> "伴奏"
+        HARMONY -> "和声"
+        else -> "主旋律"
+    }
+}
+
+/** 超出当前键数时的处理方式。 */
+object OutOfRangeMode {
+    const val SKIP = "skip"
+    const val FOLD = "fold"
+    const val NEAREST = "nearest"
+
+    /** 光遇 14/15/21 键都是 C 大调自然音，往低一个八度折 = 减 7 个音级。 */
+    const val OCTAVE_KEYS = 7
+}
+
+/**
+ * 声部推断：只对「没有任何显式角色」的谱面生效。
+ *
+ * 同一时刻的一组音按音高排序：最低音是伴奏，最高音是主旋律，中间是和声。
+ * 单音一律算主旋律。这个规则不比人工分轨准，但比「全部同色」有用，
+ * 而且不会覆盖编辑器写出的显式 `voice`。
+ */
+object VoiceSplit {
+    fun ensure(notes: List<Note>): List<Note> {
+        if (notes.isEmpty()) return notes
+        if (notes.any { it.role in 0..2 }) {
+            return notes.map { if (it.role in 0..2) it else it.copy(role = VoiceRole.MELODY) }
+        }
+        val out = notes.toMutableList()
+        val groups = LinkedHashMap<Long, MutableList<Int>>()
+        for (i in notes.indices) groups.getOrPut(notes[i].timeMs) { ArrayList() }.add(i)
+        for (indices in groups.values) {
+            if (indices.size == 1) {
+                out[indices[0]] = out[indices[0]].copy(role = VoiceRole.MELODY)
+                continue
+            }
+            val sorted = indices.sortedBy { notes[it].key }
+            val minKey = notes[sorted.first()].key
+            val maxKey = notes[sorted.last()].key
+            for (i in sorted) {
+                val role = when {
+                    minKey != maxKey && notes[i].key == minKey -> VoiceRole.ACCOMPANIMENT
+                    minKey != maxKey && notes[i].key == maxKey -> VoiceRole.MELODY
+                    else -> VoiceRole.HARMONY
+                }
+                out[i] = out[i].copy(role = role)
+            }
+        }
+        return out
+    }
+}
 
 data class Sheet(
     val title: String,
@@ -43,29 +116,78 @@ data class Sheet(
     val cols: Int = layout.cols,
     /** 谱面超出当前键数时的提示；只提示，不阻止打开/播放。 */
     val warning: String? = null,
+    /** 被折八度/夹到最近键的音符数（预览和列表可以显示）。 */
+    val folded: Int = 0,
 ){
     val noteCount: Int get() = notes.size
-    val durationMs: Long get() = notes.lastOrNull()?.timeMs ?: 0L
+
+    /** 最后一个音的结束时间（显式时长会算进去）。 */
+    val durationMs: Long
+        get() = notes.maxOfOrNull { it.timeMs + it.durationMs.coerceAtLeast(0) } ?: 0L
+
+    fun roleCount(role: Int): Int = notes.count { it.role == role }
+
+    /** 只看某些声部；用于预览图例和演奏前过滤。 */
+    fun withRoles(roles: Set<Int>): Sheet =
+        if (roles.size >= 3) this else copy(notes = notes.filter { it.role in roles })
 
     /**
-     * 装进目标键数：装不下的音跳过，只返回 warning，不抛异常。
+     * 装进目标键数：装不下的音按 [outOfRange] 处理，只返回 warning，不抛异常。
      * 这是「谱面需要更多键时只提示、不禁止」的统一入口，主界面和悬浮窗都走这里。
+     *
+     * `fold` 对应小邓的 OCTAVE_FOLD：光遇 14/15/21 键是 C 大调自然音，
+     * 超出一个八度就减 7 个音级折回去；折完还越界再按 nearest/skip 处理。
      */
-    fun fitToKeys(targetCount: Int, targetCols: Int = cols): Sheet {
-        val playable = notes.filter { it.key < targetCount }
-        val skipped = notes.size - playable.size
+    fun fitToKeys(
+        targetCount: Int,
+        targetCols: Int = cols,
+        outOfRange: String = OutOfRangeMode.SKIP,
+    ): Sheet {
+        val kept = ArrayList<Note>(notes.size)
+        var foldedCount = 0
+        var skipped = 0
+        for (n in notes) {
+            var k = n.key
+            var didFold = false
+            if (k >= targetCount) {
+                if (outOfRange == OutOfRangeMode.SKIP) {
+                    skipped++
+                    continue
+                }
+                var guard = 0
+                while (k >= targetCount && guard++ < 8) {
+                    k -= OutOfRangeMode.OCTAVE_KEYS
+                    didFold = true
+                }
+                if (k < 0 || k >= targetCount) {
+                    if (outOfRange == OutOfRangeMode.NEAREST) {
+                        k = k.coerceIn(0, targetCount - 1)
+                        didFold = true
+                    } else {
+                        skipped++
+                        continue
+                    }
+                }
+                if (didFold) foldedCount++
+            }
+            kept.add(if (k == n.key) n else n.copy(key = k))
+        }
         val warning = when {
+            foldedCount > 0 ->
+                "有 $foldedCount 个超出键位的音符已折叠到低八度（原调可能变化）"
             dropped > 0 -> "谱面有 $dropped 个音符无法解析或超出 32 键范围，播放时会跳过"
             maxIndex >= targetCount ->
                 "谱面需要 ${maxIndex + 1} 键，当前方案只有 $targetCount 键，超出的 $skipped 个音会跳过"
             else -> null
         }
         return copy(
-            notes = playable,
+            notes = kept,
             keyCount = targetCount,
             cols = targetCols,
             dropped = dropped + skipped,
+            maxIndex = kept.maxOfOrNull { it.key } ?: 0,
             warning = warning,
+            folded = folded + foldedCount,
         )
     }
 }
@@ -114,6 +236,8 @@ object SheetParser {
 
         // 先把 key 解析成 (row, col)，再按映射方式定音高索引
         val origins = ArrayList<Triple<Long, Int, Int>>(rawNotes.size)
+        val roles = ArrayList<Int>(rawNotes.size)
+        val durs = ArrayList<Int>(rawNotes.size)
         var dropped = 0
         for (item in rawNotes) {
             val note = item as? Map<*, *> ?: continue
@@ -125,13 +249,16 @@ object SheetParser {
                 continue
             }
             origins.add(Triple(t, origin.first, origin.second))
+            roles.add(readRole(note))
+            durs.add(readDuration(note))
         }
         if (origins.isEmpty()) throw SheetFormatException("没有任何可用的音符")
 
         val resolved = resolveMapping(origins, layout, mapping, cols)
         val notes = ArrayList<Note>(origins.size)
         var maxIndex = 0
-        for ((t, row, col) in origins) {
+        for ((i, origin) in origins.withIndex()) {
+            val (t, row, col) = origin
             val idx = when (resolved) {
                 KeyMapping.ROW_MAJOR -> (row - 1) * cols + col
                 else -> col
@@ -141,15 +268,15 @@ object SheetParser {
                 continue
             }
             if (idx > maxIndex) maxIndex = idx
-            notes.add(Note(t, idx))
+            notes.add(Note(t, idx, roles[i], durs[i]))
         }
         if (notes.isEmpty()) throw SheetFormatException("音符全部超出 $keyCount 键范围")
-        notes.sortBy { it.timeMs }
+        val voiced = VoiceSplit.ensure(notes).sortedBy { it.timeMs }
 
         return Sheet(
             title = title.ifBlank { path.substringAfterLast('/').substringBeforeLast('.') },
             bpm = bpm,
-            notes = notes,
+            notes = voiced,
             mapping = resolved,
             layout = layout,
             dropped = dropped,
@@ -239,6 +366,30 @@ object SheetParser {
         is String -> v.trim().toDoubleOrNull()?.toLong()
         else -> null
     }?.takeIf { it >= 0 }
+
+    /** 显式声部：0/1/2；缺失或非法返回 -1，交给 VoiceSplit 推断。 */
+    private fun readRole(note: Map<*, *>): Int {
+        val v = note["voice"] ?: note["role"] ?: return -1
+        val n = when (v) {
+            is Number -> v.toInt()
+            is String -> v.trim().toIntOrNull()
+            else -> null
+        } ?: return -1
+        return if (n in 0..2) n else -1
+    }
+
+    /** 显式时长；0 表示没有写，播放时按延音档/相邻音推算。 */
+    private fun readDuration(note: Map<*, *>): Int {
+        val v = note["dur"] ?: note["duration"] ?: return 0
+        val n = when (v) {
+            is Number -> v.toInt()
+            is String -> v.trim().toDoubleOrNull()?.toInt()
+            else -> null
+        } ?: return 0
+        return n.coerceIn(1, MAX_EXPLICIT_DURATION_MS)
+    }
+
+    private const val MAX_EXPLICIT_DURATION_MS = 8000
 
     // ---------------- 只要元数据（列表用） ----------------
 

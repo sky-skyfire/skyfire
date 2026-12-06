@@ -18,6 +18,9 @@ import com.skyfire.piano.data.Prefs
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+/** shell/root 绝对时间轴：留一点余量给守护进程把整首排进优先队列。 */
+private const val ABS_LEAD_MS = 90L
+
 /**
  * 演奏引擎：把 [Timeline] 编译出的手势窗口按绝对时间派发出去。
  *
@@ -93,6 +96,13 @@ class PlaybackEngine(
 
     // ---------------- 外部指令 ----------------
 
+    /** 按设置过滤声部；外部谱面的 role 由 SheetParser 推断。 */
+    private fun voiceFiltered(s: Sheet): Sheet = when (prefs.voiceMode) {
+        "melody" -> s.copy(notes = s.notes.filter { it.role == com.skyfire.piano.core.sheet.VoiceRole.MELODY })
+        "melody_harmony" -> s.copy(notes = s.notes.filter { it.role != com.skyfire.piano.core.sheet.VoiceRole.ACCOMPANIMENT })
+        else -> s
+    }
+
     override fun play(sheet: Sheet, layout: KeyLayout, fromMs: Long) {
         val m = com.skyfire.piano.core.keys.DisplaySize.of(ctx)
         val scaled = layout.scaledTo(m.x, m.y)
@@ -127,13 +137,18 @@ class PlaybackEngine(
             Playback.update { it.copy(message = "键位还没标定完整（${scaled.points.size}/${scaled.keyCount}）") }
             return
         }
-        this.sheet = sheet
+        val playSheet = voiceFiltered(sheet)
+        if (playSheet.notes.isEmpty()) {
+            Playback.update { it.copy(message = "当前声部筛选后没有可弹的音符") }
+            return
+        }
+        this.sheet = playSheet
         this.baseLayout = layout
         this.layout = scaled
         Playback.markActive(this)
         this.speed = prefs.speed
         this.mode = prefs.sustain
-        this.totalMs = Timeline.totalMs(sheet, speed)
+        this.totalMs = Timeline.totalMs(playSheet, speed)
         session = true
         paused = false
         Playback.update {
@@ -186,13 +201,18 @@ class PlaybackEngine(
             return
         }
         stopPlayback(publish = false)
-        this.sheet = sheet
+        val playSheet = voiceFiltered(sheet)
+        if (playSheet.notes.isEmpty()) {
+            Playback.update { it.copy(message = "当前声部筛选后没有可弹的音符") }
+            return
+        }
+        this.sheet = playSheet
         this.baseLayout = layout
         this.layout = scaled
         Playback.markActive(this)
         this.speed = prefs.speed
         this.mode = prefs.sustain
-        this.totalMs = Timeline.totalMs(sheet, speed)
+        this.totalMs = Timeline.totalMs(playSheet, speed)
         baseMs = 0L
         Playback.update {
             it.copy(
@@ -343,12 +363,14 @@ class PlaybackEngine(
         val gen = ++generation
         baseMs = fromMs.coerceIn(0L, max(0L, totalMs))
         val floor = pressFloorMs()
-        val fresh = Timeline.buildEvents(s, mode, speed, floor)
-        val shaped = if (prefs.humanize) {
-            // 拟人化会加时间抖动/尾音，可能把 press 拉过下一事件；再夹一次，
-            // 防止同一个键的上一次按下盖住下一次按下（听感上就是吞音）。
-            Timeline.clampToNext(
-                Timeline.humanize(
+
+        // 无障碍必须按窗口夹到下一个事件；shell/root 的绝对时间轴允许长音跨键。
+        fun compile(allowOverlap: Boolean): List<com.skyfire.piano.core.sheet.PressEvent> {
+            val fresh = Timeline.buildEvents(s, mode, speed, floor, allowOverlap = allowOverlap)
+            val shaped = if (prefs.humanize) {
+                // 拟人化会加时间抖动/尾音，可能把 press 拉过下一事件；再夹一次，
+                // 防止同一个键的上一次按下盖住下一次按下（听感上就是吞音）。
+                val human = Timeline.humanize(
                     fresh,
                     timeMs = prefs.humanTimeMs,
                     pressMs = prefs.humanPressMs,
@@ -356,11 +378,54 @@ class PlaybackEngine(
                     breathMs = prefs.humanBreathMs,
                     tailMs = prefs.humanTailMs,
                 )
-            )
-        } else {
-            fresh
+                if (allowOverlap) Timeline.clampToNextSameKey(human) else Timeline.clampToNext(human)
+            } else {
+                fresh
+            }
+            return shaped.filter { it.timeMs >= baseMs }
         }
-        val events = shaped.filter { it.timeMs >= baseMs }
+
+        var events = compile(sink.supportsAbsolute && prefs.absoluteTimeline)
+        if (events.isEmpty()) {
+            finish()
+            return
+        }
+
+        val useAbs = sink.supportsAbsolute && prefs.absoluteTimeline
+        if (useAbs) {
+            val firstAt = events.first().timeMs
+            // 守护进程拿到的是 nanoTime 绝对时间，这里留 90ms 让它把整首排进队列。
+            anchorUptime = SystemClock.uptimeMillis() + ABS_LEAD_MS -
+                (firstAt - baseMs).coerceAtLeast(0L)
+            session = true
+            paused = false
+            publish(playing = true)
+            startTicker(gen)
+            val point = pointProvider(l)
+            val accepted = runCatching {
+                sink.dispatchAbsolute(events, point, floor) { ok ->
+                    ticker?.post {
+                        if (gen != generation) return@post
+                        if (!ok) Playback.update { it.copy(message = "注入通道没有响应，已停止演奏") }
+                        finish()
+                    }
+                }
+            }.getOrDefault(false)
+            if (accepted) {
+                Logx.log(
+                    "演奏",
+                    "absolute from=$baseMs events=${events.size} via=${sink.label}",
+                )
+                return
+            }
+            Logx.log("演奏", "absolute 不接受，回退窗口派发")
+            events = compile(false)
+            if (events.isEmpty()) {
+                finish()
+                return
+            }
+        }
+
         windows = Timeline.pack(
             events,
             maxStrokes = if (keyboard) Timeline.MAX_KEYBOARD_STROKES else Timeline.MAX_STROKES,
@@ -382,12 +447,29 @@ class PlaybackEngine(
         paused = false
         // 锚点对齐「第一个窗口应该开始的时间」，进度条与后续窗口都按它推算
         val firstStart = windows.first().startMs
-        // R3 是Sky的布局方案切换，不能自动发；手动切换在悬浮面板的「布局 R3」按钮。
+        // R3 是光遇的布局方案切换，不能自动发；手动切换在悬浮面板的「布局 R3」按钮。
         anchorUptime = SystemClock.uptimeMillis() - (firstStart - baseMs).coerceAtLeast(0L)
         publish(playing = true)
         startTicker(gen)
         handler?.removeCallbacksAndMessages(null)
         dispatch(0, gen)
+    }
+
+    /** 绝对时间轴用的坐标提供器：漂移/抖动和窗口派发保持同一套规则。 */
+    private fun pointProvider(l: KeyLayout): (Int) -> PointF? {
+        val screen = com.skyfire.piano.core.keys.DisplaySize.of(ctx)
+        val maxX = (screen.x - 1).toFloat()
+        val maxY = (screen.y - 1).toFloat()
+        val human = prefs.humanize
+        val jitter = if (human && !keyboard) java.util.Random() else null
+        val drift = if (human && !keyboard) l.humanizeRadius * prefs.humanDrift else 0f
+        return { key ->
+            l.pointOf(key)?.let { p ->
+                val dx = jitter?.nextFloat()?.let { (it * 2f - 1f) * drift } ?: 0f
+                val dy = jitter?.nextFloat()?.let { (it * 2f - 1f) * drift } ?: 0f
+                PointF((p.x + dx).coerceIn(0f, maxX), (p.y + dy).coerceIn(0f, maxY))
+            }
+        }
     }
 
     private fun dispatch(index: Int, gen: Int) {
@@ -487,7 +569,23 @@ class PlaybackEngine(
     private fun publishProgress() {
         val p = progressNow()
         Playback.update { it.copy(progressMs = p, totalMs = totalMs) }
+        // 通话守卫：shell 注入可以在完全没有无障碍的情况下跑，这时没有窗口事件可听。
+        // AudioManager.mode 不需要权限；通话/语音通话时立刻暂停并释放手指。
+        val now = SystemClock.uptimeMillis()
+        if (now - lastCallCheck > 1000L) {
+            lastCallCheck = now
+            val audio = ctx.getSystemService(Context.AUDIO_SERVICE) as? android.media.AudioManager
+            val mode = audio?.mode ?: android.media.AudioManager.MODE_NORMAL
+            if (mode == android.media.AudioManager.MODE_IN_CALL ||
+                mode == android.media.AudioManager.MODE_IN_COMMUNICATION
+            ) {
+                Playback.update { it.copy(message = "通话中，已暂停演奏") }
+                pause()
+            }
+        }
     }
+
+    private var lastCallCheck = 0L
 
     private fun publish(playing: Boolean) {
         Playback.update {
