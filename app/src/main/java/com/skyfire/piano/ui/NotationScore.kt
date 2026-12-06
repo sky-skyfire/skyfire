@@ -140,7 +140,7 @@ private fun durationSlots(note: Note, beatMs: Float): Float =
 
 /**
  * 预览里的整首谱面：五线谱/简谱都按 4 拍一行纵向排列，LazyColumn 上下滑。
- * 不自动跟着播放滚动；底部「回到当前播放拍」把列表滚到当前行。
+ * 播放时自动跟随当前行；暂停后用户可以自己翻，底部「回到当前播放拍」可手动回跳。
  */
 @Composable
 internal fun NotationScoreView(
@@ -148,15 +148,20 @@ internal fun NotationScoreView(
     bpm: Float,
     positionMs: Long,
     staff: Boolean,
+    playing: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val systems = remember(notes, bpm) { scoreSystems(notes, bpm) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val current = scoreSystemIndex(positionMs, bpm, systems.size)
-    // 首次打开时定位到当前拍所在行；之后用户自己滑，不强行跟随。
+    // 首次打开时定位到当前拍所在行。
     LaunchedEffect(Unit) {
         if (current > 0) listState.scrollToItem(current)
+    }
+    // 播放时随当前小节自动下滑；只在小节变化时触发，不在每 40ms 的位置更新里抢滚动。
+    LaunchedEffect(playing, current) {
+        if (playing) listState.animateScrollToItem(current)
     }
 
     Box(modifier) {

@@ -25,8 +25,8 @@ android {
         // 只跑 Android 12（API 31）以上；target 跟进到 Android 17（API 37）
         minSdk = 31
         targetSdk = 37
-        versionCode = 136
-        versionName = "1.10.57"
+        versionCode = 139
+        versionName = "1.10.60"
         ndk {
             // 只带 arm64 采样；模拟器 x86_64 也能跑（采样是 PCM，不依赖 ABI）
             abiFilters += listOf("arm64-v8a", "x86_64")

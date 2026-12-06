@@ -76,6 +76,7 @@ fun PlayerScreen(
         Column(
             Modifier
                 .fillMaxSize()
+                .verticalScroll(rememberScrollState())
                 .padding(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -166,7 +167,7 @@ fun PlayerScreen(
                 color = colors.onSurfaceVariantSummary,
             )
 
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.height(24.dp))
 
             GhostPill("谱面预览", onClick = onPreview, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(10.dp))

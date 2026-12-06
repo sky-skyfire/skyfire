@@ -77,8 +77,22 @@ private val PREVIEW_HARMONY = Color(0xFF34C759)
 private val PREVIEW_ACCOMP = Color(0xFFFFB340)
 private val PREVIEW_ACCENT = Color(0xFF5AC8FA)
 private const val PREVIEW_WINDOW_MS = 6_000L
-/** 光阵网格占卡片下方的比例；越小键位格子越大。0.66 让手机竖屏不至于一格占半屏。 */
-private const val PREVIEW_GRID_TOP = 0.66f
+/** 光阵网格占卡片下方的比例上限；实际值按卡片宽高比与行数自动收窄。 */
+private const val PREVIEW_GRID_TOP_LANDSCAPE = 0.56f
+
+/**
+ * 光阵上方下落区的比例。
+ *
+ * 竖屏固定 0.66 在长屏上会留下半张卡片高的大空白；这里按卡片的宽高比和键位行数
+ * 自动调整：卡片越修长，上方留白占比越小；横屏仍沿用原来的 0.56。
+ */
+internal fun previewGridTopFraction(width: Float, height: Float, rows: Int): Float {
+    if (width <= 0f || height <= 0f) return PREVIEW_GRID_TOP_LANDSCAPE
+    if (width >= height) return PREVIEW_GRID_TOP_LANDSCAPE
+    val aspect = (height / width).coerceIn(0.8f, 2.4f)
+    val rowBias = (rows.coerceAtLeast(2) - 2) * 0.02f
+    return (0.68f - aspect * 0.20f - rowBias).coerceIn(0.38f, 0.56f)
+}
 
 private fun previewRoleColor(role: Int): Color = when (role) {
     VoiceRole.ACCOMPANIMENT -> PREVIEW_ACCOMP
@@ -392,6 +406,7 @@ fun ScorePreviewScreen(
                                 bpm = s.bpm.toFloat(),
                                 positionMs = shown.toLong(),
                                 staff = true,
+                                playing = playing,
                                 modifier = Modifier.fillMaxSize(),
                             )
                             else -> NotationScoreView(
@@ -399,6 +414,7 @@ fun ScorePreviewScreen(
                                 bpm = s.bpm.toFloat(),
                                 positionMs = shown.toLong(),
                                 staff = false,
+                                playing = playing,
                                 modifier = Modifier.fillMaxSize(),
                             )
                         }
@@ -578,7 +594,10 @@ private fun KeyGridPreviewCanvas(
                     detectTapGestures { offset ->
                         val lwPx = labelW.toPx()
                         val topPx = topH.toPx()
-                        val gridTop = size.height * (if (size.width < size.height) PREVIEW_GRID_TOP else 0.56f)
+                        val minTop = topPx + 80.dp.toPx()
+                        val maxTop = (size.height - rows * 30.dp.toPx()).coerceAtLeast(minTop)
+                        val gridTop = (size.height * previewGridTopFraction(size.width.toFloat(), size.height.toFloat(), rows))
+                            .coerceIn(minTop, maxTop)
                         val gw = (size.width - lwPx).coerceAtLeast(1f)
                         val gh = (size.height - gridTop).coerceAtLeast(1f)
                         val cw = gw / colsSafe
@@ -597,7 +616,10 @@ private fun KeyGridPreviewCanvas(
         ) {
             val lw = labelW.toPx()
             val th = topH.toPx()
-            val gridTop = size.height * (if (size.width < size.height) PREVIEW_GRID_TOP else 0.56f)
+            val minTop = th + 80.dp.toPx()
+            val maxTop = (size.height - rows * 30.dp.toPx()).coerceAtLeast(minTop)
+            val gridTop = (size.height * previewGridTopFraction(size.width, size.height, rows))
+                .coerceIn(minTop, maxTop)
             val gw = (size.width - lw).coerceAtLeast(1f)
             val gh = (size.height - gridTop).coerceAtLeast(1f)
             val cw = gw / colsSafe
