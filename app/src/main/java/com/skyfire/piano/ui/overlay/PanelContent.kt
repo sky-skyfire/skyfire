@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.sp
 import com.skyfire.piano.core.PlayState
 import com.skyfire.piano.core.sheet.SustainMode
 import com.skyfire.piano.data.CloudPlugin
+import com.skyfire.piano.data.CloudSearch
 import com.skyfire.piano.data.SongInfo
 import com.skyfire.piano.ui.Glyphs
 import com.skyfire.piano.ui.formatMs
@@ -87,6 +88,7 @@ fun PanelContent(
     cloudPluginId: String?,
     cloudMode: Boolean,
     cloudSongs: List<String>,
+    cloudSongsFold: List<String>,
     cloudLoading: Boolean,
     cloudError: String?,
     cloudBusy: String?,
@@ -142,14 +144,11 @@ fun PanelContent(
             (!onlyFavorites || s.path in favorites) && queryMatcher(s)
         }
     }
-    val shownCloud = remember(onlyFavorites, cloudFavorites, cloudSearchResults, cloudSongs, searchQuery) {
+    val shownCloud = remember(onlyFavorites, cloudFavorites, cloudSearchResults, cloudSongs, cloudSongsFold, searchQuery) {
         if (onlyFavorites) {
             cloudFavorites.sorted()
         } else {
-            cloudSearchResults ?: cloudSongs.filter {
-                val q = searchQuery.trim()
-                q.isEmpty() || it.contains(q, ignoreCase = true)
-            }
+            cloudSearchResults ?: CloudSearch.filter(cloudSongs, cloudSongsFold, searchQuery)
         }
     }
 

@@ -49,6 +49,7 @@ import com.skyfire.piano.data.CloudIndexCache
 import com.skyfire.piano.data.CloudLibrary
 import com.skyfire.piano.data.CloudPlugin
 import com.skyfire.piano.data.CloudPluginStore
+import com.skyfire.piano.data.CloudSearch
 import com.skyfire.piano.core.sheet.SheetParser
 import com.skyfire.piano.ui.OverlayLifecycleOwner
 import com.skyfire.piano.ui.SkyTheme
@@ -96,6 +97,11 @@ class OverlayService : Service() {
     private var cloudMode by mutableStateOf(false)
     private var cloudPlugins by mutableStateOf<List<CloudPlugin>>(emptyList())
     private var cloudSongs by mutableStateOf<List<String>>(emptyList())
+    /**
+     * cloudSongs 的小写折表。悬浮面板每次按键都要过滤 6 万条；
+     * `contains(ignoreCase=true)` 实测 60–124 ms，折好再普通 contains 只要 5–7 ms。
+     */
+    private var cloudSongsFold by mutableStateOf<List<String>>(emptyList())
     private var cloudLoading by mutableStateOf(false)
     private var cloudError by mutableStateOf<String?>(null)
     private var cloudBusy by mutableStateOf<String?>(null)
@@ -219,6 +225,12 @@ class OverlayService : Service() {
         }
     }
 
+    /** 曲库列表和过滤折表一起换，避免 UI 读到一半新一半旧。 */
+    private fun publishCloudSongs(list: List<String>) {
+        cloudSongs = list
+        cloudSongsFold = if (list.isEmpty()) emptyList() else CloudSearch.fold(list)
+    }
+
     /** startLevel：指定打开时停在哪一页（0 选谱 / 1 控制），null 就按当前演奏状态决定 */
     private fun showPanel(startLevel: Int? = null) {
         if (calibrating) return
@@ -228,7 +240,7 @@ class OverlayService : Service() {
             cloudMode = false
             cloudPlugin = null
             cloudPlugins = emptyList()
-            cloudSongs = emptyList()
+            publishCloudSongs(emptyList())
             cloudLocalFavorites = emptySet()
             cloudRemoteFavorites = emptySet()
         } else if (cloudPlugins.isEmpty()) {
@@ -296,6 +308,7 @@ class OverlayService : Service() {
                         cloudPluginId = cloudPlugin?.id,
                         cloudMode = cloudMode,
                         cloudSongs = cloudSongs,
+                        cloudSongsFold = cloudSongsFold,
                         cloudLoading = cloudLoading,
                         cloudError = cloudError,
                         cloudBusy = cloudBusy,
@@ -458,7 +471,7 @@ class OverlayService : Service() {
             cloudMode = false
             cloudPlugins = emptyList()
             cloudPlugin = null
-            cloudSongs = emptyList()
+            publishCloudSongs(emptyList())
             cloudLocalFavorites = emptySet()
             cloudRemoteFavorites = emptySet()
             resetCloudSearch()
@@ -473,7 +486,7 @@ class OverlayService : Service() {
             refreshingCloud = false
             if (list.isEmpty()) {
                 cloudPlugin = null
-                cloudSongs = emptyList()
+                publishCloudSongs(emptyList())
                 cloudLocalFavorites = emptySet()
                 cloudRemoteFavorites = emptySet()
                 cloudError = "还没有安装云曲库插件，去「云曲库 → 管理插件」安装"
@@ -502,7 +515,7 @@ class OverlayService : Service() {
         val api = cloudApis.getOrPut(plugin.id) { CloudApis.forPlugin(plugin) }
         val cached = cloudCache[plugin.id]
         if (cached != null && !force) {
-            cloudSongs = cached
+            publishCloudSongs(cached)
             cloudLoading = false
             cloudError = null
             loadRemoteFavorites(api, plugin)
@@ -520,7 +533,7 @@ class OverlayService : Service() {
                 cloudCache[plugin.id] = snapshot.songs
                 cloudIndexVersions[plugin.id] = snapshot.version
                 if (cloudPlugin?.id == plugin.id) {
-                    cloudSongs = snapshot.songs
+                    publishCloudSongs(snapshot.songs)
                     cloudLoading = false
                     cloudError = null
                 }
@@ -548,7 +561,7 @@ class OverlayService : Service() {
                         // 第一页先到就先亮；回调在 IO 线程，切回主线程更新状态。
                         scope.launch {
                             if (cloudPlugin?.id == plugin.id) {
-                                cloudSongs = partial
+                                publishCloudSongs(partial)
                                 cloudLoading = false
                                 cloudError = null
                             }
@@ -559,7 +572,7 @@ class OverlayService : Service() {
             result.onSuccess { songs ->
                 cloudCache[plugin.id] = songs
                 if (cloudPlugin?.id == plugin.id) {
-                    cloudSongs = songs
+                    publishCloudSongs(songs)
                     cloudLoading = false
                     cloudError = null
                 }

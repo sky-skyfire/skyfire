@@ -41,8 +41,18 @@ internal object CloudNames {
             else -> return@runCatching null
         }
         if (!walker.foundArray) return@runCatching null
-        Result(names.distinctBy { it.lowercase() }.sorted(), scalars)
+        val unique = names.distinctBy { it.lowercase() }
+        // 有些服务端已按曲名排好序；先做一次 O(n) 检查，是就不必再排 6 万条
+        // （JVM 实测 sorted() 20–26 ms）。不是（如按拼音 sort_name 排）仍照常排序。
+        Result(if (isSorted(unique)) unique else unique.sorted(), scalars)
     }.getOrNull()
+
+    private fun isSorted(names: List<String>): Boolean {
+        for (i in 1 until names.size) {
+            if (names[i - 1] > names[i]) return false
+        }
+        return true
+    }
 
     private class Walker(
         private val p: JsonPull,

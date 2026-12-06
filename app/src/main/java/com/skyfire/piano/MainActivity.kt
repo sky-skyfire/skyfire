@@ -342,11 +342,13 @@ class MainActivity : ComponentActivity() {
         com.skyfire.piano.core.play.ShellPlayback.shutdown()
         com.skyfire.piano.core.play.ShellPlayback.warm(this) { ok ->
             runOnUiThread {
-                state.refreshBackends()
-                state.toast(
-                    if (ok) "已切换：" + com.skyfire.piano.core.play.ShellPlayback.detail
-                    else "切换失败：" + com.skyfire.piano.core.play.ShellPlayback.lastError
-                )
+                scope.launch {
+                    withContext(Dispatchers.IO) { state.refreshBackends() }
+                    state.toast(
+                        if (ok) "已切换：" + com.skyfire.piano.core.play.ShellPlayback.detail
+                        else "切换失败：" + com.skyfire.piano.core.play.ShellPlayback.lastError
+                    )
+                }
             }
         }
     }
@@ -524,10 +526,28 @@ class MainActivity : ComponentActivity() {
                 return@launch
             }
             val target = !enabledInSettings
-            if (target && ShellAccess.isShizukuAlive() && !ShellAccess.hasShizukuPermission()) {
-                ShellAccess.requestShizukuPermission()
-                state.toast("请在 Shizuku 弹窗里允许本应用，然后再点一次")
-                return@launch
+            // 有 root 时直接用 root，不再打扰 Shizuku：Stellr 双 server 会把授权结果
+            // 发给另一个进程，应用侧收不到，反复申请只会一直弹窗/刷 toast。
+            if (target && !state.rootOk && ShellAccess.isShizukuAlive() &&
+                !ShellAccess.hasShizukuPermission()
+            ) {
+                when (val req = ShellAccess.requestShizukuPermission()) {
+                    ShellAccess.ShizukuRequestResult.REQUESTED -> {
+                        state.toast("已向 Shizuku 申请授权，等待结果…")
+                        val granted = withContext(Dispatchers.IO) {
+                            ShellAccess.awaitShizukuPermission(2500L)
+                        }
+                        withContext(Dispatchers.IO) { state.refreshBackends() }
+                        Logx.log("界面", "shizuku request granted=$granted root=${state.rootOk}")
+                        if (!granted) {
+                            state.toast("Shizuku 没有回传授权结果，改用可用后端")
+                        }
+                    }
+                    ShellAccess.ShizukuRequestResult.COOLDOWN -> {
+                        state.toast("刚刚已经申请过；如仍无结果，请重启 Stellr 或改用 root")
+                    }
+                    else -> Logx.log("界面", "shizuku request skipped: $req root=${state.rootOk}")
+                }
             }
             state.busy = true
             val result = withContext(Dispatchers.IO) { ShellAccess.setEnabled(comp, target) }

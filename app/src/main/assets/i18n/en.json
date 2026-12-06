@@ -474,6 +474,9 @@
   "已授权，可以读任意目录的乐谱": "Authorized, can read sheets from any directory",
   "已授权：uid 2000，走 InputManager 注入": "Authorized: uid 2000, injecting via InputManager",
   "已授权：可走 evdev 直写触摸屏（毫秒级、真多指）": "Authorized: can write directly to the touchscreen via evdev (millisecond-level, true multi-touch)",
+  "走 InputManager 注入": "Injecting via InputManager",
+  "可走 evdev 直写触摸屏（毫秒级、真多指）": "Can write directly to the touchscreen via evdev (millisecond-level, true multi-touch)",
+  "未授权 —— 到 Shizuku / Stellr 里给本应用授权": "Not authorized — authorize this app in Shizuku / Stellr",
   "已收藏": "Added to Favorites",
   "已收藏云端曲": "Added to cloud favorites",
   "已改回转换输出": "Reverted to conversion output",
@@ -714,6 +717,16 @@
   "未知错误": "Unknown error",
   "未设置": "Not set",
   "未连接": "Not connected",
+  "未检测到": "Not detected",
+  "未检测": "Detecting",
+  "未知实现": "Unknown implementation",
+  "su（未知实现）": "su (unknown implementation)",
+  "KernelSU（BVL 管理器）": "KernelSU (BVL manager)",
+  "Shizuku 没有回传授权结果，改用可用后端": "Shizuku did not return a permission result; using an available backend",
+  "已向 Shizuku 申请授权，等待结果…": "Requested Shizuku permission; waiting for the result…",
+  "刚刚已经申请过；如仍无结果，请重启 Stellr 或改用 root": "Permission was just requested; if there is still no result, restart Stellr or use root",
+  "indexPages/indexLimitParam 已声明，但 indexPageParam 为空；服务端不会收到页码。需要翻页请设置 indexPageParam": "indexPages/indexLimitParam are set, but indexPageParam is empty; the server will not receive a page number. Set indexPageParam to enable paging",
+  "设置了 key，但签名模板、请求头、参数和 body 都没有用到 {key}": "A key is set, but {key} is not used in any signature template, header, parameter or body",
   "未连接或没授权 —— 到 Shizuku / Stellar 里给本应用授权": "Not connected or not authorized — authorize this app in Shizuku / Stellar",
   "未验证": "Unverified",
   "本地乐谱": "Local sheets",
@@ -3047,6 +3060,22 @@
   {
    "zh": "简谱 · 1=C · 第 <<1>> 页",
    "text": "Numbered · 1=C · page <<1>>"
+  },
+  {
+   "zh": "<<1>> · 走 InputManager 注入",
+   "text": "<<1>> · Injecting via InputManager"
+  },
+  {
+   "zh": "<<1>> · 可走 evdev 直写触摸屏（毫秒级、真多指）",
+   "text": "<<1>> · Can write directly to the touchscreen via evdev (millisecond-level, true multi-touch)"
+  },
+  {
+   "zh": "<<1>> · 未授权 —— 到 Shizuku / Stellr 里给本应用授权",
+   "text": "<<1>> · Not authorized — authorize this app in Shizuku / Stellr"
+  },
+  {
+   "zh": "<<1>> · 没有 root —— su 不可用，或授权弹窗被拒",
+   "text": "<<1>> · No root — su unavailable, or permission prompt denied"
   }
  ]
 }

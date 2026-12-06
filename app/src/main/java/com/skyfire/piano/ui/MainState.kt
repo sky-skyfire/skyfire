@@ -265,6 +265,8 @@ class MainState(val ctx: Context) {
     /** 两条路的授权状态，设置页两行分别显示 */
     var shizukuOk by mutableStateOf(false)
     var rootOk by mutableStateOf(false)
+    var shizukuImpl by mutableStateOf("未检测")
+    var rootImpl by mutableStateOf("未检测")
 
     /** 拟人化抖动 */
     var humanize by mutableStateOf(prefs.humanize)
@@ -606,6 +608,8 @@ class MainState(val ctx: Context) {
     fun refreshBackends() {
         shizukuOk = com.skyfire.piano.shizuku.ShellAccess.shizukuReady()
         rootOk = com.skyfire.piano.shizuku.ShellAccess.rootReady()
+        shizukuImpl = com.skyfire.piano.shizuku.ShellAccess.describeShizuku(ctx, rootOk)
+        rootImpl = com.skyfire.piano.shizuku.ShellAccess.describeRoot(ctx, rootOk)
         shellBackend = when {
             com.skyfire.piano.shizuku.ShellAccess.hasShizukuPermission() -> "Shizuku"
             rootOk -> "root"

@@ -51,6 +51,8 @@ import com.skyfire.piano.data.CloudIndexCache
 import com.skyfire.piano.data.CloudPlugin
 import com.skyfire.piano.data.CloudPluginCheck
 import com.skyfire.piano.data.CloudPluginStore
+import com.skyfire.piano.data.CloudSearch
+import com.skyfire.piano.data.CloudSync
 import com.skyfire.piano.data.CloudTls
 import com.skyfire.piano.data.KeyCheck
 import com.skyfire.piano.core.Logx
@@ -703,6 +705,8 @@ private fun CloudBrowserScreen(state: MainState, plugin: CloudPlugin, onBack: ()
     val api = remember(plugin) { CloudApis.forPlugin(plugin) }
 
     var songs by remember { mutableStateOf<List<String>>(emptyList()) }
+    // 6 万条列表的过滤折表；只在 songs 变化时算一次，按键过滤走 CloudSearch.filter。
+    val songsFold = remember(songs) { CloudSearch.fold(songs) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
@@ -735,6 +739,22 @@ private fun CloudBrowserScreen(state: MainState, plugin: CloudPlugin, onBack: ()
             hasMore = cached.hasMore
             loading = false
         }
+        // 和主界面/悬浮窗一致：声明了版本接口就先比版本，一样就不再拉全量索引。
+        // 以前这里无条件 api.list()，每次进插件预览都重下 1.14 MB + 重写缓存。
+        val hasVersionPath = plugin.indexVersionPath.isNotBlank()
+        val remoteVersion = if (cached != null && hasVersionPath) {
+            withContext(Dispatchers.IO) {
+                runCatching { api.indexVersion() }.getOrNull()
+            }
+        } else null
+        var versionHint: String? = null
+        when (val plan = CloudSync.plan(cached != null, hasVersionPath, cached?.version, remoteVersion)) {
+            CloudSync.Plan.UseCache -> {
+                loading = false
+                return@LaunchedEffect
+            }
+            is CloudSync.Plan.Fetch -> versionHint = plan.versionHint
+        }
         val result = runCatching {
             withContext(Dispatchers.IO) {
                 api.list { partial ->
@@ -750,7 +770,7 @@ private fun CloudBrowserScreen(state: MainState, plugin: CloudPlugin, onBack: ()
             songs = all
             hasMore = api.canLoadMore
             loading = false
-            val version = if (plugin.indexVersionPath.isNotBlank()) {
+            val version = versionHint ?: if (plugin.indexVersionPath.isNotBlank()) {
                 runCatching { withContext(Dispatchers.IO) { api.indexVersion() } }.getOrNull()
             } else null
             withContext(Dispatchers.IO) {
@@ -791,7 +811,7 @@ private fun CloudBrowserScreen(state: MainState, plugin: CloudPlugin, onBack: ()
         }
     }
 
-    val filtered = remember(songs, query, searchResults, favoriteOnly, favorites) {
+    val filtered = remember(songs, songsFold, query, searchResults, favoriteOnly, favorites) {
         if (favoriteOnly) {
             favorites.sorted()
         } else {
@@ -799,8 +819,7 @@ private fun CloudBrowserScreen(state: MainState, plugin: CloudPlugin, onBack: ()
             if (remote != null) {
                 remote
             } else {
-                val q = query.trim()
-                if (q.isEmpty()) songs else songs.filter { it.contains(q, ignoreCase = true) }
+                CloudSearch.filter(songs, songsFold, query)
             }
         }
     }
@@ -1124,14 +1143,15 @@ internal fun CloudTab(state: MainState, bottomInset: Dp = 76.dp) {
         selected?.let { state.remoteCloudFavoritesFor(it.id) } ?: emptySet()
     }
     val cloudFavorites = localCloudFavorites + remoteCloudFavorites
-    val filtered = remember(state.cloudSongs, state.query, remoteSearch, favoriteOnly, cloudFavorites) {
+    // 6 万条列表的过滤折表；只在曲库变化时算一次，按键过滤不再走 ignoreCase 扫描。
+    val cloudSongsFold = remember(state.cloudSongs) { CloudSearch.fold(state.cloudSongs) }
+    val filtered = remember(state.cloudSongs, cloudSongsFold, state.query, remoteSearch, favoriteOnly, cloudFavorites) {
         if (favoriteOnly) {
             cloudFavorites.sorted()
         } else if (remoteSearch != null) {
             remoteSearch
         } else {
-            val q = state.query.trim()
-            if (q.isEmpty()) state.cloudSongs else state.cloudSongs.filter { it.contains(q, ignoreCase = true) }
+            CloudSearch.filter(state.cloudSongs, cloudSongsFold, state.query)
         }
     }
     val groups = remember(filtered) { filtered.chunked(20) }

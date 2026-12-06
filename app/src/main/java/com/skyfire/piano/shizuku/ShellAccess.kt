@@ -1,5 +1,6 @@
 package com.skyfire.piano.shizuku
 
+import android.content.Context
 import android.content.pm.PackageManager
 import com.skyfire.piano.core.A11yToggle
 import rikka.shizuku.Shizuku
@@ -32,6 +33,25 @@ object ShellAccess {
 
     const val REQ_CODE = 4321
 
+    /** 同一进程里两次申请的最小间隔：Stellr 双 server 时结果会丢，避免连点刷屏。 */
+    private const val REQUEST_COOLDOWN_MS = 30_000L
+
+    private var lastRequestAt = 0L
+
+    enum class ShizukuRequestResult {
+        /** 已经授权，不需要再申请 */
+        GRANTED,
+
+        /** 已发出申请，等待弹窗/结果 */
+        REQUESTED,
+
+        /** 刚申请过，冷却中 */
+        COOLDOWN,
+
+        /** Shizuku binder 不可用，或 requestPermission 抛异常 */
+        UNAVAILABLE,
+    }
+
     fun isShizukuAlive(): Boolean = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
 
     fun hasShizukuPermission(): Boolean =
@@ -39,8 +59,33 @@ object ShellAccess {
             Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
         }.getOrDefault(false)
 
-    fun requestShizukuPermission() {
-        runCatching { Shizuku.requestPermission(REQ_CODE) }
+    @Synchronized
+    fun requestShizukuPermission(): ShizukuRequestResult {
+        if (hasShizukuPermission()) return ShizukuRequestResult.GRANTED
+        if (!isShizukuAlive()) return ShizukuRequestResult.UNAVAILABLE
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastRequestAt < REQUEST_COOLDOWN_MS) {
+            return ShizukuRequestResult.COOLDOWN
+        }
+        lastRequestAt = now
+        return runCatching {
+            Shizuku.requestPermission(REQ_CODE)
+            ShizukuRequestResult.REQUESTED
+        }.getOrDefault(ShizukuRequestResult.UNAVAILABLE)
+    }
+
+    /**
+     * 申请后短暂轮询。Stellr 的授权结果可能发给另一个 stellar_server 进程，
+     * 应用侧永远收不到回调；这里只等有限时间，超时就交给 root/无障碍兜底，
+     * 不要无限重试。
+     */
+    fun awaitShizukuPermission(timeoutMs: Long = 2500L): Boolean {
+        val deadline = android.os.SystemClock.elapsedRealtime() + timeoutMs
+        while (android.os.SystemClock.elapsedRealtime() < deadline) {
+            if (hasShizukuPermission()) return true
+            runCatching { Thread.sleep(150) }
+        }
+        return hasShizukuPermission()
     }
 
     fun rootAvailable(): Boolean = runCatching {
@@ -58,6 +103,105 @@ object ShellAccess {
     fun shizukuReady(): Boolean = hasShizukuPermission()
 
     fun rootReady(): Boolean = rootAvailable()
+
+    private val SHIZUKU_MANAGERS = listOf(
+        "moe.shizuku.privileged.api" to "Shizuku",
+        "roro.stellar.manager" to "Stellr",
+        "com.rosan.dhizuku" to "Dhizuku",
+        "com.rosan.sui" to "Sui",
+    )
+
+    private val ROOT_MANAGERS = listOf(
+        "me.weishu.kernelsu" to "KernelSU",
+        "com.bvlansu.shell" to "KernelSU（BVL 管理器）",
+        "com.topjohnwu.magisk" to "Magisk",
+        "me.bmax.apatch" to "APatch",
+        "eu.chainfire.supersu" to "SuperSU",
+    )
+
+    private fun installed(ctx: Context, pkg: String): Boolean = runCatching {
+        ctx.packageManager.getPackageInfo(pkg, 0) != null
+    }.getOrDefault(false)
+
+    private fun installedNames(ctx: Context, table: List<Pair<String, String>>): List<String> =
+        table.filter { installed(ctx, it.first) }.map { it.second }
+
+    /**
+     * 当前连到的是哪套 Shizuku 实现。
+     *
+     * 优先看正在运行的 server 进程名（stellar_server / shizuku_server）；
+     * 没有 shell 后端时，再看已安装的管理器包名。Stellr 的 attach 回复版本
+     * 也伪装成 13，所以不能只靠 getVersion() 区分。
+     */
+    fun describeShizuku(ctx: Context, rootOk: Boolean = false): String {
+        val alive = isShizukuAlive()
+        val managers = installedNames(ctx, SHIZUKU_MANAGERS)
+        if (!alive) return "未连接"
+        val active = if (rootOk || hasShizukuPermission()) activeShizukuProcess() else null
+        val version = runCatching { Shizuku.getVersion() }.getOrDefault(-1)
+        val patch = runCatching { Shizuku.getServerPatchVersion() }.getOrDefault(-1)
+        val uid = runCatching { Shizuku.getUid() }.getOrDefault(-1)
+        val se = runCatching { Shizuku.getSELinuxContext() }.getOrNull()
+        val name = when {
+            !active.isNullOrBlank() -> active
+            version >= 100 -> "Stellr"
+            managers.contains("Shizuku") -> "Shizuku"
+            managers.size == 1 -> managers[0]
+            managers.isNotEmpty() -> managers.joinToString(" / ")
+            else -> "未知实现"
+        }
+        return buildString {
+            append(name)
+            if (version > 0) append(" · v").append(version)
+            if (patch >= 0) append(" · patch ").append(patch)
+            if (uid >= 0) append(" · uid ").append(uid)
+            if (!se.isNullOrBlank()) append(" · ").append(se)
+        }
+    }
+
+    /** 用 shell/root 看活跃的 server 进程名；两个都看不到就返回 null。 */
+    private fun activeShizukuProcess(): String? = runCatching {
+        val out = exec(
+            "if pidof stellar_server >/dev/null 2>&1; then echo Stellr; fi; " +
+                "if pidof shizuku_server >/dev/null 2>&1; then echo Shizuku; fi",
+            timeoutMs = 3000L,
+        ).output
+        out.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            .joinToString(" / ").ifBlank { null }
+    }.getOrNull()
+
+    /**
+     * 当前 root 是哪套实现：优先看 /data/adb 标记目录，其次看管理器包名，
+     * 最后回退到 su 路径。调用方应在 IO 线程执行（会 spawn su）。
+     */
+    fun describeRoot(ctx: Context, ready: Boolean = rootAvailable()): String {
+        val managers = installedNames(ctx, ROOT_MANAGERS)
+        if (!ready) {
+            return if (managers.isEmpty()) "未检测到"
+            else managers.joinToString(" / ")
+        }
+        val raw = runCatching {
+            execRoot(
+                "[ -d /data/adb/ksu ] && echo KernelSU; " +
+                    "[ -d /data/adb/magisk ] && echo Magisk; " +
+                    "[ -d /data/adb/ap ] && echo APatch; " +
+                    "command -v su 2>/dev/null || which su 2>/dev/null",
+                timeoutMs = 4000L,
+            )
+        }.getOrDefault("")
+        val lines = raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
+        val dirs = lines.filter { it == "KernelSU" || it == "Magisk" || it == "APatch" }
+        val suPath = lines.firstOrNull { it.startsWith("/") }
+        val name = when {
+            dirs.isNotEmpty() -> dirs.joinToString(" / ")
+            managers.isNotEmpty() -> managers.joinToString(" / ")
+            else -> "su（未知实现）"
+        }
+        return buildString {
+            append(name)
+            if (suPath != null) append(" · ").append(suPath)
+        }
+    }
 
     fun backend(): String = when {
         hasShizukuPermission() -> "Shizuku"

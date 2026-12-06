@@ -994,15 +994,19 @@ fun SettingsTab(
         SeparatedGroupCard {
             SettingRow(
                 title = "Shizuku",
-                subtitle = if (state.shizukuOk) "已授权：uid 2000，走 InputManager 注入"
-                else "未连接或没授权 —— 到 Shizuku / Stellar 里给本应用授权",
+                subtitle = com.skyfire.piano.i18n.I18n.tr(
+                    if (state.shizukuOk) "${state.shizukuImpl} · 走 InputManager 注入"
+                    else "${state.shizukuImpl} · 未授权 —— 到 Shizuku / Stellr 里给本应用授权"
+                ),
                 trailing = { StatusPill(if (state.shizukuOk) "已授权" else "未授权", state.shizukuOk) },
             )
             DividerLine()
             SettingRow(
                 title = "root",
-                subtitle = if (state.rootOk) "已授权：可走 evdev 直写触摸屏（毫秒级、真多指）"
-                else "没有 root —— su 不可用，或授权弹窗被拒",
+                subtitle = com.skyfire.piano.i18n.I18n.tr(
+                    if (state.rootOk) "${state.rootImpl} · 可走 evdev 直写触摸屏（毫秒级、真多指）"
+                    else "${state.rootImpl} · 没有 root —— su 不可用，或授权弹窗被拒"
+                ),
                 trailing = { StatusPill(if (state.rootOk) "已授权" else "未授权", state.rootOk) },
             )
             DividerLine()

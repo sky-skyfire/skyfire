@@ -78,12 +78,11 @@ object CloudPluginCheck {
         }
 
         if (plugin.indexPageParam.isBlank() &&
-            (plugin.indexPages > 1 || plugin.indexLimitParam.isNotBlank() ||
-                plugin.indexTotalField.isNotBlank() || plugin.indexHasMoreField.isNotBlank())
+            (plugin.indexPages > 1 || plugin.indexLimitParam.isNotBlank())
         ) {
             warn(
                 "分页未启用",
-                "声明了分页相关字段，但 indexPageParam 为空；服务端不会收到页码。需要翻页请设置 indexPageParam",
+                "indexPages/indexLimitParam 已声明，但 indexPageParam 为空；服务端不会收到页码。需要翻页请设置 indexPageParam",
             )
         }
         if (plugin.indexPageParam.isNotBlank() && plugin.indexPageSize <= 0) {
@@ -140,9 +139,9 @@ object CloudPluginCheck {
         if (plugin.authTemplate.isBlank() && plugin.indexAuthTemplate.isBlank() &&
             plugin.songAuthTemplate.isBlank() && plugin.searchAuthTemplate.isBlank() &&
             plugin.favoritesAuthTemplate.isBlank() && plugin.indexVersionAuthTemplate.isBlank() &&
-            plugin.key.isNotBlank()
+            plugin.key.isNotBlank() && !usesKey(plugin)
         ) {
-            warn("密钥未使用", "设置了 key，但所有签名模板都为空；{key} 不会参与请求")
+            warn("密钥未使用", "设置了 key，但签名模板、请求头、参数和 body 都没有用到 {key}")
         }
         if (plugin.authAlgorithm == "hmac-sha256" && plugin.key.isBlank()) {
             warn("HMAC 密钥", "authAlgorithm=hmac-sha256，但 key 为空")
@@ -187,6 +186,32 @@ object CloudPluginCheck {
         if (isEmpty()) {
             ok("静态配置", "未发现字段冲突")
         }
+    }
+
+    /**
+     * key 是否真的会进入某个请求。规范里 headers / params / body / 路径 / 签名模板
+     * 都支持 `{key}` 占位符，所以不能只看 authTemplate；否则「X-Api-Key: {key}」
+     * 这种最普通的静态密钥插件会被误报成「密钥未使用」。
+     */
+    private fun usesKey(plugin: CloudPlugin): Boolean {
+        val texts = buildList {
+            add(plugin.indexPath); add(plugin.songPath); add(plugin.searchPath)
+            add(plugin.indexBody); add(plugin.songBody)
+            add(plugin.searchBody); add(plugin.favoritesBody)
+            add(plugin.authTemplate)
+            add(plugin.indexAuthTemplate); add(plugin.songAuthTemplate)
+            add(plugin.searchAuthTemplate); add(plugin.favoritesAuthTemplate)
+            add(plugin.indexVersionAuthTemplate)
+            addAll(plugin.headers.values)
+            addAll(plugin.indexHeaders.values); addAll(plugin.songHeaders.values)
+            addAll(plugin.searchHeaders.values); addAll(plugin.favoritesHeaders.values)
+            addAll(plugin.indexVersionHeaders.values)
+            addAll(plugin.extraParams.values)
+            addAll(plugin.indexParams.values); addAll(plugin.songParams.values)
+            addAll(plugin.searchParams.values); addAll(plugin.favoritesParams.values)
+            addAll(plugin.indexVersionParams.values)
+        }
+        return texts.any { it.contains("{key}") }
     }
 
     /** 联网自检；所有异常都转成报告项，不向 UI 抛。 */
