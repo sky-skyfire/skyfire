@@ -210,6 +210,7 @@ fun SettingsTab(
     var volDown by remember { mutableStateOf(prefs.volumeDownAction) }
     var pressFloor by remember { mutableIntStateOf(prefs.pressFloorMs) }
     var absTimeline by remember { mutableStateOf(prefs.absoluteTimeline) }
+    var leaveGameAction by remember { mutableStateOf(prefs.leaveGameAction) }
     var voiceMode by remember { mutableStateOf(prefs.voiceMode) }
     var outOfRange by remember { mutableStateOf(prefs.outOfRangeMode) }
     var overlayAlpha by remember { mutableIntStateOf(prefs.overlayAlpha) }
@@ -483,6 +484,25 @@ fun SettingsTab(
                         else -> com.skyfire.piano.core.sheet.OutOfRangeMode.FOLD
                     }
                     prefs.outOfRangeMode = outOfRange
+                },
+            )
+            DividerLine()
+            OptionPreference(
+                title = "离开游戏",
+                subtitle = "切出游戏后自动暂停、停止，或不做；停止后回游戏不会自动继续",
+                options = listOf("暂停（可继续）", "停止", "不做"),
+                selectedIndex = when (leaveGameAction) {
+                    "stop" -> 1
+                    "off" -> 2
+                    else -> 0
+                },
+                onSelect = { i ->
+                    leaveGameAction = when (i) {
+                        1 -> "stop"
+                        2 -> "off"
+                        else -> "pause"
+                    }
+                    prefs.leaveGameAction = leaveGameAction
                 },
             )
             DividerLine()
@@ -994,19 +1014,21 @@ fun SettingsTab(
         SeparatedGroupCard {
             SettingRow(
                 title = "Shizuku",
-                subtitle = com.skyfire.piano.i18n.I18n.tr(
-                    if (state.shizukuOk) "${state.shizukuImpl} · 走 InputManager 注入"
-                    else "${state.shizukuImpl} · 未授权 —— 到 Shizuku / Stellr 里给本应用授权"
-                ),
+                subtitle = if (state.shizukuOk) {
+                    com.skyfire.piano.i18n.I18n.tr("${state.shizukuImpl} · 走 InputManager 注入")
+                } else {
+                    com.skyfire.piano.i18n.I18n.tr("未授权 —— 到 Shizuku / Stellr 里给本应用授权")
+                },
                 trailing = { StatusPill(if (state.shizukuOk) "已授权" else "未授权", state.shizukuOk) },
             )
             DividerLine()
             SettingRow(
                 title = "root",
-                subtitle = com.skyfire.piano.i18n.I18n.tr(
-                    if (state.rootOk) "${state.rootImpl} · 可走 evdev 直写触摸屏（毫秒级、真多指）"
-                    else "${state.rootImpl} · 没有 root —— su 不可用，或授权弹窗被拒"
-                ),
+                subtitle = if (state.rootOk) {
+                    com.skyfire.piano.i18n.I18n.tr("${state.rootImpl} · 可走 evdev 直写触摸屏")
+                } else {
+                    com.skyfire.piano.i18n.I18n.tr("未授权 —— su 不可用或授权弹窗被拒")
+                },
                 trailing = { StatusPill(if (state.rootOk) "已授权" else "未授权", state.rootOk) },
             )
             DividerLine()

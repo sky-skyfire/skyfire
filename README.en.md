@@ -9,12 +9,12 @@ Download the APK from [Releases](https://github.com/sky-skyfire/skyfire/releases
 ## Features
 
 - **Local sheet library**: scans `Sky音乐/曲库/` for `.txt`, `.json`, ABC text sheets, grid sheets and zip collections. Detects UTF-8 / UTF-16 / GB18030, with search, favorites and Chinese-first sorting.
-- **Playback and overlay**: injects touches along the absolute timeline and merges simultaneous notes into one gesture. Supports start, pause, resume, stop, seeking, speed and sustain. A sheet picker and a playback controller are available from the overlay.
+- **Playback and overlay**: injects touches along the absolute timeline and merges simultaneous notes into one gesture. Supports start, pause, resume, stop, seeking, speed and sustain. A sheet picker and a playback controller are available from the overlay; leaving the game can pause, stop or do nothing, and paused playback resumes when you return.
 - **Score preview**: grid, piano-roll, staff and numbered-notation views. The staff view is a grand staff with treble and bass staves; numbered notation supports two voices and spreads simultaneous numbers horizontally. The score scrolls vertically, follows the current measure during playback, and can jump back to the current beat when paused.
 - **Keys and volume buttons**: built-in 14 / 15 / 21-key presets, plus custom 1–32 key layouts in touch mode. Volume up/down can be mapped to pause, resume, show/hide the overlay, speed changes and more, using automatic, accessibility, Root or Shizuku backends.
-- **Backend status**: Settings → Injection shows the active Shizuku implementation (Shizuku / Stellr, with version, uid and SELinux context) and root implementation (KernelSU / Magisk / APatch). Root is preferred when available to avoid repeated Shizuku permission requests.
+- **Backend status**: Settings → Injection shows the active Shizuku implementation (Shizuku / Stellr) or root implementation (KernelSU / Magisk / APatch). Root is preferred when available to avoid repeated Shizuku permission requests.
 - **Import, localization and themes**: import sheets or plugin zips from a file manager or chat app; Simplified Chinese and English are built in; COUI and Miuix themes support light/dark mode, font scaling, backgrounds and theme colors.
-- **Foreground service and mis-touch protection**: keeps playback alive, pauses when leaving the game and resumes when returning, while ignoring system windows and the app's own overlay changes.
+- **Foreground service and mis-touch protection**: keeps playback alive, can pause, stop or do nothing when leaving the game (paused playback resumes on return), and ignores system windows and the app's own overlay changes. The overlay picker switches between local and cloud libraries with a horizontal swipe.
 
 ## Plugins
 

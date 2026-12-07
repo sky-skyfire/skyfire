@@ -117,20 +117,19 @@ class MainActivity : ComponentActivity() {
                     state.refreshBad()
                 }
             }
-            // 自己的界面在前台时不需要悬浮面板挡着，播放照常继续
-            if (Playback.state.value.title.isNotBlank()) OverlayService.hidePanelOnly(this)
-        }
-    }
-
-    override fun onPause() {
-        super.onPause()
-        if (::state.isInitialized && Playback.state.value.title.isNotBlank()) {
-            OverlayService.showPanelOnly(this)
+            // 自己的界面在前台时不需要悬浮面板挡着；只要服务还在，播放/选谱都继续
+            if (OverlayService.instance != null) OverlayService.hidePanelOnly(this)
         }
     }
 
     override fun onStop() {
         super.onStop()
+        // 离开 App 时恢复最小悬浮窗；面板展开留给用户自己点小球
+        if (!isFinishing && !isChangingConfigurations && ::state.isInitialized &&
+            OverlayService.instance != null
+        ) {
+            OverlayService.showBubbleOnly(this)
+        }
         // 升级后组件状态可能被重置；退到后台时补一次，避免在前台动 alias 被杀
         runCatching {
             val prefs = com.skyfire.piano.data.Prefs.get(this)

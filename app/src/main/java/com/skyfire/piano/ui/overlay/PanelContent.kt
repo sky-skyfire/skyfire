@@ -3,6 +3,7 @@ package com.skyfire.piano.ui.overlay
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -185,6 +186,9 @@ fun PanelContent(
                     title = if (cloudOn) {
                         cloudPlugins.firstOrNull { it.id == cloudPluginId }?.name ?: "云曲库"
                     } else "选谱",
+                    favoriteCount = if (cloudOn) cloudFavorites.size else localFavoriteCount,
+                    favoritesOnly = onlyFavorites,
+                    onToggleFavorites = { onlyFavorites = !onlyFavorites },
                     onDrag = onDrag,
                     onCollapse = {
                         onFocusChange(false)
@@ -203,50 +207,75 @@ fun PanelContent(
                 Spacer(Modifier.height(8.dp))
                 FilterChips(
                     total = songs.size,
-                    favorites = localFavoriteCount,
-                    cloudFavorites = cloudFavorites.size,
-                    onlyFavorites = onlyFavorites,
                     cloudEnabled = cloudEnabled,
                     cloudPlugins = cloudPlugins,
                     cloudPluginId = cloudPluginId,
                     cloudMode = cloudOn,
-                    onToggle = { onlyFavorites = it },
                     onSelectCloud = onSelectCloud,
                     onLocal = onLocalCloud,
                 )
                 Spacer(Modifier.height(6.dp))
-                if (!cloudOn) {
-                    SongList(
-                        modifier = Modifier.weight(1f, fill = false),
-                        listMaxH = listMaxH,
-                        songs = localSongs,
-                        loading = loadingSongs,
-                        currentPath = state.sheetPath,
-                        onlyFavorites = onlyFavorites,
-                        onPick = {
-                            onFocusChange(false)
-                            onPick(it)
-                            onLevelChange(1)
-                        },
-                    )
-                } else {
-                    CloudSongList(
-                        modifier = Modifier.weight(1f, fill = false),
-                        listMaxH = listMaxH,
-                        songs = shownCloud,
-                        loading = cloudLoading || cloudSearching,
-                        error = cloudSearchError ?: cloudError,
-                        busy = cloudBusy,
-                        pluginName = cloudPlugins.firstOrNull { it.id == cloudPluginId }?.name,
-                        favorites = cloudFavorites,
-                        remoteFavorites = cloudRemoteFavorites,
-                        onlyFavorites = onlyFavorites,
-                        onFavorite = onToggleCloudFavorite,
-                        onPick = {
-                            onFocusChange(false)
-                            onPickCloud(it)
-                        },
-                    )
+                val cloudAvailable = cloudEnabled && cloudPlugins.isNotEmpty()
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .pointerInput(cloudOn, cloudAvailable, cloudPluginId, cloudPlugins) {
+                            var totalX = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { totalX = 0f },
+                                onHorizontalDrag = { change, dragAmount ->
+                                    change.consume()
+                                    totalX += dragAmount
+                                },
+                                onDragCancel = { totalX = 0f },
+                                onDragEnd = {
+                                    val threshold = 48.dp.toPx()
+                                    if (totalX <= -threshold && !cloudOn && cloudAvailable) {
+                                        val plugin = cloudPlugins.firstOrNull { it.id == cloudPluginId }
+                                            ?: cloudPlugins.firstOrNull()
+                                        if (plugin != null) onSelectCloud(plugin)
+                                    } else if (totalX >= threshold && cloudOn) {
+                                        onLocalCloud()
+                                    }
+                                    totalX = 0f
+                                },
+                            )
+                        }
+                ) {
+                    if (!cloudOn) {
+                        SongList(
+                            modifier = Modifier.fillMaxWidth(),
+                            listMaxH = listMaxH,
+                            songs = localSongs,
+                            loading = loadingSongs,
+                            currentPath = state.sheetPath,
+                            onlyFavorites = onlyFavorites,
+                            onPick = {
+                                onFocusChange(false)
+                                onPick(it)
+                                onLevelChange(1)
+                            },
+                        )
+                    } else {
+                        CloudSongList(
+                            modifier = Modifier.fillMaxWidth(),
+                            listMaxH = listMaxH,
+                            songs = shownCloud,
+                            loading = cloudLoading || cloudSearching,
+                            error = cloudSearchError ?: cloudError,
+                            busy = cloudBusy,
+                            pluginName = cloudPlugins.firstOrNull { it.id == cloudPluginId }?.name,
+                            favorites = cloudFavorites,
+                            remoteFavorites = cloudRemoteFavorites,
+                            onlyFavorites = onlyFavorites,
+                            onFavorite = onToggleCloudFavorite,
+                            onPick = {
+                                onFocusChange(false)
+                                onPickCloud(it)
+                            },
+                        )
+                    }
                 }
                 Spacer(Modifier.height(8.dp))
                 if (cloudOn) {
@@ -334,6 +363,9 @@ private fun queryMatcher(song: SongInfo): Boolean {
 private fun LibraryHeader(
     count: Int,
     title: String = "选谱",
+    favoriteCount: Int,
+    favoritesOnly: Boolean,
+    onToggleFavorites: () -> Unit,
     onDrag: (Float, Float) -> Unit,
     onCollapse: () -> Unit,
     onClose: () -> Unit,
@@ -352,6 +384,8 @@ private fun LibraryHeader(
             fontSize = 15.sp,
             fontWeight = FontWeight.SemiBold,
             color = colors.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.width(6.dp))
         Text(
@@ -359,6 +393,8 @@ private fun LibraryHeader(
             fontSize = 11.sp,
             color = colors.onSurfaceVariantSummary,
         )
+        Spacer(Modifier.width(5.dp))
+        FilterChip("收藏 $favoriteCount", favoritesOnly, onToggleFavorites)
         Spacer(Modifier.weight(1f))
         RoundIcon(onClick = onCollapse) { Glyphs.ChevronDown(colors.onSurfaceSecondary) }
         RoundIcon(onClick = onClose) { Glyphs.Close(colors.onSurfaceSecondary) }
@@ -406,14 +442,10 @@ private fun SearchRow(
 @Composable
 private fun FilterChips(
     total: Int,
-    favorites: Int,
-    cloudFavorites: Int,
-    onlyFavorites: Boolean,
     cloudEnabled: Boolean,
     cloudPlugins: List<CloudPlugin>,
     cloudPluginId: String?,
     cloudMode: Boolean,
-    onToggle: (Boolean) -> Unit,
     onSelectCloud: (CloudPlugin) -> Unit,
     onLocal: () -> Unit,
 ) {
@@ -422,36 +454,33 @@ private fun FilterChips(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 本地/收藏常驻，插件分类单独横向滚动，避免收藏被插件挤走
-        if (cloudMode) {
-            // 进云端也要保留收藏入口：点击在线曲谱后，用户还能一键回收藏列表。
-            FilterChip("本地 $total", false) {
-                onToggle(false)
-                onLocal()
-            }
-            FilterChip("收藏 $cloudFavorites", onlyFavorites) { onToggle(!onlyFavorites) }
-        } else {
-            FilterChip("全部 $total", !onlyFavorites) { onToggle(false) }
-            FilterChip("收藏 $favorites", onlyFavorites) { onToggle(true) }
-        }
+        // 收藏已经移到标题行；这里只负责本地/云端曲库切换。
+        FilterChip("本地 $total", !cloudMode) { onLocal() }
         if (cloudEnabled && cloudPlugins.isNotEmpty()) {
-            val listState = rememberLazyListState()
-            androidx.compose.foundation.lazy.LazyRow(
-                state = listState,
-                modifier = Modifier
-                    .weight(1f)
-                    .edgeFade(listState.canScrollBackward, listState.canScrollForward, MiuixTheme.colorScheme.surface),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                items(cloudPlugins.size, key = { it }) { i ->
-                    val plugin = cloudPlugins[i]
-                    FilterChip(
-                        cloudChipLabel(plugin.name),
-                        cloudMode && plugin.id == cloudPluginId,
-                    ) {
-                        onToggle(false)
-                        onSelectCloud(plugin)
+            if (cloudPlugins.size == 1) {
+                val plugin = cloudPlugins.first()
+                FilterChip(
+                    cloudChipLabel(plugin.name),
+                    cloudMode && plugin.id == cloudPluginId,
+                ) { onSelectCloud(plugin) }
+            } else {
+                val listState = rememberLazyListState()
+                androidx.compose.foundation.lazy.LazyRow(
+                    state = listState,
+                    modifier = Modifier
+                        .weight(1f)
+                        .edgeFade(listState.canScrollBackward, listState.canScrollForward, MiuixTheme.colorScheme.surface),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    items(cloudPlugins.size, key = { it }) { i ->
+                        val plugin = cloudPlugins[i]
+                        FilterChip(
+                            cloudChipLabel(plugin.name),
+                            cloudMode && plugin.id == cloudPluginId,
+                        ) {
+                            onSelectCloud(plugin)
+                        }
                     }
                 }
             }

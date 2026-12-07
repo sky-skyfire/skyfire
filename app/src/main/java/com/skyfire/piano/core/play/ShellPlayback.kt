@@ -113,6 +113,7 @@ object ShellPlayback {
                     activeGamepadProfileSig = gpSig
                     lastError = null
                     Playback.bindShell(e)
+                    LeaveGameWatcher.start(app)
                     Logx.log("注入", "shell backend ready: ${s.detail}")
                 } else {
                     // 先记原因再收尾：shutdown() 会把 detail 改成「已停止」
@@ -148,6 +149,7 @@ object ShellPlayback {
     /** 关掉后端（用户关开关 / 退出时） */
     @Synchronized
     fun shutdown() {
+        LeaveGameWatcher.stop()
         val e = engine
         val s = sink
         engine = null

@@ -475,6 +475,15 @@
   "已授权：uid 2000，走 InputManager 注入": "Authorized: uid 2000, injecting via InputManager",
   "已授权：可走 evdev 直写触摸屏（毫秒级、真多指）": "Authorized: can write directly to the touchscreen via evdev (millisecond-level, true multi-touch)",
   "走 InputManager 注入": "Injecting via InputManager",
+  "可走 evdev 直写触摸屏": "Can write directly to the touchscreen via evdev",
+  "未授权 —— su 不可用或授权弹窗被拒": "Not authorized — su unavailable, or permission prompt denied",
+  "离开游戏": "Leave game",
+  "切出游戏后自动暂停、停止，或不做；停止后回游戏不会自动继续": "After leaving the game: pause, stop, or do nothing; a stopped song will not resume automatically",
+  "暂停（可继续）": "Pause (can resume)",
+  "停止": "Stop",
+  "不做": "Do nothing",
+  "离开游戏，已停止": "Left the game, stopped",
+  "回到游戏，继续": "Back in game, resumed",
   "可走 evdev 直写触摸屏（毫秒级、真多指）": "Can write directly to the touchscreen via evdev (millisecond-level, true multi-touch)",
   "未授权 —— 到 Shizuku / Stellr 里给本应用授权": "Not authorized — authorize this app in Shizuku / Stellr",
   "已收藏": "Added to Favorites",
@@ -3068,6 +3077,10 @@
   {
    "zh": "<<1>> · 可走 evdev 直写触摸屏（毫秒级、真多指）",
    "text": "<<1>> · Can write directly to the touchscreen via evdev (millisecond-level, true multi-touch)"
+  },
+  {
+   "zh": "<<1>> · 可走 evdev 直写触摸屏",
+   "text": "<<1>> · Can write directly to the touchscreen via evdev"
   },
   {
    "zh": "<<1>> · 未授权 —— 到 Shizuku / Stellr 里给本应用授权",

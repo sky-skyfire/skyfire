@@ -608,8 +608,8 @@ class MainState(val ctx: Context) {
     fun refreshBackends() {
         shizukuOk = com.skyfire.piano.shizuku.ShellAccess.shizukuReady()
         rootOk = com.skyfire.piano.shizuku.ShellAccess.rootReady()
-        shizukuImpl = com.skyfire.piano.shizuku.ShellAccess.describeShizuku(ctx, rootOk)
-        rootImpl = com.skyfire.piano.shizuku.ShellAccess.describeRoot(ctx, rootOk)
+        shizukuImpl = com.skyfire.piano.shizuku.ShellAccess.describeShizuku(rootOk)
+        rootImpl = com.skyfire.piano.shizuku.ShellAccess.describeRoot(rootOk)
         shellBackend = when {
             com.skyfire.piano.shizuku.ShellAccess.hasShizukuPermission() -> "Shizuku"
             rootOk -> "root"

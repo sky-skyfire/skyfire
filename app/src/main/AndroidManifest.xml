@@ -21,19 +21,6 @@
 
     <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
 
-    <!-- 设置页显示当前 Shizuku / root 实现；只查询这几个已知管理器包 -->
-    <queries>
-        <package android:name="moe.shizuku.privileged.api" />
-        <package android:name="roro.stellar.manager" />
-        <package android:name="com.rosan.dhizuku" />
-        <package android:name="com.rosan.sui" />
-        <package android:name="me.weishu.kernelsu" />
-        <package android:name="com.bvlansu.shell" />
-        <package android:name="com.topjohnwu.magisk" />
-        <package android:name="me.bmax.apatch" />
-        <package android:name="eu.chainfire.supersu" />
-    </queries>
-
     <application
         android:largeHeap="true"
         android:enableOnBackInvokedCallback="true"

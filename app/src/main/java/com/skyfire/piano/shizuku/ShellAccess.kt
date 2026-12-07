@@ -1,6 +1,5 @@
 package com.skyfire.piano.shizuku
 
-import android.content.Context
 import android.content.pm.PackageManager
 import com.skyfire.piano.core.A11yToggle
 import rikka.shizuku.Shizuku
@@ -104,59 +103,16 @@ object ShellAccess {
 
     fun rootReady(): Boolean = rootAvailable()
 
-    private val SHIZUKU_MANAGERS = listOf(
-        "moe.shizuku.privileged.api" to "Shizuku",
-        "roro.stellar.manager" to "Stellr",
-        "com.rosan.dhizuku" to "Dhizuku",
-        "com.rosan.sui" to "Sui",
-    )
-
-    private val ROOT_MANAGERS = listOf(
-        "me.weishu.kernelsu" to "KernelSU",
-        "com.bvlansu.shell" to "KernelSU（BVL 管理器）",
-        "com.topjohnwu.magisk" to "Magisk",
-        "me.bmax.apatch" to "APatch",
-        "eu.chainfire.supersu" to "SuperSU",
-    )
-
-    private fun installed(ctx: Context, pkg: String): Boolean = runCatching {
-        ctx.packageManager.getPackageInfo(pkg, 0) != null
-    }.getOrDefault(false)
-
-    private fun installedNames(ctx: Context, table: List<Pair<String, String>>): List<String> =
-        table.filter { installed(ctx, it.first) }.map { it.second }
-
     /**
      * 当前连到的是哪套 Shizuku 实现。
      *
-     * 优先看正在运行的 server 进程名（stellar_server / shizuku_server）；
-     * 没有 shell 后端时，再看已安装的管理器包名。Stellr 的 attach 回复版本
-     * 也伪装成 13，所以不能只靠 getVersion() 区分。
+     * 只看正在运行的 server 进程名（stellar_server / shizuku_server）；
+     * 不查管理器包名，避免把「装了哪个包」当成「当前用哪个实现」。
      */
-    fun describeShizuku(ctx: Context, rootOk: Boolean = false): String {
-        val alive = isShizukuAlive()
-        val managers = installedNames(ctx, SHIZUKU_MANAGERS)
-        if (!alive) return "未连接"
+    fun describeShizuku(rootOk: Boolean = false): String {
+        if (!isShizukuAlive()) return "未连接"
         val active = if (rootOk || hasShizukuPermission()) activeShizukuProcess() else null
-        val version = runCatching { Shizuku.getVersion() }.getOrDefault(-1)
-        val patch = runCatching { Shizuku.getServerPatchVersion() }.getOrDefault(-1)
-        val uid = runCatching { Shizuku.getUid() }.getOrDefault(-1)
-        val se = runCatching { Shizuku.getSELinuxContext() }.getOrNull()
-        val name = when {
-            !active.isNullOrBlank() -> active
-            version >= 100 -> "Stellr"
-            managers.contains("Shizuku") -> "Shizuku"
-            managers.size == 1 -> managers[0]
-            managers.isNotEmpty() -> managers.joinToString(" / ")
-            else -> "未知实现"
-        }
-        return buildString {
-            append(name)
-            if (version > 0) append(" · v").append(version)
-            if (patch >= 0) append(" · patch ").append(patch)
-            if (uid >= 0) append(" · uid ").append(uid)
-            if (!se.isNullOrBlank()) append(" · ").append(se)
-        }
+        return active ?: "Shizuku"
     }
 
     /** 用 shell/root 看活跃的 server 进程名；两个都看不到就返回 null。 */
@@ -171,36 +127,23 @@ object ShellAccess {
     }.getOrNull()
 
     /**
-     * 当前 root 是哪套实现：优先看 /data/adb 标记目录，其次看管理器包名，
-     * 最后回退到 su 路径。调用方应在 IO 线程执行（会 spawn su）。
+     * 当前 root 是哪套实现：只看 /data/adb 标记目录，不查管理器包名。
+     * 调用方应在 IO 线程执行（会 spawn su）。
      */
-    fun describeRoot(ctx: Context, ready: Boolean = rootAvailable()): String {
-        val managers = installedNames(ctx, ROOT_MANAGERS)
-        if (!ready) {
-            return if (managers.isEmpty()) "未检测到"
-            else managers.joinToString(" / ")
-        }
+    fun describeRoot(ready: Boolean = rootAvailable()): String {
+        if (!ready) return "未授权"
         val raw = runCatching {
             execRoot(
                 "[ -d /data/adb/ksu ] && echo KernelSU; " +
                     "[ -d /data/adb/magisk ] && echo Magisk; " +
-                    "[ -d /data/adb/ap ] && echo APatch; " +
-                    "command -v su 2>/dev/null || which su 2>/dev/null",
+                    "[ -d /data/adb/ap ] && echo APatch",
                 timeoutMs = 4000L,
             )
         }.getOrDefault("")
-        val lines = raw.lineSequence().map { it.trim() }.filter { it.isNotEmpty() }.toList()
-        val dirs = lines.filter { it == "KernelSU" || it == "Magisk" || it == "APatch" }
-        val suPath = lines.firstOrNull { it.startsWith("/") }
-        val name = when {
-            dirs.isNotEmpty() -> dirs.joinToString(" / ")
-            managers.isNotEmpty() -> managers.joinToString(" / ")
-            else -> "su（未知实现）"
-        }
-        return buildString {
-            append(name)
-            if (suPath != null) append(" · ").append(suPath)
-        }
+        val dirs = raw.lineSequence().map { it.trim() }
+            .filter { it == "KernelSU" || it == "Magisk" || it == "APatch" }
+            .distinct().toList()
+        return if (dirs.isEmpty()) "root" else dirs.joinToString(" / ")
     }
 
     fun backend(): String = when {

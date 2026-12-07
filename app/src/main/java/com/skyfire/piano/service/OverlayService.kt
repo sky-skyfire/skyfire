@@ -173,7 +173,12 @@ class OverlayService : Service() {
             }
             ACTION_SHOW_PANEL -> {
                 PianoService.suppressLeavePause()
-                if (Playback.state.value.title.isNotBlank()) showPanel()
+                showPanel()
+            }
+            ACTION_SHOW_BUBBLE -> {
+                PianoService.suppressLeavePause()
+                if (calibrating) return START_NOT_STICKY
+                if (panel != null) collapse() else showBubble()
             }
             ACTION_CALIBRATE -> {
                 val rows = KeyRows.byName(intent.getStringExtra(EXTRA_ROWS)) ?: prefs.keyRows
@@ -1357,6 +1362,7 @@ class OverlayService : Service() {
 
         const val ACTION_SHOW = "com.skyfire.piano.SHOW_PANEL"
         const val ACTION_SHOW_PANEL = "com.skyfire.piano.SHOW_PANEL_ONLY"
+        const val ACTION_SHOW_BUBBLE = "com.skyfire.piano.SHOW_BUBBLE_ONLY"
         const val ACTION_HIDE_PANEL = "com.skyfire.piano.HIDE_PANEL_ONLY"
         const val ACTION_HIDE = "com.skyfire.piano.HIDE_PANEL"
         const val ACTION_CALIBRATE = "com.skyfire.piano.CALIBRATE"
@@ -1384,6 +1390,11 @@ class OverlayService : Service() {
 
         fun showPanelOnly(ctx: Context) {
             start(ctx, Intent(ctx, OverlayService::class.java).setAction(ACTION_SHOW_PANEL))
+        }
+
+        /** 离开 App 时只恢复最小悬浮窗，不展开控制面板。 */
+        fun showBubbleOnly(ctx: Context) {
+            start(ctx, Intent(ctx, OverlayService::class.java).setAction(ACTION_SHOW_BUBBLE))
         }
 
         fun calibrate(

@@ -98,6 +98,11 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         get() = sp.getBoolean(K_ANTI_MISTOUCH, true)
         set(v) = sp.edit().putBoolean(K_ANTI_MISTOUCH, v).apply()
 
+    /** 离开游戏时：pause=暂停可继续 / stop=停止 / off=不处理。 */
+    var leaveGameAction: String
+        get() = sp.getString(K_LEAVE_GAME_ACTION, "pause") ?: "pause"
+        set(v) = sp.edit().putString(K_LEAVE_GAME_ACTION, v).apply()
+
     var volumeKey: Boolean
         get() = sp.getBoolean(K_VOLUME_KEY, false)
         set(v) = sp.edit().putBoolean(K_VOLUME_KEY, v).apply()
@@ -615,6 +620,7 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         private const val K_OUT_OF_RANGE = "out_of_range_mode"
         private const val K_OVERLAY_ALPHA = "overlay_alpha"
         private const val K_ANTI_MISTOUCH = "anti_mistouch"
+        private const val K_LEAVE_GAME_ACTION = "leave_game_action"
         private const val K_VOLUME_KEY = "volume_key"
         private const val K_VOL_UP_ACTION = "volume_up_action"
         private const val K_VOL_DOWN_ACTION = "volume_down_action"
