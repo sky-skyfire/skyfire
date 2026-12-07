@@ -307,7 +307,7 @@ object CloudPluginCheck {
         if (plugin.favoritesSync.isNotBlank()) {
             val mode = when (plugin.favoritesSync.lowercase()) {
                 "list" -> "写回模式：收藏列表"
-                else -> "写回模式：新加收藏"
+                else -> "写回模式：新加收藏（取消同步列表）"
             }
             add(Level.INFO, "收藏接口已启用", mode)
         }

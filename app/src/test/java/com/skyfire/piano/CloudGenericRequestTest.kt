@@ -229,15 +229,24 @@ class CloudGenericRequestTest {
     }
 
     @Test
-    fun `收藏新增只发新加项，取消不发送`() {
+    fun `收藏新增只发新加项，取消时发完整列表`() {
         val api = api(plugin().copy(favoritesSync = "add"))
         assertTrue(api.canSyncFavorites)
         assertTrue(api.syncFavorites("Foo #abc123", true, setOf("Foo #abc123")))
-        val req = captured.last { it.path == "/favorites" && it.method == "POST" }
-        assertEquals("""{"add":"abc123"}""", req.body)
-        val before = captured.size
-        assertFalse(api.syncFavorites("Foo #abc123", false, setOf("Foo #abc123")))
-        assertEquals(before, captured.size)
+        val addReq = captured.last { it.path == "/favorites" && it.method == "POST" }
+        assertEquals("""{"add":"abc123"}""", addReq.body)
+        assertTrue(api.syncFavorites("Foo #abc123", false, setOf("Foo #abc123")))
+        val removeReq = captured.last { it.path == "/favorites" && it.method == "PUT" }
+        assertEquals("""{"items":["abc123"]}""", removeReq.body)
+    }
+
+    @Test
+    fun `手动上传完整收藏列表不受 add 模式限制`() {
+        val api = api(plugin().copy(favoritesSync = "add"))
+        assertTrue(api.syncFavoritesList(setOf("Foo #abc123", "Bar #42")))
+        val req = captured.last { it.path == "/favorites" && it.method == "PUT" }
+        assertEquals("""{"items":["42","abc123"]}""", req.body)
+        assertEquals("application/json", req.headers["content-type"])
     }
 
     @Test

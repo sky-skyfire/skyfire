@@ -32,6 +32,9 @@ object LeaveGameWatcher {
     private var inGame = false
     private var pausedByLeave = false
     private var misses = 0
+    private var learnPkg: String? = null
+    private var learnHits = 0
+    private var targetPkg: String? = null
 
     @Synchronized
     fun start(ctx: Context) {
@@ -55,17 +58,26 @@ object LeaveGameWatcher {
         inGame = false
         pausedByLeave = false
         misses = 0
+        learnPkg = null
+        learnHits = 0
+        targetPkg = null
     }
 
     private fun tick(h: Handler) {
         val ctx = appCtx ?: return
         val action = Prefs.get(ctx).leaveGameAction
+        val custom = Prefs.get(ctx).gamePackage
+        if (targetPkg == null && custom.isNotBlank()) targetPkg = custom
         val st = Playback.state.value
         val shouldWatch = action != "off" && (st.playing || st.paused)
         // 无障碍服务在线时它自己会处理窗口切换
-        if (shouldWatch && PianoService.instance == null) {
+        if (PianoService.instance == null && (st.playing || st.paused)) {
             val pkg = foregroundPackage()
-            if (pkg != null) handle(ctx, pkg, action)
+            if (pkg != null) {
+                // 只在播放时学习包名；leaveGameAction=off 也要能学习，供下次自动拉起游戏。
+                if (st.playing) learnGamePackage(ctx, pkg)
+                if (shouldWatch) handle(ctx, pkg, action)
+            }
         } else {
             misses = 0
         }
@@ -78,13 +90,63 @@ object LeaveGameWatcher {
         return parseForegroundPackage(r.output)
     }
 
+    /**
+     * 播放时前台是用户安装的应用，就把它记成游戏包名。
+     * 渠道服/改包名客户端通常没有 CATEGORY_GAME，因此不能只靠 [GameDetect.isGame]；
+     * 连续两帧都是同一个包名才落库，避免把启动器/瞬时弹窗学进去。
+     */
+    private fun learnGamePackage(ctx: Context, pkg: String) {
+        if (Prefs.get(ctx).gamePackage.isNotBlank()) {
+            learnPkg = null
+            learnHits = 0
+            return
+        }
+        if (!Playback.state.value.playing || !GameDetect.isCandidateGame(ctx, pkg)) {
+            learnPkg = null
+            learnHits = 0
+            return
+        }
+        if (pkg == learnPkg) {
+            learnHits++
+        } else {
+            learnPkg = pkg
+            learnHits = 1
+        }
+        if (learnHits < 2) return
+        Prefs.get(ctx).gamePackage = pkg
+        targetPkg = pkg
+        inGame = true
+        Logx.log("演奏", "learned game package: $pkg")
+        learnPkg = null
+        learnHits = 0
+    }
+
     private fun handle(ctx: Context, pkg: String, action: String) {
         val c = Playback.controller ?: return
-        if (GameDetect.isIgnored(ctx, pkg)) {
+        if (GameDetect.isIgnored(ctx, pkg) && (pkg != ctx.packageName || targetPkg == null)) {
             misses = 0
             return
         }
-        if (GameDetect.isGame(ctx, pkg)) {
+        if (GameDetect.isHome(ctx, pkg) && targetPkg == null) {
+            // 播放页点开始后、游戏还没切到前台时，桌面不是「离开」；目标包名还没定格。
+            misses = 0
+            return
+        }
+        val target = targetPkg
+        if (target == null) {
+            // 只要第一次看到的用户应用/已知游戏就是本次演奏的目标；没有目标前绝不暂停。
+            if (GameDetect.isCandidateGame(ctx, pkg) || GameDetect.isGame(ctx, pkg)) {
+                targetPkg = pkg
+                inGame = true
+                misses = 0
+                if (Prefs.get(ctx).gamePackage.isBlank()) {
+                    Prefs.get(ctx).gamePackage = pkg
+                    Logx.log("演奏", "learned game package: $pkg")
+                }
+            }
+            return
+        }
+        if (pkg == target) {
             misses = 0
             inGame = true
             if (pausedByLeave && action == "pause") {
@@ -95,15 +157,10 @@ object LeaveGameWatcher {
             }
             return
         }
-        // 分类未知的游戏：第一次看到的非忽略应用先当成游戏，避免刚启动就误暂停；
-        // 但桌面/启动器说明用户已经离开，直接进入离开计数。
-        if (!inGame) {
-            inGame = true
-            if (!GameDetect.isHome(ctx, pkg)) {
-                misses = 0
-                return
-            }
-        }
+        // 目标包名已在设置里指定但还没真正看到游戏（例如从播放页点开始、游戏
+        // 正在启动），这段时间不按离开处理；第一次看到目标后 inGame 才为真。
+        if (!inGame) return
+        // 已经从目标游戏切到别的包，连续两帧确认后执行离开动作。
         misses++
         if (misses < MISSES_TO_LEAVE) return
         misses = 0

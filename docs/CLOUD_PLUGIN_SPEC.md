@@ -188,13 +188,14 @@ filesDir/cloud_plugins/tls/<pluginId>/
 }
 ```
 
-- `favoritesSync: "add"`：只在新加收藏时请求，默认 `POST`，body 为 `{"add":{favoriteJson}}`；
+- `favoritesSync: "add"`：新加收藏时请求一条，默认 `POST`，body 为 `{"add":{favoriteJson}}`；取消收藏时改为发送一次完整列表（使用下面的 list 方法/body），让服务器能删掉该项；
 - `favoritesSync: "list"`：每次收藏变化（新增或取消）后发送完整列表，默认 `PUT`，body 为 `{"items":{favorites}}`；
+- 云曲库页面声明 `favoritesSync` 时会显示「上传收藏」按钮，点击后手动发送一次当前插件的完整收藏列表；不受 `add` / `list` 模式限制；
 - `favoritesSyncPath` 为空时复用 `favoritesPath`；
 - `{favorite}` 是去掉 `#id`/扩展名后的 token，`{favoriteJson}` 是 JSON 字符串，`{favorites}` 是 token 的 JSON 数组；
 - 写回请求复用 `favoritesHeaders` / `favoritesParams` / `favoritesAuthTemplate`；签名、超时、重试与读收藏一致；
-- 未声明 `favoritesSync` 的插件完全不会被写回；`add` 模式取消收藏不会发请求，需要同步取消请用 `list` 模式；
-- 写回失败只记日志，本地收藏仍然保留。
+- 未声明 `favoritesSync` 的插件完全不会被写回，也不会显示上传按钮；
+- 写回失败只记日志，本地收藏仍然保留；手动上传失败会提示错误。
 
 大曲库（1 万首以上）强烈建议声明 `indexVersionPath`。以 60,753 首的自建库为例，
 全量索引 gzip 后 1.14 MB，而版本响应只有 44 字节；热启动能省掉一次整库下载、
@@ -324,7 +325,7 @@ tls/client.p12
 | `indexVersionHeaders` / `indexVersionParams` | 否 | object | 版本请求单独的头 / query 参数 |
 | `indexVersionAuthTemplate` | 否 | string | 版本请求的签名模板；空时按 `authScope` 的 `version` / `all` 决定 |
 | `favoritesPath` | 否 | string | 云端收藏接口路径；声明后 App 会读取插件提供的收藏 |
-| `favoritesSync` | 否 | string | `add` = 新加收藏时写回一条；`list` = 收藏变化后写回完整列表；空 = 只留在本机 |
+| `favoritesSync` | 否 | string | `add` = 新加收藏时写回一条、取消时写回完整列表；`list` = 收藏变化后写回完整列表；空 = 只留在本机 |
 | `favoritesSyncPath` | 否 | string | 写回接口路径；空 = 复用 `favoritesPath` |
 | `favoritesSyncAddMethod` / `favoritesSyncListMethod` | 否 | string | 新加/完整列表的请求方法；默认 `POST` / `PUT` |
 | `favoritesSyncAddBody` / `favoritesSyncListBody` | 否 | string | 请求体模板；默认 `{"add":{favoriteJson}}` / `{"items":{favorites}}` |

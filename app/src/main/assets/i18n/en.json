@@ -482,6 +482,21 @@
   "暂停（可继续）": "Pause (can resume)",
   "停止": "Stop",
   "不做": "Do nothing",
+  "游戏应用": "Game app",
+  "自动识别国服 / 国际服 / 华为服和已知第三方包；播放时会记住前台应用，也可在这里手动选择": "Auto-detects the Chinese, international and Huawei builds plus known third-party packages; remembers the foreground app during playback, and you can pick one here",
+  "已选": "Selected",
+  "选择游戏": "Choose game",
+  "渠道服或改过包名的客户端会在播放时自动记住当前前台应用；也可以在这里手动选择。列表按「像 Sky」优先排序，选错可以在同页改回自动。": "Channel builds or renamed clients are remembered from the foreground app during playback; you can also pick one here. Likely Sky apps are listed first; switch back to auto on the same page.",
+  "国服 / 国际服 / 华为服和已知第三方包；清除手动选择": "Chinese, international and Huawei builds plus known third-party packages; clear manual selection",
+  "当前": "Current",
+  "已改为自动识别游戏": "Switched back to automatic game detection",
+  "没有读到可启动的应用；先安装游戏，或把游戏包名填进设置后再试。": "No launchable apps found. Install the game first, or enter its package name in settings and try again.",
+  "可能是 Sky": "Likely Sky",
+  " · 可能是 Sky": " · Likely Sky",
+  "光遇": "Sky",
+  "光·遇": "Sky",
+  "Sky光·遇": "Sky",
+  "Sky 光·遇": "Sky",
   "离开游戏，已停止": "Left the game, stopped",
   "回到游戏，继续": "Back in game, resumed",
   "可走 evdev 直写触摸屏（毫秒级、真多指）": "Can write directly to the touchscreen via evdev (millisecond-level, true multi-touch)",
@@ -644,6 +659,12 @@
   "收藏写回": "Favorite sync",
   "收藏接口已启用": "Cloud favorites interface enabled",
   "写回模式：新加收藏": "Write-back mode: new favorites",
+  "写回模式：新加收藏（取消同步列表）": "Write-back mode: new favorites (list sync on removal)",
+  "上传收藏": "Upload favorites",
+  "上传中…": "Uploading…",
+  "收藏列表已上传": "Favorite list uploaded",
+  "收藏接口未启用": "Favorites interface is not enabled",
+  "当前插件未启用收藏写回": "This plugin does not enable favorite write-back",
   "写回模式：收藏列表": "Write-back mode: full list",
   "已声明 favoritesSync，但没有 favoritesSyncPath 或 favoritesPath": "favoritesSync is declared, but neither favoritesSyncPath nor favoritesPath is set",
   "favoritesSyncAddMethod=GET，新加收藏的请求体不会发送": "favoritesSyncAddMethod=GET: the request body of a new favorite will not be sent",
@@ -1305,6 +1326,18 @@
   "回到当前播放拍": "Back to current beat"
  },
  "patterns": [
+  {
+   "zh": "游戏应用已设为 <<1>>",
+   "text": "Game app set to <<1>>"
+  },
+  {
+   "zh": "收藏列表上传失败（<<1>>）：<<2>>",
+   "text": "Failed to upload favorite list (<<1>>): <<2>>"
+  },
+  {
+   "zh": "收藏列表上传失败：<<1>>",
+   "text": "Failed to upload favorite list: <<1>>"
+  },
   {
    "zh": " · <<1>> 个采样",
    "text": " · <<1>> samples"

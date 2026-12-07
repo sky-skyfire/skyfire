@@ -42,6 +42,7 @@ class PianoService : AccessibilityService(), PianoController {
     private var pausedByLeave = false
     private var inGameSeen = false
     private var lastPackage: String? = null
+    private var targetPackage: String? = null
     private val main = Handler(Looper.getMainLooper())
     private var leaveCheck: Runnable? = null
     private var stateScope: CoroutineScope? = null
@@ -58,10 +59,11 @@ class PianoService : AccessibilityService(), PianoController {
         stateScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()).also { s ->
             s.launch {
                 Playback.state.collect { st ->
-                    // shell 后端开始播放时不一定有游戏窗口事件；只要开始播放就认为
-                    // 当前在前台，等切到别的应用/桌面时再判断离开。
+                    // shell 后端开始播放时不一定有游戏窗口事件；目标包名取用户
+                    // 手动选择/上次学习的包名，没有目标时等第一次前台事件再定格。
                     if (st.playing && !wasPlaying) {
-                        inGameSeen = true
+                        targetPackage = prefs.gamePackage.ifBlank { null }
+                        inGameSeen = false
                         lastPackage = null
                     }
                     wasPlaying = st.playing
@@ -101,6 +103,7 @@ class PianoService : AccessibilityService(), PianoController {
         stateScope?.cancel()
         stateScope = null
         instance = null
+        targetPackage = null
         Playback.unbind(this)
         engine?.shutdown()
         engine = null
@@ -112,7 +115,8 @@ class PianoService : AccessibilityService(), PianoController {
     // ---------------- 全部转发给引擎 ----------------
 
     override fun play(sheet: Sheet, layout: KeyLayout, fromMs: Long) {
-        inGameSeen = true
+        targetPackage = prefs.gamePackage.ifBlank { null }
+        inGameSeen = false
         lastPackage = null
         engine?.play(sheet, layout, fromMs)
     }
@@ -163,7 +167,9 @@ class PianoService : AccessibilityService(), PianoController {
         event ?: return
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        if (GameDetect.isIgnored(this, pkg)) {
+        // 目标已经定格后，回到 Skyfire 自己也算离开；目标还没定格时忽略自家窗口，
+        // 避免从播放页点开始、游戏还没启动的两秒内误停。
+        if (GameDetect.isIgnored(this, pkg) && (pkg != packageName || targetPackage == null)) {
             cancelLeaveCheck()
             return
         }
@@ -175,8 +181,8 @@ class PianoService : AccessibilityService(), PianoController {
         val playing = c.isPlaying() || Playback.state.value.playing
         if (prefs.leaveGameAction == "off" || !(playing || Playback.state.value.paused)) return
         val action = prefs.leaveGameAction
-        val isGame = GameDetect.isGame(this, pkg)
-        if (isGame) {
+        val target = targetPackage
+        if (target != null && pkg == target) {
             cancelLeaveCheck()
             inGameSeen = true
             if (pausedByLeave && action == "pause") {
@@ -184,22 +190,27 @@ class PianoService : AccessibilityService(), PianoController {
                 c.resume()
                 Logx.log("演奏", "back to game -> resume")
             }
-        } else {
-            // 第一次看到的未知游戏包：先记成游戏，不立刻暂停；后面切走才会触发
-            if (!inGameSeen) {
-                // 已经回到桌面（播放开始时没拿到游戏窗口事件）也算离开
-                if (GameDetect.isHome(this, pkg) && playing) {
-                    scheduleLeaveCheck()
-                } else {
-                    inGameSeen = true
+            return
+        }
+        if (target == null) {
+            // 第一次看到的用户安装游戏：定格为本场目标；没有目标前不暂停。
+            if (!GameDetect.isHome(this, pkg) &&
+                (GameDetect.isCandidateGame(this, pkg) || GameDetect.isGame(this, pkg, prefs.gamePackage))
+            ) {
+                targetPackage = pkg
+                inGameSeen = true
+                if (prefs.gamePackage.isBlank()) {
+                    prefs.gamePackage = pkg
+                    Logx.log("演奏", "learned game package: $pkg")
                 }
-                return
             }
-            if (playing) {
-                // 音量面板、系统设置、权限弹窗等瞬时窗口不算「离开游戏」。
-                // 真正的离开延迟 900ms 再确认，避免隐藏悬浮窗/按音量键时误暂停。
-                scheduleLeaveCheck()
-            }
+            return
+        }
+        if (!inGameSeen) return
+        if (playing) {
+            // 音量面板、系统设置、权限弹窗等瞬时窗口不算「离开游戏」。
+            // 真正的离开延迟 900ms 再确认，避免隐藏悬浮窗/按音量键时误暂停。
+            scheduleLeaveCheck()
         }
     }
 
@@ -210,7 +221,9 @@ class PianoService : AccessibilityService(), PianoController {
             val st = Playback.state.value
             if (!st.playing && !st.paused) return@Runnable
             val pkg = lastPackage ?: return@Runnable
-            if (GameDetect.isIgnored(this, pkg) || GameDetect.isGame(this, pkg)) return@Runnable
+            if (GameDetect.isIgnored(this, pkg) && pkg != packageName) return@Runnable
+            val target = targetPackage ?: return@Runnable
+            if (pkg == target) return@Runnable
             val c = Playback.controller ?: return@Runnable
             when (prefs.leaveGameAction) {
                 "off" -> return@Runnable

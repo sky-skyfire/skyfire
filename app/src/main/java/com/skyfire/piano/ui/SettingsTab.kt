@@ -51,6 +51,7 @@ import com.skyfire.piano.service.KeepAliveService
 import com.skyfire.piano.core.keys.GamepadInput
 import com.skyfire.piano.core.keys.GamepadMap
 import com.skyfire.piano.core.sheet.KeyRows
+import com.skyfire.piano.core.play.GameDetect
 import com.skyfire.piano.data.StoragePaths
 import com.skyfire.piano.core.sheet.SustainMode
 import com.skyfire.piano.ui.components.DividerLine
@@ -211,6 +212,21 @@ fun SettingsTab(
     var pressFloor by remember { mutableIntStateOf(prefs.pressFloorMs) }
     var absTimeline by remember { mutableStateOf(prefs.absoluteTimeline) }
     var leaveGameAction by remember { mutableStateOf(prefs.leaveGameAction) }
+    var gamePackage by remember { mutableStateOf(prefs.gamePackage) }
+    var showGamePicker by remember { mutableStateOf(false) }
+    var gameApps by remember { mutableStateOf<List<GameDetect.LaunchableApp>>(emptyList()) }
+    val selectedGameLabel = remember(gamePackage) {
+        if (gamePackage.isBlank()) "" else {
+            GameDetect.displayLabel(GameDetect.appLabel(state.ctx, gamePackage))
+        }
+    }
+    LaunchedEffect(showGamePicker) {
+        if (showGamePicker) {
+            gameApps = withContext(Dispatchers.IO) {
+                GameDetect.launchableApps(state.ctx, prefs.gamePackage)
+            }
+        }
+    }
     var voiceMode by remember { mutableStateOf(prefs.voiceMode) }
     var outOfRange by remember { mutableStateOf(prefs.outOfRangeMode) }
     var overlayAlpha by remember { mutableIntStateOf(prefs.overlayAlpha) }
@@ -485,6 +501,23 @@ fun SettingsTab(
                     }
                     prefs.outOfRangeMode = outOfRange
                 },
+            )
+            DividerLine()
+            SettingRow(
+                title = "游戏应用",
+                subtitle = if (gamePackage.isBlank()) {
+                    "自动识别国服 / 国际服 / 华为服和已知第三方包；播放时会记住前台应用，也可在这里手动选择"
+                } else {
+                    "$selectedGameLabel · $gamePackage"
+                },
+                trailing = {
+                    Text(
+                        if (gamePackage.isBlank()) "自动" else "已选",
+                        fontSize = 12.sp,
+                        color = colors.onSurfaceVariantSummary,
+                    )
+                },
+                onClick = { showGamePicker = true },
             )
             DividerLine()
             OptionPreference(
@@ -1677,6 +1710,64 @@ fun SettingsTab(
                         state.toast("云曲库已开启")
                     },
                 )
+            }
+        }
+    }
+
+    WindowDialog(
+        show = showGamePicker,
+        title = "选择游戏",
+        summary = "渠道服或改过包名的客户端会在播放时自动记住当前前台应用；也可以在这里手动选择。列表按「像 Sky」优先排序，选错可以在同页改回自动。",
+        onDismissRequest = { showGamePicker = false },
+    ) {
+        Column(
+            Modifier
+                .padding(horizontal = 4.dp)
+                .heightIn(max = 420.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            SettingRow(
+                title = "自动识别",
+                subtitle = "国服 / 国际服 / 华为服和已知第三方包；清除手动选择",
+                trailing = {
+                    if (gamePackage.isBlank()) {
+                        Text("当前", fontSize = 12.sp, color = colors.onSurfaceVariantSummary)
+                    }
+                },
+                onClick = {
+                    gamePackage = ""
+                    prefs.gamePackage = ""
+                    showGamePicker = false
+                    state.toast("已改为自动识别游戏")
+                },
+            )
+            if (gameApps.isEmpty()) {
+                DividerLine()
+                Text(
+                    "没有读到可启动的应用；先安装游戏，或把游戏包名填进设置后再试。",
+                    fontSize = 12.sp,
+                    color = colors.onSurfaceVariantSummary,
+                    modifier = Modifier.padding(16.dp),
+                )
+            } else {
+                gameApps.forEach { app ->
+                    DividerLine()
+                    SettingRow(
+                        title = GameDetect.displayLabel(app.label),
+                        subtitle = app.packageName + if (app.likely) " · 可能是 Sky" else "",
+                        trailing = {
+                            if (gamePackage == app.packageName) {
+                                Text("已选", fontSize = 12.sp, color = colors.onSurfaceVariantSummary)
+                            }
+                        },
+                        onClick = {
+                            gamePackage = app.packageName
+                            prefs.gamePackage = app.packageName
+                            showGamePicker = false
+                            state.toast("游戏应用已设为 ${GameDetect.displayLabel(app.label)}")
+                        },
+                    )
+                }
             }
         }
     }

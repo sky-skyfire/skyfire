@@ -1382,7 +1382,32 @@ internal fun CloudTab(state: MainState, bottomInset: Dp = 76.dp) {
         Row(
             Modifier.fillMaxWidth().padding(top = 10.dp, end = 16.dp),
             horizontalArrangement = Arrangement.End,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            val canUploadFavorites = selected?.let {
+                it.favoritesSync.isNotBlank() &&
+                    (it.favoritesSyncPath.isNotBlank() || it.favoritesPath.isNotBlank())
+            } == true
+            if (canUploadFavorites) {
+                val label = if (state.cloudFavoritesUploading) "上传中…" else "上传收藏"
+                if (engineNow == ThemeEngine.MATERIAL) {
+                    androidx.compose.material3.TextButton(
+                        onClick = { state.syncCloudFavoritesNow() },
+                    ) {
+                        Text(label, fontSize = 13.sp)
+                    }
+                } else {
+                    top.yukonga.miuix.kmp.basic.TextButton(
+                        com.skyfire.piano.i18n.I18n.tr(label),
+                        onClick = { state.syncCloudFavoritesNow() },
+                        insideMargin = PaddingValues(horizontal = 10.dp),
+                        colors = top.yukonga.miuix.kmp.basic.ButtonDefaults.textButtonColors(
+                            color = androidx.compose.ui.graphics.Color.Transparent,
+                            textColor = colors.primary,
+                        ),
+                    )
+                }
+            }
             if (engineNow == ThemeEngine.MATERIAL) {
                 androidx.compose.material3.TextButton(onClick = { state.sub = "cloud" }) {
                     Text("管理插件", fontSize = 13.sp)

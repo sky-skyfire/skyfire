@@ -103,6 +103,14 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         get() = sp.getString(K_LEAVE_GAME_ACTION, "pause") ?: "pause"
         set(v) = sp.edit().putString(K_LEAVE_GAME_ACTION, v).apply()
 
+    /**
+     * 用户手动指定的游戏包名。空 = 自动识别已知服/渠道包；
+     * 渠道服或改包名的客户端放进这个字段后，启动、离开判定都以它为准。
+     */
+    var gamePackage: String
+        get() = sp.getString(K_GAME_PACKAGE, "") ?: ""
+        set(v) = sp.edit().putString(K_GAME_PACKAGE, v.trim()).apply()
+
     var volumeKey: Boolean
         get() = sp.getBoolean(K_VOLUME_KEY, false)
         set(v) = sp.edit().putBoolean(K_VOLUME_KEY, v).apply()
@@ -621,6 +629,7 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         private const val K_OVERLAY_ALPHA = "overlay_alpha"
         private const val K_ANTI_MISTOUCH = "anti_mistouch"
         private const val K_LEAVE_GAME_ACTION = "leave_game_action"
+        private const val K_GAME_PACKAGE = "game_package"
         private const val K_VOLUME_KEY = "volume_key"
         private const val K_VOL_UP_ACTION = "volume_up_action"
         private const val K_VOL_DOWN_ACTION = "volume_down_action"

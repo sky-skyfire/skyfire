@@ -21,6 +21,14 @@
 
     <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
 
+    <!-- 读取已安装的游戏/应用列表，用于渠道服或改包名客户端的选择和自动学习。 -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:largeHeap="true"
         android:enableOnBackInvokedCallback="true"

@@ -131,6 +131,12 @@ interface CloudApi {
      * 没有声明或当前变化不需要发送时返回 false；网络错误由调用方处理。
      */
     fun syncFavorites(name: String, added: Boolean, all: Set<String>): Boolean = false
+
+    /**
+     * 手动上传当前插件的完整收藏列表；add 模式也可以用它做一次全量同步。
+     * 没有声明或写入失败时返回 false；网络错误由调用方处理。
+     */
+    fun syncFavoritesList(all: Set<String>): Boolean = false
 }
 
 object CloudApis {
@@ -565,9 +571,37 @@ private class GenericHttpCloudApi(plugin: CloudPlugin) : BaseCloudApi(plugin) {
     override fun syncFavorites(name: String, added: Boolean, all: Set<String>): Boolean {
         if (!canSyncFavorites) return false
         val listMode = plugin.favoritesSync.equals("list", ignoreCase = true)
-        if (!listMode && !added) return false
+        // add 模式取消收藏时也发一次完整列表，服务器才能把这一项删掉；
+        // 手动上传按钮也走 syncFavoritesList()，不受 add/list 模式限制。
+        if (listMode || !added) return syncFavoritesList(all)
         val token = favoriteToken(name)
-        if (!listMode && token.isBlank()) return false
+        if (token.isBlank()) return false
+        val vars = mapOf(
+            "favorite" to token,
+            "favoriteJson" to jsonString(token),
+        )
+        val template = plugin.favoritesSyncAddBody.ifBlank { """{"add":{favoriteJson}}""" }
+        val req = build(
+            path = syncPath(),
+            name = name,
+            params = plugin.favoritesParams,
+            kind = ReqKind.FAVORITES,
+            extraVars = vars,
+            methodOverride = plugin.favoritesSyncAddMethod,
+            bodyTemplateOverride = template,
+            contentTypeOverride = plugin.favoritesSyncContentType
+                .ifBlank { "application/json" },
+        )
+        request(
+            req.url, req.method, req.body, req.contentType,
+            headers = req.headers, kind = Kind.OTHER, follow = plugin.followRedirects,
+            responseCharset = plugin.favoritesResponseCharset, allowEmpty = true,
+        )
+        return true
+    }
+
+    override fun syncFavoritesList(all: Set<String>): Boolean {
+        if (!canSyncFavorites) return false
         val tokens = all.asSequence()
             .map(::favoriteToken)
             .filter { it.isNotBlank() }
@@ -575,23 +609,16 @@ private class GenericHttpCloudApi(plugin: CloudPlugin) : BaseCloudApi(plugin) {
             .sorted()
             .toList()
         val vars = mapOf(
-            "favorite" to token,
-            "favoriteJson" to jsonString(token),
             "favorites" to tokens.joinToString(",", "[", "]") { jsonString(it) },
         )
-        val template = if (listMode) {
-            plugin.favoritesSyncListBody.ifBlank { """{"items":{favorites}}""" }
-        } else {
-            plugin.favoritesSyncAddBody.ifBlank { """{"add":{favoriteJson}}""" }
-        }
+        val template = plugin.favoritesSyncListBody.ifBlank { """{"items":{favorites}}""" }
         val req = build(
             path = syncPath(),
-            name = name,
+            name = null,
             params = plugin.favoritesParams,
             kind = ReqKind.FAVORITES,
             extraVars = vars,
-            methodOverride = if (listMode) plugin.favoritesSyncListMethod
-            else plugin.favoritesSyncAddMethod,
+            methodOverride = plugin.favoritesSyncListMethod,
             bodyTemplateOverride = template,
             contentTypeOverride = plugin.favoritesSyncContentType
                 .ifBlank { "application/json" },

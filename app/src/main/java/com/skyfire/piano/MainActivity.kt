@@ -32,6 +32,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.skyfire.piano.core.A11y
 import com.skyfire.piano.core.A11yToggle
 import com.skyfire.piano.core.Logx
+import com.skyfire.piano.core.play.GameDetect
 import com.skyfire.piano.core.volume.VolumeKeyDaemon
 import com.skyfire.piano.core.Playback
 import com.skyfire.piano.data.Prefs
@@ -656,8 +657,7 @@ class MainActivity : ComponentActivity() {
 
     /** 演奏开始后尽量把游戏拉到前台，找不到就退到后台让面板浮在上面。 */
     private fun launchGameOrBackground() {
-        val pkg = com.skyfire.piano.service.PianoService.SKY_PACKAGES
-            .firstOrNull { p -> packageManager.getLaunchIntentForPackage(p) != null }
+        val pkg = GameDetect.preferredGamePackage(this, state.prefs.gamePackage)
         val intent = pkg?.let { packageManager.getLaunchIntentForPackage(it) }
         if (intent != null) {
             runCatching {

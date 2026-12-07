@@ -151,8 +151,8 @@ data class CloudPlugin(
     val favoritesResponseCharset: String = "utf8",
     val favoritesAuthTemplate: String = "",
     /**
-     * 可选收藏写回：add = 新加收藏时只发这一条，list = 每次收藏变化后发完整列表；
-     * 空表示插件不声明写回，App 仍只把收藏留在本地。
+     * 可选收藏写回：add = 新加收藏时发一条、取消收藏时发完整列表；
+     * list = 每次收藏变化后发完整列表；空表示插件不声明写回，App 仍只把收藏留在本地。
      */
     val favoritesSync: String = "",
     /** 写回接口；空则复用 favoritesPath。 */

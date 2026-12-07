@@ -746,6 +746,8 @@ class MainState(val ctx: Context) {
     var cloudSongs by mutableStateOf<List<String>>(emptyList())
     /** 云曲库收藏版本号；收藏/取消后 +1，当前插件的列表据此重算。 */
     var cloudFavoritesRev by mutableIntStateOf(0)
+    /** 手动上传完整收藏列表是否正在请求；按钮据此显示「上传中…」。 */
+    var cloudFavoritesUploading by mutableStateOf(false)
     /** 插件声明的云端收藏（只读），和本地收藏分开保存。 */
     var cloudRemoteFavorites by mutableStateOf<Set<String>>(emptySet())
     private val cloudIndexVersions = HashMap<String, String>()
@@ -792,6 +794,7 @@ class MainState(val ctx: Context) {
             cloudSearchPage = 1
             cloudRemoteFavorites = emptySet()
             cloudFavoritesRev++
+            cloudFavoritesUploading = false
             cloudIndexVersions.clear()
             cloudCache.clear()
             cloudMoreCache.clear()
@@ -840,6 +843,39 @@ class MainState(val ctx: Context) {
         return toggleCloudFavorite(plugin.id, name)
     }
 
+    /**
+     * 手动把当前插件的完整收藏列表上传一次。
+     * 不受 add/list 模式限制；add 插件也能在服务端已有数据时做一次全量校准。
+     */
+    fun syncCloudFavoritesNow() {
+        val plugin = cloudPlugin ?: run {
+            toast("请先安装云曲库插件")
+            return
+        }
+        val api = cloudApis.getOrPut(plugin.id) { CloudApis.forPlugin(plugin) }
+        if (!api.canSyncFavorites) {
+            toast("当前插件未启用收藏写回")
+            return
+        }
+        if (cloudFavoritesUploading) return
+        val remote = if (plugin.id == cloudPlugin?.id) cloudRemoteFavorites else emptySet()
+        val all = prefs.cloudFavoritesFor(plugin.id) + remote
+        cloudFavoritesUploading = true
+        importScope.launch {
+            val result = runCatching {
+                withContext(Dispatchers.IO) { api.syncFavoritesList(all) }
+            }
+            cloudFavoritesUploading = false
+            result.onSuccess { sent ->
+                if (sent) toast("收藏列表已上传")
+                else toast("收藏接口未启用")
+            }.onFailure {
+                Logx.log("云曲库", "收藏列表上传失败（${plugin.id}）：${it.message}")
+                toast("收藏列表上传失败：${it.message ?: "未知错误"}")
+            }
+        }
+    }
+
     /** 云曲库 tab 每次进入时调用：刷新插件列表，并加载当前分类。 */
     private var cloudEnsureJob: Job? = null
     fun ensureCloudLoaded(force: Boolean = false) {
@@ -880,6 +916,7 @@ class MainState(val ctx: Context) {
         prefs.lastCloudPlugin = plugin.id
         cloudRemoteFavorites = emptySet()
         cloudFavoritesRev++
+        cloudFavoritesUploading = false
         resetCloudSearch()
         loadCloud(plugin, false)
     }
@@ -1234,8 +1271,7 @@ class MainState(val ctx: Context) {
 
     /** 尽量把光遇拉到前台；没有安装就留在 App 里，面板仍可操作。 */
     private fun launchGame() {
-        val pkg = com.skyfire.piano.service.PianoService.SKY_PACKAGES
-            .firstOrNull { p -> ctx.packageManager.getLaunchIntentForPackage(p) != null }
+        val pkg = com.skyfire.piano.core.play.GameDetect.preferredGamePackage(ctx, prefs.gamePackage)
         val intent = pkg?.let { ctx.packageManager.getLaunchIntentForPackage(it) }
         if (intent != null) {
             runCatching {
