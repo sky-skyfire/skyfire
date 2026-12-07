@@ -49,7 +49,14 @@ class CloudPluginManifestTest {
           "favoritesBody": "{\"k\":\"{key}\"}",
           "favoritesContentType": "application/json",
           "favoritesResponseCharset": "gbk",
-          "favoritesAuthTemplate": "{path}{timestampSec}"
+          "favoritesAuthTemplate": "{path}{timestampSec}",
+          "favoritesSync": "list",
+          "favoritesSyncPath": "/api/favorites/write",
+          "favoritesSyncAddMethod": "POST",
+          "favoritesSyncListMethod": "PUT",
+          "favoritesSyncAddBody": "{\"add\":{favoriteJson}}",
+          "favoritesSyncListBody": "{\"items\":{favorites}}",
+          "favoritesSyncContentType": "application/json"
         }
     """.trimIndent()
 
@@ -89,6 +96,13 @@ class CloudPluginManifestTest {
         assertEquals("application/json", p.favoritesContentType)
         assertEquals("gbk", p.favoritesResponseCharset)
         assertEquals("{path}{timestampSec}", p.favoritesAuthTemplate)
+        assertEquals("list", p.favoritesSync)
+        assertEquals("/api/favorites/write", p.favoritesSyncPath)
+        assertEquals("post", p.favoritesSyncAddMethod)
+        assertEquals("put", p.favoritesSyncListMethod)
+        assertEquals("{\"add\":{favoriteJson}}", p.favoritesSyncAddBody)
+        assertEquals("{\"items\":{favorites}}", p.favoritesSyncListBody)
+        assertEquals("application/json", p.favoritesSyncContentType)
     }
 
     @Test

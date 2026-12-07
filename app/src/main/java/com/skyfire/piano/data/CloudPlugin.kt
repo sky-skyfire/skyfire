@@ -150,6 +150,20 @@ data class CloudPlugin(
     val favoritesContentType: String = "application/x-www-form-urlencoded",
     val favoritesResponseCharset: String = "utf8",
     val favoritesAuthTemplate: String = "",
+    /**
+     * 可选收藏写回：add = 新加收藏时只发这一条，list = 每次收藏变化后发完整列表；
+     * 空表示插件不声明写回，App 仍只把收藏留在本地。
+     */
+    val favoritesSync: String = "",
+    /** 写回接口；空则复用 favoritesPath。 */
+    val favoritesSyncPath: String = "",
+    val favoritesSyncAddMethod: String = "post",
+    /** 新加收藏的请求体；空 = {"add":{favoriteJson}}。 */
+    val favoritesSyncAddBody: String = "",
+    val favoritesSyncListMethod: String = "put",
+    /** 完整收藏列表的请求体；空 = {"items":{favorites}}。 */
+    val favoritesSyncListBody: String = "",
+    val favoritesSyncContentType: String = "application/json",
     /** 通用适配器分页：声明 page 参数名后才启用；startPage/pageSize 照抄原 App。 */
     val indexPageParam: String = "",
     val indexLimitParam: String = "",
@@ -734,6 +748,26 @@ object CloudPluginStore {
                 "utf8",
             ),
             favoritesAuthTemplate = obj.optString("favoritesAuthTemplate").trim(),
+            favoritesSync = normalizeChoice(
+                obj.optString("favoritesSync"),
+                setOf("add", "list"),
+                "",
+            ),
+            favoritesSyncPath = normalizePath(obj.optString("favoritesSyncPath"), ""),
+            favoritesSyncAddMethod = normalizeChoice(
+                obj.optString("favoritesSyncAddMethod"),
+                setOf("get", "post", "put", "patch", "delete"),
+                "post",
+            ),
+            favoritesSyncAddBody = obj.optString("favoritesSyncAddBody"),
+            favoritesSyncListMethod = normalizeChoice(
+                obj.optString("favoritesSyncListMethod"),
+                setOf("get", "post", "put", "patch", "delete"),
+                "put",
+            ),
+            favoritesSyncListBody = obj.optString("favoritesSyncListBody"),
+            favoritesSyncContentType = obj.optString("favoritesSyncContentType")
+                .ifBlank { "application/json" },
             indexPageParam = obj.optString("indexPageParam").trim(),
             indexLimitParam = obj.optString("indexLimitParam").trim(),
             indexStartPage = obj.optInt("indexStartPage", 1).coerceIn(1, 1_000_000),
@@ -856,6 +890,13 @@ object CloudPluginStore {
             .put("favoritesContentType", plugin.favoritesContentType)
             .put("favoritesResponseCharset", plugin.favoritesResponseCharset)
             .put("favoritesAuthTemplate", plugin.favoritesAuthTemplate)
+            .put("favoritesSync", plugin.favoritesSync)
+            .put("favoritesSyncPath", plugin.favoritesSyncPath)
+            .put("favoritesSyncAddMethod", plugin.favoritesSyncAddMethod)
+            .put("favoritesSyncAddBody", plugin.favoritesSyncAddBody)
+            .put("favoritesSyncListMethod", plugin.favoritesSyncListMethod)
+            .put("favoritesSyncListBody", plugin.favoritesSyncListBody)
+            .put("favoritesSyncContentType", plugin.favoritesSyncContentType)
             .put("indexPageParam", plugin.indexPageParam)
             .put("indexLimitParam", plugin.indexLimitParam)
             .put("indexStartPage", plugin.indexStartPage)
@@ -1027,6 +1068,26 @@ object CloudPluginStore {
                 "utf8",
             ),
             favoritesAuthTemplate = obj.optString("favoritesAuthTemplate").trim(),
+            favoritesSync = normalizeChoice(
+                obj.optString("favoritesSync"),
+                setOf("add", "list"),
+                "",
+            ),
+            favoritesSyncPath = normalizePath(obj.optString("favoritesSyncPath"), ""),
+            favoritesSyncAddMethod = normalizeChoice(
+                obj.optString("favoritesSyncAddMethod"),
+                setOf("get", "post", "put", "patch", "delete"),
+                "post",
+            ),
+            favoritesSyncAddBody = obj.optString("favoritesSyncAddBody"),
+            favoritesSyncListMethod = normalizeChoice(
+                obj.optString("favoritesSyncListMethod"),
+                setOf("get", "post", "put", "patch", "delete"),
+                "put",
+            ),
+            favoritesSyncListBody = obj.optString("favoritesSyncListBody"),
+            favoritesSyncContentType = obj.optString("favoritesSyncContentType")
+                .ifBlank { "application/json" },
             indexPageParam = obj.optString("indexPageParam").trim(),
             indexLimitParam = obj.optString("indexLimitParam").trim(),
             indexStartPage = obj.optInt("indexStartPage", 1).coerceIn(1, 1_000_000),

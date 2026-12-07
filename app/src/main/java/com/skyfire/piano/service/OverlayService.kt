@@ -627,7 +627,22 @@ class OverlayService : Service() {
         }
         val added = prefs.toggleCloudFavorite(plugin.id, name)
         cloudLocalFavorites = prefs.cloudFavoritesFor(plugin.id)
+        pushCloudFavorite(plugin, name, added)
         Playback.update { it.copy(message = if (added) "已收藏云端曲" else "已取消收藏") }
+    }
+
+    /** 插件声明 favoritesSync 时把变化写回云端；失败只记日志，不打断演奏。 */
+    private fun pushCloudFavorite(plugin: CloudPlugin, name: String, added: Boolean) {
+        val api = cloudApis.getOrPut(plugin.id) { CloudApis.forPlugin(plugin) }
+        if (!api.canSyncFavorites) return
+        val all = cloudLocalFavorites + cloudRemoteFavorites
+        scope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) { api.syncFavorites(name, added, all) }
+            }.onFailure {
+                Logx.log("云曲库", "收藏写回失败（${plugin.id}）：${it.message}")
+            }
+        }
     }
 
     private fun resetCloudSearch() {

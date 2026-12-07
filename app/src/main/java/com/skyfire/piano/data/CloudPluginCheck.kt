@@ -38,6 +38,7 @@ object CloudPluginCheck {
         "name", "nameOnly", "id", "key", "integrity", "clientVersion",
         "deviceName", "timestamp", "timestampMs", "timestampSec", "nonce",
         "uuid", "path", "method", "query", "keyword", "signature",
+        "favorite", "favoriteJson", "favorites",
     )
 
     /** 安装前使用的纯静态校验；ERROR 会阻止安装。 */
@@ -119,6 +120,21 @@ object CloudPluginCheck {
         if (plugin.favoritesMethod.uppercase() == "GET" && plugin.favoritesBody.isNotBlank()) {
             warn("收藏请求体", "favoritesMethod=GET 时 favoritesBody 不会发送")
         }
+        if (plugin.favoritesSync.isNotBlank() &&
+            plugin.favoritesSyncPath.isBlank() && plugin.favoritesPath.isBlank()
+        ) {
+            warn("收藏写回", "已声明 favoritesSync，但没有 favoritesSyncPath 或 favoritesPath")
+        }
+        if (plugin.favoritesSync.isNotBlank() &&
+            plugin.favoritesSyncAddMethod.uppercase() == "GET"
+        ) {
+            warn("收藏写回", "favoritesSyncAddMethod=GET，新加收藏的请求体不会发送")
+        }
+        if (plugin.favoritesSync.isNotBlank() &&
+            plugin.favoritesSyncListMethod.uppercase() == "GET"
+        ) {
+            warn("收藏写回", "favoritesSyncListMethod=GET，完整列表的请求体不会发送")
+        }
         if (plugin.indexVersionField.isNotBlank() && plugin.indexVersionPath.isBlank()) {
             warn("版本字段未启用", "indexVersionField 已设置，但 indexVersionPath 为空")
         }
@@ -168,6 +184,8 @@ object CloudPluginCheck {
             "songBody" to plugin.songBody,
             "searchBody" to plugin.searchBody,
             "favoritesBody" to plugin.favoritesBody,
+            "favoritesSyncAddBody" to plugin.favoritesSyncAddBody,
+            "favoritesSyncListBody" to plugin.favoritesSyncListBody,
         )
         val unknown = templates.flatMap { (name, text) ->
             Regex("""\{([a-zA-Z][a-zA-Z0-9_]*)\}""").findAll(text)
@@ -198,6 +216,7 @@ object CloudPluginCheck {
             add(plugin.indexPath); add(plugin.songPath); add(plugin.searchPath)
             add(plugin.indexBody); add(plugin.songBody)
             add(plugin.searchBody); add(plugin.favoritesBody)
+            add(plugin.favoritesSyncAddBody); add(plugin.favoritesSyncListBody)
             add(plugin.authTemplate)
             add(plugin.indexAuthTemplate); add(plugin.songAuthTemplate)
             add(plugin.searchAuthTemplate); add(plugin.favoritesAuthTemplate)
@@ -283,6 +302,14 @@ object CloudPluginCheck {
             runCatching { api.remoteFavorites() }
                 .onSuccess { add(Level.OK, "云端收藏", "${it.size} 首") }
                 .onFailure { add(Level.WARN, "云端收藏", it.message ?: "请求失败") }
+        }
+
+        if (plugin.favoritesSync.isNotBlank()) {
+            val mode = when (plugin.favoritesSync.lowercase()) {
+                "list" -> "写回模式：收藏列表"
+                else -> "写回模式：新加收藏"
+            }
+            add(Level.INFO, "收藏接口已启用", mode)
         }
 
         if (plugin.indexVersionPath.isNotBlank()) {

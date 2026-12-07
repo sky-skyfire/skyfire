@@ -95,7 +95,7 @@ App 内置两级检查，安装和自检共用同一套规则：
   - 主界面下载后进入**预览页**，由用户点播放；
   - 悬浮面板点云端曲是“下载到二级播放条并保持暂停”，由用户点播放。
 
-云曲库的云端曲目可以单独收藏，收藏键按插件隔离；插件声明 `favoritesPath` 时还会合并显示服务器收藏（只读）。云端收藏不写入本地曲库收藏。
+云曲库的云端曲目可以单独收藏，收藏键按插件隔离；插件声明 `favoritesPath` 时还会合并显示服务器收藏；默认只读，声明 `favoritesSync` 后才会把收藏变化写回服务器。云端收藏不写入本地曲库收藏。
 
 ### 1.1 每个插件的 TLS（App 端配置）
 
@@ -168,8 +168,33 @@ filesDir/cloud_plugins/tls/<pluginId>/
 - 版本接口暂时失败时优先显示本地缓存，不显示空列表；
 - 主界面「云曲库」tab、插件管理里的插件预览、悬浮窗三个入口都走同一套判据：
   版本相同只读缓存，不会每进一次页面就重下整库；
-- `favoritesPath` 存在时读取插件提供的云端收藏（只读），和本地收藏一起出现在云曲库的「收藏」筛选里；
+- `favoritesPath` 存在时读取插件提供的云端收藏，和本地收藏一起出现在云曲库的「收藏」筛选里；默认只读，只有声明 `favoritesSync` 才写回；
 - 不声明这些字段的旧插件完全按原行为，每次重新拉索引、没有云端收藏。
+
+### 1.3 收藏写回（可选）
+
+默认情况下云端收藏只保存在本机。插件可以声明 `favoritesSync`，让 App 在用户收藏/取消收藏时把变化写回服务器：
+
+```json
+{
+  "favoritesPath": "/api/favorites",
+  "favoritesListPath": "data.list",
+  "favoritesNameField": "name",
+  "favoritesIdField": "id",
+  "favoritesSync": "list",
+  "favoritesSyncPath": "/api/favorites",
+  "favoritesSyncListMethod": "PUT",
+  "favoritesSyncListBody": "{\"items\":{favorites}}"
+}
+```
+
+- `favoritesSync: "add"`：只在新加收藏时请求，默认 `POST`，body 为 `{"add":{favoriteJson}}`；
+- `favoritesSync: "list"`：每次收藏变化（新增或取消）后发送完整列表，默认 `PUT`，body 为 `{"items":{favorites}}`；
+- `favoritesSyncPath` 为空时复用 `favoritesPath`；
+- `{favorite}` 是去掉 `#id`/扩展名后的 token，`{favoriteJson}` 是 JSON 字符串，`{favorites}` 是 token 的 JSON 数组；
+- 写回请求复用 `favoritesHeaders` / `favoritesParams` / `favoritesAuthTemplate`；签名、超时、重试与读收藏一致；
+- 未声明 `favoritesSync` 的插件完全不会被写回；`add` 模式取消收藏不会发请求，需要同步取消请用 `list` 模式；
+- 写回失败只记日志，本地收藏仍然保留。
 
 大曲库（1 万首以上）强烈建议声明 `indexVersionPath`。以 60,753 首的自建库为例，
 全量索引 gzip 后 1.14 MB，而版本响应只有 44 字节；热启动能省掉一次整库下载、
@@ -298,7 +323,12 @@ tls/client.p12
 | `indexVersionField` | 否 | string | 版本值在响应 JSON 中的点路径；空 = 把响应文本当版本号 |
 | `indexVersionHeaders` / `indexVersionParams` | 否 | object | 版本请求单独的头 / query 参数 |
 | `indexVersionAuthTemplate` | 否 | string | 版本请求的签名模板；空时按 `authScope` 的 `version` / `all` 决定 |
-| `favoritesPath` | 否 | string | 云端收藏接口路径；声明后 App 会读取插件提供的收藏（只读） |
+| `favoritesPath` | 否 | string | 云端收藏接口路径；声明后 App 会读取插件提供的收藏 |
+| `favoritesSync` | 否 | string | `add` = 新加收藏时写回一条；`list` = 收藏变化后写回完整列表；空 = 只留在本机 |
+| `favoritesSyncPath` | 否 | string | 写回接口路径；空 = 复用 `favoritesPath` |
+| `favoritesSyncAddMethod` / `favoritesSyncListMethod` | 否 | string | 新加/完整列表的请求方法；默认 `POST` / `PUT` |
+| `favoritesSyncAddBody` / `favoritesSyncListBody` | 否 | string | 请求体模板；默认 `{"add":{favoriteJson}}` / `{"items":{favorites}}` |
+| `favoritesSyncContentType` | 否 | string | 写回 Content-Type；默认 `application/json` |
 | `favoritesListPath` | 否 | string | 收藏数组在响应 JSON 中的点路径；空 = 根数组 |
 | `favoritesNameField` / `favoritesIdField` | 否 | string | 收藏元素是对象时取曲名 / id 的字段；空则复用索引字段 |
 | `favoritesHeaders` / `favoritesParams` | 否 | object | 收藏请求单独的头 / query 参数 |
@@ -888,7 +918,7 @@ ECB 用 `aes-128-ecb` / `aes-256-ecb`，没有 IV，自动 PKCS#5 填充；适�
 - 通用引擎的 `authTemplate` 默认只覆盖单曲取谱；索引需要鉴权时用静态 `headers`，或把签名参数写进 `indexParams`。
 - 不支持自动更新插件；重新安装同 `id` 的 zip 会覆盖配置。
 - 索引是客户端内存列表；支持 `searchParam` 的通用插件和服务端搜索的案例 C 会走服务器搜索，其它插件仍在已加载列表里本地过滤。
-- 云曲库收藏单独存储，不上传本地谱面、不读取本地曲库内容；插件声明的云端收藏只读。
+- 云曲库收藏单独存储，不上传本地谱面、不读取本地曲库内容；插件声明的云端收藏默认只读，声明 `favoritesSync` 后才会写回。
 - 悬浮面板的云曲库分类按已安装插件数量展示；插件很多时 chip 会横向滚动。
 
 后续新增云曲库的优先级：
@@ -898,19 +928,19 @@ ECB 用 `aes-128-ecb` / `aes-256-ecb`，没有 IV，自动 PKCS#5 填充；适�
 
 ---
 
-## 9. 示例与自测
+## 9. 示例插件
 
-本仓库**不附带可直接安装的云曲库插件**，只提供字段规范与最小 JSON 示例
-（`docs/examples/cloud-plugin.example.json`）。需要测试时请自行按下列常见形态打包 zip；
-示例里的服务器地址可能随时失效。
+仓库内提供可直接安装的示例：
 
-| 常见形态 | 说明 |
+| 示例 | 说明 |
 |---|---|
 | 匿名接口 | 适合验证安装/列表/下载 |
 | 带示例签名密钥 | 适合验证密钥更新和 403 处理 |
 | HMAC 签名 + 密文谱面 | 验证通用签名引擎、AES-CTR 和 429 退避 |
 | 明文 HTTP + AES-ECB | 验证 `aes-128-ecb`、`scoreCharset: auto` 和全量索引 |
 | 通用 `http` 示例 | 只靠 manifest 接入，验证“不发版接新云曲库” |
+
+具体文件名和清单见仓库 `plugins/` 目录；示例包只是格式参考，指向的服务器可能随时失效。
 
 插件管理页会明确显示连接协议：`HTTPS` 或 `HTTP`（打开「允许 HTTP 插件」后才会出现后者）。`api` 名称只标识插件，不决定协议。
 

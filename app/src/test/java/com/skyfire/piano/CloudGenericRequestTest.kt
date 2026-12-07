@@ -6,6 +6,7 @@ import com.skyfire.piano.data.CloudPlugin
 import com.skyfire.piano.data.CloudPluginStore
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -147,6 +148,13 @@ class CloudGenericRequestTest {
               "indexVersionField": "data.rev",
               "favoritesPath": "/favorites",
               "favoritesListPath": "data.list",
+              "favoritesSync": "list",
+              "favoritesSyncPath": "/favorites",
+              "favoritesSyncAddMethod": "POST",
+              "favoritesSyncListMethod": "PUT",
+              "favoritesSyncAddBody": "{\"add\":{favoriteJson}}",
+              "favoritesSyncListBody": "{\"items\":{favorites}}",
+              "favoritesSyncContentType": "application/json",
               "indexHeaders": {"X-Index": "yes"},
               "searchHeaders": {"X-Search": "{timestampSec}"},
               "songNameParam": "file",
@@ -202,6 +210,34 @@ class CloudGenericRequestTest {
         assertEquals(listOf("Foo #abc123"), api.remoteFavorites())
         assertTrue(captured.any { it.path == "/version" })
         assertTrue(captured.any { it.path == "/favorites" })
+    }
+
+    @Test
+    fun `收藏列表按声明写回完整列表`() {
+        val api = api(plugin())
+        assertTrue(api.canSyncFavorites)
+        assertTrue(
+            api.syncFavorites(
+                "Foo #abc123",
+                true,
+                setOf("Foo #abc123", "Bar #42"),
+            ),
+        )
+        val req = captured.last { it.path == "/favorites" && it.method == "PUT" }
+        assertEquals("""{"items":["42","abc123"]}""", req.body)
+        assertEquals("application/json", req.headers["content-type"])
+    }
+
+    @Test
+    fun `收藏新增只发新加项，取消不发送`() {
+        val api = api(plugin().copy(favoritesSync = "add"))
+        assertTrue(api.canSyncFavorites)
+        assertTrue(api.syncFavorites("Foo #abc123", true, setOf("Foo #abc123")))
+        val req = captured.last { it.path == "/favorites" && it.method == "POST" }
+        assertEquals("""{"add":"abc123"}""", req.body)
+        val before = captured.size
+        assertFalse(api.syncFavorites("Foo #abc123", false, setOf("Foo #abc123")))
+        assertEquals(before, captured.size)
     }
 
     @Test

@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.skyfire.piano.core.A11y
 import com.skyfire.piano.core.Playback
+import com.skyfire.piano.core.Logx
 import com.skyfire.piano.core.keys.KeyLayout
 import com.skyfire.piano.core.keys.GamepadMap
 import com.skyfire.piano.core.keys.KeyboardProfile
@@ -809,7 +810,29 @@ class MainState(val ctx: Context) {
     fun toggleCloudFavorite(pluginId: String, name: String): Boolean {
         val added = prefs.toggleCloudFavorite(pluginId, name)
         cloudFavoritesRev++
+        pushCloudFavorite(pluginId, name, added)
         return added
+    }
+
+    /**
+     * 只有插件声明 favoritesSync 时才写回；失败只记日志，不影响本地收藏。
+     * list 模式发送本地收藏 + 已读到的远端收藏，避免把服务器原有收藏覆盖掉。
+     */
+    private fun pushCloudFavorite(pluginId: String, name: String, added: Boolean) {
+        val plugin = cloudPlugin?.takeIf { it.id == pluginId }
+            ?: cloudPlugins.firstOrNull { it.id == pluginId }
+            ?: return
+        val api = cloudApis.getOrPut(plugin.id) { CloudApis.forPlugin(plugin) }
+        if (!api.canSyncFavorites) return
+        val remote = if (pluginId == cloudPlugin?.id) cloudRemoteFavorites else emptySet()
+        val all = prefs.cloudFavoritesFor(pluginId) + remote
+        importScope.launch {
+            runCatching {
+                withContext(Dispatchers.IO) { api.syncFavorites(name, added, all) }
+            }.onFailure {
+                Logx.log("云曲库", "收藏写回失败（${plugin.id}）：${it.message}")
+            }
+        }
     }
 
     fun toggleCloudFavorite(name: String): Boolean {
@@ -1289,8 +1312,7 @@ class MainState(val ctx: Context) {
         val info = opened ?: return false
         val ref = openedCloud
         if (ref != null) {
-            val added = prefs.toggleCloudFavorite(ref.pluginId, ref.name)
-            cloudFavoritesRev++
+            val added = toggleCloudFavorite(ref.pluginId, ref.name)
             // 旧版本把云曲库文件按路径收藏过；顺手对齐一下，免得两边星星状态打架
             val favs = prefs.favorites
             if (added && info.path !in favs) {

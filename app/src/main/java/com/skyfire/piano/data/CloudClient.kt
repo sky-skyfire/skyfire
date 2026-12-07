@@ -121,6 +121,16 @@ interface CloudApi {
 
     /** 读取插件声明的云端收藏；不支持返回空。 */
     fun remoteFavorites(): List<String> = emptyList()
+
+    /** 插件是否声明了收藏写回（favoritesSync）。 */
+    val canSyncFavorites: Boolean get() = false
+
+    /**
+     * 把用户新加的收藏或完整收藏列表写回插件声明的接口。
+     * add 模式只在新加时发送一条；list 模式在每次收藏变化后发送完整列表。
+     * 没有声明或当前变化不需要发送时返回 false；网络错误由调用方处理。
+     */
+    fun syncFavorites(name: String, added: Boolean, all: Set<String>): Boolean = false
 }
 
 object CloudApis {
@@ -148,12 +158,13 @@ private abstract class BaseCloudApi(protected val plugin: CloudPlugin) : CloudAp
         kind: Kind = Kind.OTHER,
         follow: Boolean = plugin.followRedirects,
         responseCharset: String = "utf8",
+        allowEmpty: Boolean = false,
     ): String {
         CloudHttpPolicy.ensure(plugin)
         var attempt = 0
         while (true) {
             try {
-                return execute(url, method, body, contentType, headers, kind, follow, responseCharset)
+                return execute(url, method, body, contentType, headers, kind, follow, responseCharset, allowEmpty)
             } catch (e: CloudException) {
                 val message = e.message.orEmpty()
                 val status = Regex("HTTP (\\d{3})").find(message)?.groupValues?.get(1)?.toIntOrNull()
@@ -180,6 +191,7 @@ private abstract class BaseCloudApi(protected val plugin: CloudPlugin) : CloudAp
         kind: Kind,
         follow: Boolean,
         responseCharset: String,
+        allowEmpty: Boolean = false,
     ): String {
         val requestHeaders = LinkedHashMap<String, String>()
         requestHeaders.putAll(plugin.headers)
@@ -226,7 +238,7 @@ private abstract class BaseCloudApi(protected val plugin: CloudPlugin) : CloudAp
                 }
                 throw CloudException("HTTP $code：${bodyText.take(120)}")
             }
-            if (bodyText.isBlank()) throw CloudException("服务器返回空内容")
+            if (bodyText.isBlank() && !allowEmpty) throw CloudException("服务器返回空内容")
             return bodyText
         } finally {
             conn.disconnect()
@@ -539,6 +551,96 @@ private class GenericHttpCloudApi(plugin: CloudPlugin) : BaseCloudApi(plugin) {
         )
     }
 
+    override val canSyncFavorites: Boolean
+        get() = plugin.favoritesSync.isNotBlank() && syncPath().isNotBlank()
+
+    /**
+     * 插件声明 favoritesSync 后，把收藏变化写回服务器：
+     * - add：仅在新加收藏时发一条，请求体默认 {"add":{favoriteJson}}；
+     * - list：每次收藏变化后发完整列表，请求体默认 {"items":{favorites}}。
+     *
+     * {favorite} 是去掉显示后缀的原始 token，{favoriteJson} 是 JSON 字符串，
+     * {favorites} 是 token 的 JSON 数组；列表会去重排序，避免服务器端顺序抖动。
+     */
+    override fun syncFavorites(name: String, added: Boolean, all: Set<String>): Boolean {
+        if (!canSyncFavorites) return false
+        val listMode = plugin.favoritesSync.equals("list", ignoreCase = true)
+        if (!listMode && !added) return false
+        val token = favoriteToken(name)
+        if (!listMode && token.isBlank()) return false
+        val tokens = all.asSequence()
+            .map(::favoriteToken)
+            .filter { it.isNotBlank() }
+            .distinct()
+            .sorted()
+            .toList()
+        val vars = mapOf(
+            "favorite" to token,
+            "favoriteJson" to jsonString(token),
+            "favorites" to tokens.joinToString(",", "[", "]") { jsonString(it) },
+        )
+        val template = if (listMode) {
+            plugin.favoritesSyncListBody.ifBlank { """{"items":{favorites}}""" }
+        } else {
+            plugin.favoritesSyncAddBody.ifBlank { """{"add":{favoriteJson}}""" }
+        }
+        val req = build(
+            path = syncPath(),
+            name = name,
+            params = plugin.favoritesParams,
+            kind = ReqKind.FAVORITES,
+            extraVars = vars,
+            methodOverride = if (listMode) plugin.favoritesSyncListMethod
+            else plugin.favoritesSyncAddMethod,
+            bodyTemplateOverride = template,
+            contentTypeOverride = plugin.favoritesSyncContentType
+                .ifBlank { "application/json" },
+        )
+        request(
+            req.url, req.method, req.body, req.contentType,
+            headers = req.headers, kind = Kind.OTHER, follow = plugin.followRedirects,
+            responseCharset = plugin.favoritesResponseCharset, allowEmpty = true,
+        )
+        return true
+    }
+
+    private fun syncPath(): String = plugin.favoritesSyncPath.ifBlank { plugin.favoritesPath }
+
+    /**
+     * 云端收藏显示名通常形如「曲名 #123」；服务端按 id 或完整曲名匹配，
+     * 因此优先取 idPattern 的捕获组，否则去掉后缀、扩展名后按曲名发送。
+     */
+    private fun favoriteToken(raw: String): String {
+        val name = raw.trim()
+        if (name.isBlank()) return ""
+        val idRegex = runCatching { Regex(plugin.idPattern.ifBlank { "#(\\d+)" }) }
+            .getOrElse { Regex("#(\\d+)") }
+        val id = idRegex.find(name)?.groupValues?.getOrNull(1)?.trim()
+        if (!id.isNullOrBlank()) return id
+        return name.substringBeforeLast('.', name)
+            .replace(Regex("""\s+#[^#\s]+\s*$"""), "")
+            .trim()
+            .ifBlank { name }
+    }
+
+    private fun jsonString(value: String): String = buildString {
+        append('"')
+        value.forEach { c ->
+            when (c.code) {
+                34, 92 -> append(c)
+                10 -> { append(92.toChar()); append('n') }
+                13 -> { append(92.toChar()); append('r') }
+                9 -> { append(92.toChar()); append('t') }
+                in 0..31 -> {
+                    append(92.toChar()); append('u')
+                    append(c.code.toString(16).padStart(4, '0'))
+                }
+                else -> append(c)
+            }
+        }
+        append('"')
+    }
+
     private fun parseNames(
         root: Any,
         listPath: String = plugin.indexListPath,
@@ -646,6 +748,9 @@ private class GenericHttpCloudApi(plugin: CloudPlugin) : BaseCloudApi(plugin) {
         kind: ReqKind = ReqKind.SONG,
         page: Int? = null,
         extraVars: Map<String, String> = emptyMap(),
+        methodOverride: String? = null,
+        bodyTemplateOverride: String? = null,
+        contentTypeOverride: String? = null,
     ): Built {
         val tsMs = System.currentTimeMillis()
         val rawName = name.orEmpty()
@@ -655,13 +760,13 @@ private class GenericHttpCloudApi(plugin: CloudPlugin) : BaseCloudApi(plugin) {
         val nameOnly = rawName.substringBeforeLast('.', rawName)
             .replace(Regex("\\s*#\\d+\\s*$"), "")
             .trim()
-        val method = when (kind) {
+        val method = (methodOverride ?: when (kind) {
             ReqKind.SONG -> plugin.songMethod
             ReqKind.INDEX -> plugin.indexMethod
             ReqKind.SEARCH -> plugin.searchMethod.ifBlank { plugin.indexMethod }
             ReqKind.VERSION -> "GET"
             ReqKind.FAVORITES -> plugin.favoritesMethod
-        }.uppercase()
+        }).uppercase()
         val baseVars = mapOf(
             "name" to rawName,
             "nameOnly" to nameOnly,
@@ -699,7 +804,7 @@ private class GenericHttpCloudApi(plugin: CloudPlugin) : BaseCloudApi(plugin) {
             query[substitute(k, baseVars)] = substitute(v, baseVars)
         }
 
-        val bodyTemplate = when (kind) {
+        val bodyTemplate = bodyTemplateOverride ?: when (kind) {
             ReqKind.SONG -> plugin.songBody
             ReqKind.INDEX -> plugin.indexBody
             ReqKind.SEARCH -> plugin.searchBody
@@ -748,7 +853,7 @@ private class GenericHttpCloudApi(plugin: CloudPlugin) : BaseCloudApi(plugin) {
         }
         val body = unsignedBody?.let { substitute(it, vars) }
         val contentType = if (body == null) null
-        else when (kind) {
+        else contentTypeOverride ?: when (kind) {
             ReqKind.SONG -> plugin.songContentType
             ReqKind.INDEX -> plugin.indexContentType
             ReqKind.SEARCH -> plugin.searchContentType.ifBlank { plugin.indexContentType }

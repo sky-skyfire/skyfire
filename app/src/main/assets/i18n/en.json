@@ -641,6 +641,13 @@
   "支持什么": "What's supported",
   "支持从 ZIP 安装插件": "Support installing plugins from ZIP",
   "收藏": "Favorites",
+  "收藏写回": "Favorite sync",
+  "收藏接口已启用": "Cloud favorites interface enabled",
+  "写回模式：新加收藏": "Write-back mode: new favorites",
+  "写回模式：收藏列表": "Write-back mode: full list",
+  "已声明 favoritesSync，但没有 favoritesSyncPath 或 favoritesPath": "favoritesSync is declared, but neither favoritesSyncPath nor favoritesPath is set",
+  "favoritesSyncAddMethod=GET，新加收藏的请求体不会发送": "favoritesSyncAddMethod=GET: the request body of a new favorite will not be sent",
+  "favoritesSyncListMethod=GET，完整列表的请求体不会发送": "favoritesSyncListMethod=GET: the request body of the full list will not be sent",
   "收藏字段未启用": "Favorites field not enabled",
   "收藏结构": "Favorites structure",
   "收藏请求体": "Favorites request body",
@@ -3089,6 +3096,10 @@
   {
    "zh": "<<1>> · 没有 root —— su 不可用，或授权弹窗被拒",
    "text": "<<1>> · No root — su unavailable, or permission prompt denied"
+  },
+  {
+   "zh": "收藏写回失败（<<1>>）：<<2>>",
+   "text": "Favorite sync failed (<<1>>): <<2>>"
   }
  ]
 }
