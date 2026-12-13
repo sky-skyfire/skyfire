@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import androidx.core.net.toUri
 import com.skyfire.piano.MainActivity
 import com.skyfire.piano.shizuku.ShellAccess
 
@@ -126,7 +127,7 @@ object AppIconShortcut {
     }.getOrDefault(Permission.UNKNOWN)
 
     private fun colorOsShortcutPermission(context: Context): Permission = runCatching {
-        val uri = Uri.parse("content://settings/secure/launcher_shortcut_permission_settings")
+        val uri = "content://settings/secure/launcher_shortcut_permission_settings".toUri()
         context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             val index = cursor.getColumnIndex("value")
             if (index < 0) return Permission.UNKNOWN

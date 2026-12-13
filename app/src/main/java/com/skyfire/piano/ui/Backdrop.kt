@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import com.skyfire.piano.ui.theme.Backdrops
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -89,7 +90,7 @@ private fun rememberBackdropBitmap(uri: String): ImageBitmap? {
             null
         } else {
             withContext(Dispatchers.IO) {
-                runCatching { decodeBackdrop(context.contentResolver, Uri.parse(uri)) }.getOrNull()
+                runCatching { decodeBackdrop(context.contentResolver, uri.toUri()) }.getOrNull()
             }
         }
     }
