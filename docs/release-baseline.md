@@ -14,10 +14,10 @@ flock /tmp/skyfire-gradle.lock -c \
 
 - `BUILD SUCCESSFUL in 1m`，`lintVitalRelease` 通过。
 - 产物：`app/build/outputs/apk/release/app-release.apk`
-- 大小：**6,806,946 字节 ≈ 6.81 MB（十进制）/ 6.49 MiB**
-- sha256 前缀：`0e7dd1c90d95164d`
+- 大小：**4,334,434 字节 ≈ 4.33 MB（十进制）/ 4.13 MiB**（dex 压缩后；压缩前 6.81 MB）
+- sha256 前缀：`a11a5a746063d1b0`
 - versionCode 154 / versionName 1.10.75；minSdk 31 / targetSdk 37。
-- R8 + `shrinkResources` 均开启。
+- R8 + `shrinkResources` 均开启；`classes.dex` 用 `dex.useLegacyPackaging = true` 压缩。
 
 ## R8 修复
 
@@ -36,13 +36,26 @@ Skyfire 只用 tar / gzip / bzip2 / zip，已在 `app/proguard-rules.pro` 加：
 -dontwarn org.brotli.dec.**
 ```
 
+## dex 压缩
+
+`classes.dex` 原来以 Stored 方式打包（4.76 MB）。按 `docs/audit/APK_SIZE.md` §4.1 的实测结论，在 `app/build.gradle.kts` 加：
+
+```kotlin
+packaging {
+    dex.useLegacyPackaging = true
+}
+```
+
+结果：`classes.dex` 变成 `Defl:N 2,284,247`，APK **6,806,946 → 4,334,434 字节（−2.47 MB / −36.3%）**。
+代价是安装后首次启动多一次解压；GSI 实测冷启动 3 次 572 / 573 / 615 ms，中位数 **573ms**，没有比旧 release 基线（916ms）差。
+
 ## 签名
 
 仓库没有 `keystore.properties`，release 回退 **debug 签名**。这个包只能用于本地测试，不能分发。
 
 ## 设备验证
 
-- 安装 release 包成功，冷启动 916ms，进程正常，主界面完整。
+- 安装 release 包成功，冷启动 3 次 572 / 573 / 615 ms，中位数 **573ms**，进程正常，主界面完整。
 - 状态卡、搜索栏、空状态「重新扫描曲库」、底栏均正常，无 R8 裁剪导致的缺类。
 - **COUI 引擎复测正常**：手动截图和 `adb screencap` 都能出图；此前一次黑图是旧进程/首帧时序，不是 COUI 渲染故障。
 - 激进 COUI 模式已在 COUI 下验证：状态卡改为 `CouiCard`，见 `docs/ui-audit/COUI_AGGRESSIVE.md`。
@@ -51,5 +64,4 @@ Skyfire 只用 tar / gzip / bzip2 / zip，已在 `app/proguard-rules.pro` 加：
 ## 已知限制
 
 - release 是 debug 签名，不能发布。
-- GSI 上的 COUI 黑屏待查（可能是 COUI backdrop/RenderEffect 与 GSI 的兼容问题）。
 - 未接真机，未做 release 的启动耗时/内存/卡顿基线。

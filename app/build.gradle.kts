@@ -86,6 +86,9 @@ android {
         )
         // uinput 键盘的 JNI 库要按绝对路径 System.load，必须解压到 nativeLibraryDir
         jniLibs.useLegacyPackaging = true
+        // 侧载分发：压缩 classes.dex，APK 6.81MB → 4.32MB（实测，见 docs/audit/APK_SIZE.md §4.1）。
+        // 代价是首次启动多一次解压，安装后 dexopt 会抵消；Play 分发本来就会压缩，无收益。
+        dex.useLegacyPackaging = true
     }
 }
 

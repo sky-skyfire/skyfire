@@ -228,3 +228,12 @@ unzip -l "$APK" | sort -k1 -nr | head # 按原始大小排序
 ## 8. 附注（超出本卡范围，仅供参考）
 
 PCM 那 1.81 MB 是本卡认定「不能动」的部分。如果哪天要重新考虑，量化后的选项是：8-bit ADPCM 可压到约 0.5 MB（音质损失明显）、或把 15 个 2 秒采样裁到 1.5 秒（约 −0.45 MB，尾音会被切）。两条都要重出资产 + 改 `Sampler`，不是配置能解决的，所以不建议放进这一轮优化。
+
+## 9. 落地验证（2026-12-14 00:26，主会话执行）
+
+- `app/build.gradle.kts` 已加 `packaging { dex.useLegacyPackaging = true }`。
+- `assembleRelease` 成功：**4,334,434 字节 = 4.33 MB**（−2,472,512 B，−36.3%）。
+- `unzip -v`：`classes.dex` 4,761,396 → `Defl:N 2,284,247`（52%）。
+- GSI 冷启动 3 次：572 / 573 / 615 ms，中位数 **573ms**（旧 release 基线 916ms）。
+- release + 激进 COUI 截图正常（`release-compressed.png`）。
+- 结论：第一优先项已落地，收益与预估一致（预估 4.32 MB，实际 4.33 MB）。
