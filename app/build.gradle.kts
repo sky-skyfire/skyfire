@@ -15,6 +15,12 @@ val keystoreProperties = Properties().apply {
     }
 }
 
+// debug 包有 16 个 dex，GSI 上又没 dexopt；压缩 dex 会把 debug 冷启动从 3.3s 拉到 3.9s。
+// 所以只对 release 压缩：debug 保持 Stored，release 走 Defl（6.81MB → 4.33MB）。
+// 依据：docs/audit/APK_SIZE.md §4.1 / docs/audit/STARTUP.md。
+val debugOnlyBuild = gradle.startParameter.taskNames.isNotEmpty() &&
+    gradle.startParameter.taskNames.all { it.contains("Debug", ignoreCase = true) }
+
 android {
     namespace = "com.skyfire.piano"
     compileSdk = 37
@@ -86,9 +92,9 @@ android {
         )
         // uinput 键盘的 JNI 库要按绝对路径 System.load，必须解压到 nativeLibraryDir
         jniLibs.useLegacyPackaging = true
-        // 侧载分发：压缩 classes.dex，APK 6.81MB → 4.32MB（实测，见 docs/audit/APK_SIZE.md §4.1）。
-        // 代价是首次启动多一次解压，安装后 dexopt 会抵消；Play 分发本来就会压缩，无收益。
-        dex.useLegacyPackaging = true
+        // 侧载分发：压缩 classes.dex，APK 6.81MB → 4.33MB（实测，见 docs/audit/APK_SIZE.md §4.1）。
+        // debug 不压（16 dex + 无 dexopt，压了冷启动 3.3s→3.9s）；release 才压。
+        dex.useLegacyPackaging = !debugOnlyBuild
     }
 }
 
