@@ -14,8 +14,8 @@ flock /tmp/skyfire-gradle.lock -c \
 
 - `BUILD SUCCESSFUL in 1m`，`lintVitalRelease` 通过。
 - 产物：`app/build/outputs/apk/release/app-release.apk`
-- 大小：**4,377,490 字节 ≈ 4.38 MB（十进制）/ 4.17 MiB**（dex 压缩后；压缩前 6.81 MB）
-- sha256 前缀：`e1241a2f1fe27039`
+- 大小：**4,390,254 字节 ≈ 4.39 MB（十进制）/ 4.19 MiB**（dex 压缩 + release 签名后；压缩前 6.81 MB）
+- sha256 前缀：`cdcb3b23d2279091`
 - versionCode 154 / versionName 1.10.75；minSdk 31 / targetSdk 37。
 - R8 + `shrinkResources` 均开启；`classes.dex` 用 `dex.useLegacyPackaging = !debugOnlyBuild`（release 压缩，debug 不压）。
 
@@ -46,12 +46,20 @@ packaging {
 }
 ```
 
-结果：`classes.dex` 变成 `Defl:N 2,324,215`，APK **6,806,946 → 4,377,490 字节（−2.43 MB / −35.7%）**。
-debug 包不压缩（16 dex + 无 dexopt，压了冷启动 3.3s→3.9s），release 才压；debug 冷启动 3.1s（I18n 懒加载后），release 实测 3 次 580 / 618 / 579 ms，中位数 **580ms**。
+结果：`classes.dex` 变成 `Defl:N 2,324,215`，APK **6,806,946 → 4,390,254 字节（−2.42 MB / −35.5%）**。
+debug 包不压缩（16 dex + 无 dexopt，压了冷启动 3.3s→3.9s），release 才压；debug 冷启动 3.1s（I18n 懒加载后），release 实测 3 次 580 / 618 / 579 ms，中位数 **580ms**（同代码 debug-signed 包；签名块只增加约 2.8KB，不影响运行时）。
 
 ## 签名
 
-仓库没有 `keystore.properties`，release 回退 **debug 签名**。这个包只能用于本地测试，不能分发。
+release 现在用本地 keystore 签名：
+
+- `keystore/skyfire-release.jks`：RSA 4096，alias `skyfire`，有效期 10000 天
+- `keystore.properties`：`chmod 600`，已加入 `.gitignore`（不进版本库）
+- `apksigner verify --print-certs`：`CN=Skyfire, OU=Mobile, O=Skyfire, L=Shanghai, ST=Shanghai, C=CN`
+- 证书 SHA-256：`77033eadfae55ea8ba74ea50fc2b1095573ab21c3a2baab27942e5cb74495816`
+
+**keystore 和密码文件必须备份**；丢失后无法覆盖安装/更新已发布的包。
+已安装的 debug 签名包不能直接升级到 release 签名包，需要先卸载（会清应用数据）。
 
 ## 设备验证
 
@@ -63,5 +71,5 @@ debug 包不压缩（16 dex + 无 dexopt，压了冷启动 3.3s→3.9s），rele
 
 ## 已知限制
 
-- release 是 debug 签名，不能发布。
+- release 已用本地 keystore 签名，可侧载分发；keystore 必须备份。
 - 未接真机，未做 release 的启动耗时/内存/卡顿基线。
