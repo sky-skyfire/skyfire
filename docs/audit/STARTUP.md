@@ -202,3 +202,32 @@ START u0 (0ms)                                  ActivityTaskManager: START u0 {.
    `dalvik.vm.usejit` + 批次；仓库已记 573ms、本轮 571ms，任务正文 916ms 属更早批次，三者归档时注明，别写成性能回退/提升。
 3. 若确要抠固定开销：先量 `ShizukuProvider` 与三个 Initializer 各自耗时（`Trace`/打点），
    再考虑 I18n 懒加载与主题色板缓存；每步配截图回归与全量单测（现基线 303 用例，`docs/android-baseline.md`）。
+
+## 7. 落地：I18n 懒加载（2026-12-14 00:56）
+
+atrace（`view` 分类 + `Trace.beginSection` 临时埋点）在 debug 包上抓到：
+
+| 区段 | 耗时 |
+|---|---:|
+| `Skyfire/App.onCreate` | 505.2 ms |
+| └ `Skyfire/I18n.loadAll` | **460.9 ms**（占 App.onCreate 91%） |
+| `Skyfire/ThemePalette`（首次组合） | 120.4 ms |
+| `Skyfire/MainState` | 99.3 ms |
+| `Skyfire/setContent` | 28.4 ms |
+
+`loadAll` 解析 `assets/i18n/en.json`（142,932 B）并建 exact/prefix/fragment 索引；中文是源语言，**根本用不到这份字典**。
+
+改动（`i18n/I18n.kt`）：
+
+- `init` 只做 `assets.list("i18n")` 发现语言文件（`discoverLanguages`），不解析 JSON；
+- 中文（含 `auto` → 中文）直接 `current = "zh"`，跳过 `loadAll`；
+- 只有真正切到非中文（`init` 设置 en / 设置页切 en / 第一次 `tr`）才 `ensureLoaded`；
+- 语言列表先按文件名建 `en` 项，`loadAll` 后用 `meta` 里的 nativeName 覆盖。
+
+结果（同一台 GSI）：
+
+- debug 冷启动 3 次：**3110 / 3109 / 3122 ms**，中位数 **3110ms**（改前 3537 / 3546 / 3526，中位数 3537ms）；
+- release 包：**580 / 618 / 579 ms**，中位数 **580ms**（改前 624ms）；
+- 中文启动 trace 里 `Skyfire/I18n.loadAll` 消失；`app_lang=en` 时仍会加载，英文界面正常。
+
+已知覆盖缺口（既有，不是本次引入）：`StatusHero` 的「已就绪 / 可以开始演奏」等字面量没有走 `I18n.tr`，英文下仍显示中文；属翻译覆盖问题，留待单独处理。

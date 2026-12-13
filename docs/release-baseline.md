@@ -14,8 +14,8 @@ flock /tmp/skyfire-gradle.lock -c \
 
 - `BUILD SUCCESSFUL in 1m`，`lintVitalRelease` 通过。
 - 产物：`app/build/outputs/apk/release/app-release.apk`
-- 大小：**4,377,026 字节 ≈ 4.38 MB（十进制）/ 4.17 MiB**（dex 压缩后；压缩前 6.81 MB）
-- sha256 前缀：`9cedeb5957c8baac`
+- 大小：**4,377,490 字节 ≈ 4.38 MB（十进制）/ 4.17 MiB**（dex 压缩后；压缩前 6.81 MB）
+- sha256 前缀：`e1241a2f1fe27039`
 - versionCode 154 / versionName 1.10.75；minSdk 31 / targetSdk 37。
 - R8 + `shrinkResources` 均开启；`classes.dex` 用 `dex.useLegacyPackaging = !debugOnlyBuild`（release 压缩，debug 不压）。
 
@@ -46,8 +46,8 @@ packaging {
 }
 ```
 
-结果：`classes.dex` 变成 `Defl:N 2,323,761`，APK **6,806,946 → 4,377,026 字节（−2.43 MB / −35.7%）**。
-debug 包不压缩（16 dex + 无 dexopt，压了冷启动 3.3s→3.9s），release 才压；debug 冷启动 3.5s，release 实测 3 次 610 / 667 / 624 ms，中位数 **624ms**。
+结果：`classes.dex` 变成 `Defl:N 2,324,215`，APK **6,806,946 → 4,377,490 字节（−2.43 MB / −35.7%）**。
+debug 包不压缩（16 dex + 无 dexopt，压了冷启动 3.3s→3.9s），release 才压；debug 冷启动 3.1s（I18n 懒加载后），release 实测 3 次 580 / 618 / 579 ms，中位数 **580ms**。
 
 ## 签名
 
@@ -55,7 +55,7 @@ debug 包不压缩（16 dex + 无 dexopt，压了冷启动 3.3s→3.9s），rele
 
 ## 设备验证
 
-- 安装 release 包成功，冷启动 3 次 610 / 667 / 624 ms，中位数 **624ms**，进程正常，主界面完整。
+- 安装 release 包成功，冷启动 3 次 580 / 618 / 579 ms，中位数 **580ms**，进程正常，主界面完整。
 - 状态卡、搜索栏、空状态「重新扫描曲库」、底栏均正常，无 R8 裁剪导致的缺类。
 - **COUI 引擎复测正常**：手动截图和 `adb screencap` 都能出图；此前一次黑图是旧进程/首帧时序，不是 COUI 渲染故障。
 - 激进 COUI 模式已在 COUI 下验证：状态卡改为 `CouiCard`，见 `docs/ui-audit/COUI_AGGRESSIVE.md`。

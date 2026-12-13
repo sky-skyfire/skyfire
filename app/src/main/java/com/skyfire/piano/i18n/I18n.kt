@@ -1,5 +1,6 @@
 package com.skyfire.piano.i18n
 
+import android.annotation.SuppressLint
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,7 @@ import java.util.Locale
  * 中文（source）不用字典；没有对应 key 的文案原样返回。
  * 新增语言：复制 `en.json` 成 `xx.json`，改 `meta` 和译文，重启即可在设置里看到。
  */
+@SuppressLint("StaticFieldLeak") // 只存 applicationContext，不会泄漏 Activity
 object I18n {
 
     data class LangInfo(val code: String, val name: String, val nativeName: String)
@@ -67,31 +69,40 @@ object I18n {
 
     private val data = HashMap<String, LangData>()
     private var loaded = false
+    private var discovered = false
+    private var appCtx: Context? = null
 
     fun init(ctx: Context, settingId: String) {
-        if (!loaded) {
-            loaded = true
-            runCatching { loadAll(ctx.applicationContext) }
+        appCtx = ctx.applicationContext
+        if (!discovered) {
+            discovered = true
+            discoverLanguages(ctx.applicationContext)
         }
-        setLang(settingId)
+        setting = settingId
+        val resolved = resolve(settingId)
+        // 中文是源语言，不需要解析 en.json；只有真的切到非中文才加载字典。
+        if (resolved != "zh") ensureLoaded(ctx.applicationContext)
+        current = resolved
     }
 
     /** 切换语言；传入 "auto" 时跟随系统，找不到对应语言就退回中文。 */
     fun setLang(code: String) {
         setting = code
-        current = resolve(code)
+        val resolved = resolve(code)
+        if (resolved != "zh") appCtx?.let { ensureLoaded(it) }
+        current = resolved
     }
 
     private fun resolve(code: String): String {
         if (code != "auto") {
-            return if (code == "zh" || data.containsKey(code)) code else "zh"
+            return if (code == "zh" || languages.any { it.code == code }) code else "zh"
         }
         val sys = Locale.getDefault().language.lowercase()
         return when {
             sys.startsWith("zh") -> "zh"
-            data.containsKey(sys) -> sys
-            data.containsKey(sys.substringBefore('-')) -> sys.substringBefore('-')
-            data.containsKey("en") -> "en"
+            languages.any { it.code == sys } -> sys
+            languages.any { it.code == sys.substringBefore('-') } -> sys.substringBefore('-')
+            languages.any { it.code == "en" } -> "en"
             else -> "zh"
         }
     }
@@ -100,6 +111,8 @@ object I18n {
     fun tr(text: String): String {
         // 语言名用母语显示：切到英文后「简体中文」仍是「简体中文」，不翻成 Simplified Chinese
         if (languages.any { it.nativeName == text }) return text
+        if (current == "zh") return text
+        appCtx?.let { ensureLoaded(it) } ?: return text
         return translate(text, 0)
     }
 
@@ -185,6 +198,29 @@ object I18n {
         return null
     }
 
+    /** 只读文件名，先让设置页能看到语言选项；不解析 142KB 的 strings。 */
+    private fun discoverLanguages(ctx: Context) {
+        val files = ctx.assets.list("i18n").orEmpty()
+            .filter { it.endsWith(".json", ignoreCase = true) }
+            .sorted()
+        for (file in files) {
+            val code = file.substringBeforeLast('.').lowercase()
+            if (code == "zh" || languages.any { it.code == code }) continue
+            val display = when (code) {
+                "en" -> "English"
+                else -> code.uppercase()
+            }
+            languages.add(LangInfo(code, display, display))
+        }
+    }
+
+    /** 第一次真的需要非中文翻译时才解析 assets/i18n 下的 json。 */
+    private fun ensureLoaded(ctx: Context) {
+        if (loaded) return
+        loaded = true
+        runCatching { loadAll(ctx.applicationContext) }
+    }
+
     private fun loadAll(ctx: Context) {
         val files = ctx.assets.list("i18n").orEmpty()
             .filter { it.endsWith(".json", ignoreCase = true) }
@@ -201,7 +237,9 @@ object I18n {
             val nativeName = meta?.optString("nativeName").orEmpty().ifBlank { name }
             val lang = parse(root)
             data[code] = lang
-            if (languages.none { it.code == code }) languages.add(LangInfo(code, name, nativeName))
+            val info = LangInfo(code, name, nativeName)
+            val existing = languages.indexOfFirst { it.code == code }
+            if (existing >= 0) languages[existing] = info else languages.add(info)
         }
         languages.sortWith(compareBy({ if (it.code == source.code) 0 else 1 }, { it.code }))
     }
