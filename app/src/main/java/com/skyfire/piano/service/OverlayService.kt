@@ -23,6 +23,7 @@ import android.widget.Toast
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -121,7 +122,7 @@ class OverlayService : Service() {
     private var cloudSearchJob: Job? = null
     private var cloudSearchSeq = 0
     // 面板当前层级放在 Service 里：ComposeView 重挂/重建都不会把用户踢回二级
-    private var panelLevel by mutableStateOf(0)
+    private var panelLevel by mutableIntStateOf(0)
     // 收起后的小球位置：记住用户最后一次拖到的位置，首次则贴着面板当前位置，
     // 不再固定跳到屏幕最右边。
     private var lastBubbleX: Int? = null

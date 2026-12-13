@@ -1,6 +1,7 @@
 package com.skyfire.piano.core
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
@@ -21,11 +22,11 @@ object ScanProgress {
         private set
 
     /** 已经处理的文件数（缓存命中 + 新解析） */
-    var done by mutableStateOf(0)
+    var done by mutableIntStateOf(0)
         private set
 
     /** 这轮要处理的文件总数 */
-    var total by mutableStateOf(0)
+    var total by mutableIntStateOf(0)
         private set
 
     val fraction: Float

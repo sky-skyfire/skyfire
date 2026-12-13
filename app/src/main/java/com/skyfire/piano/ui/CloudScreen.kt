@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -719,7 +720,7 @@ private fun CloudBrowserScreen(state: MainState, plugin: CloudPlugin, onBack: ()
     var searchError by remember { mutableStateOf<String?>(null) }
     var searchHasMore by remember { mutableStateOf(false) }
     var searchLoadingMore by remember { mutableStateOf(false) }
-    var searchPage by remember { mutableStateOf(1) }
+    var searchPage by remember { mutableIntStateOf(1) }
     var favoriteOnly by remember { mutableStateOf(false) }
     val localFavorites = remember(plugin.id, state.cloudFavoritesRev) {
         state.localCloudFavoritesFor(plugin.id)

@@ -28,8 +28,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -154,7 +156,7 @@ fun ScorePreviewScreen(
 
     val sampler = remember { Sampler(InstrumentStore.loader(ctx)) }
     var playing by remember { mutableStateOf(false) }
-    var posMs by remember { mutableStateOf(0L) }
+    var posMs by remember { mutableLongStateOf(0L) }
     var dragMs by remember { mutableStateOf<Float?>(null) }
     val prefs = remember { Prefs.get(ctx) }
     val instruments = remember { InstrumentStore.all(ctx).ifEmpty { listOf("Piano") } }
@@ -275,7 +277,7 @@ fun ScorePreviewScreen(
             .map { it.key }.distinct().sortedDescending()
     }.orEmpty()
 
-    val headerCollapse = remember { mutableStateOf(0f) }
+    val headerCollapse = remember { mutableFloatStateOf(0f) }
     Column(
         Modifier
             .fillMaxSize()

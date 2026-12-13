@@ -21,13 +21,13 @@ class EditorState(private val context: Context) {
         private set
     var fileLabel: String by mutableStateOf("新建")
         private set
-    var tool: Int by mutableStateOf(1)          // 1=主旋律，2=和声，3=伴奏，0=橡皮，4=选择
+    var tool: Int by mutableIntStateOf(1)          // 1=主旋律，2=和声，3=伴奏，0=橡皮，4=选择
     /** 新音符默认长度（格数）；0 = 不写 dur，播放时按延音档推算；-1 = 按声部默认值 */
     var noteLenSlots: Int by mutableIntStateOf(1)
     var slotsPerPage: Int by mutableIntStateOf(24)
     var page: Int by mutableIntStateOf(0)
     var playing: Boolean by mutableStateOf(false)
-    var position: Int by mutableStateOf(0)
+    var position: Int by mutableIntStateOf(0)
     var message: String by mutableStateOf("")
     var rev: Int by mutableIntStateOf(0)         // 每次编辑 +1，驱动 Canvas 重绘
 
