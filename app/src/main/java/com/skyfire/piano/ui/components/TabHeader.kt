@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as M3Text
 import com.skyfire.piano.i18n.I18n
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -23,6 +24,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
 import com.skyfire.piano.ui.kit.LocalCouiAggressive
 import com.skyfire.piano.ui.kit.LocalSkyUiEngine
@@ -53,7 +55,7 @@ fun TabHeader(
     onBack: (() -> Unit)? = null,
 ) {
     if (LocalCouiAggressive.current) {
-        CouiTabHeader(title, subtitle, modifier, compact, onBack)
+        CouiTabHeader(title, subtitle, collapse, modifier, compact, onBack)
         return
     }
     if (LocalSkyUiEngine.current == ThemeEngine.MATERIAL) {
@@ -115,23 +117,31 @@ fun TabHeader(
 }
 
 /**
- * 激进 COUI 的页标题：直接用 COUI 的 HomeTitle / TopBar 字号与颜色，
- * 不再做「滚动时 30sp → 19sp」的自定义收放。
+ * 激进 COUI 的页标题：HomeTitle 与 TopBar 交叉淡出，跟着列表滚动收小；
+ * 字号和颜色都来自 COUI-Kit，不自己写 30sp→19sp。
  */
 @Composable
 private fun CouiTabHeader(
     title: String,
     subtitle: String?,
+    collapse: State<Float>,
     modifier: Modifier,
     compact: Boolean,
     onBack: (() -> Unit)?,
 ) {
     val colors = couiPageColors()
+    val t = collapse.value.coerceIn(0f, 1f)
+    val titleHeight = if (compact) 24.dp else lerp(40.dp, 24.dp, t)
     Column(
         modifier = modifier
             .fillMaxWidth()
+            // 滚动后补一层底色，列表从下面穿过去不会和标题糊在一起
+            .background(colors.background.copy(alpha = (t / 0.03f).coerceIn(0f, 1f)))
             .padding(horizontal = 16.dp)
-            .padding(top = if (compact) 4.dp else 10.dp, bottom = 6.dp),
+            .padding(
+                top = if (compact) 4.dp else (10f - 4f * t).dp,
+                bottom = if (compact) 2.dp else (6f + 2f * t).dp,
+            ),
     ) {
         androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
@@ -144,20 +154,35 @@ private fun CouiTabHeader(
                         .padding(end = 8.dp),
                 )
             }
-            CouiText(
-                text = I18n.tr(title),
-                kind = if (compact) CouiTextKind.TopBar else CouiTextKind.HomeTitle,
-                color = colors.title,
-                maxLines = 1,
-            )
+            Box(
+                modifier = Modifier.height(titleHeight),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                CouiText(
+                    text = I18n.tr(title),
+                    kind = CouiTextKind.HomeTitle,
+                    color = colors.title,
+                    maxLines = 1,
+                    modifier = Modifier.alpha((1f - t * 1.6f).coerceIn(0f, 1f)),
+                )
+                CouiText(
+                    text = I18n.tr(title),
+                    kind = CouiTextKind.TopBar,
+                    color = colors.title,
+                    maxLines = 1,
+                    modifier = Modifier.alpha(((t - 0.3f) / 0.7f).coerceIn(0f, 1f)),
+                )
+            }
         }
-        if (!subtitle.isNullOrBlank()) {
+        if (!subtitle.isNullOrBlank() && t < 0.3f) {
             CouiText(
                 text = I18n.tr(subtitle),
                 kind = CouiTextKind.ItemSummary,
                 color = colors.summary,
                 maxLines = 1,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier
+                    .padding(top = 2.dp)
+                    .alpha((1f - t * 3.3f).coerceIn(0f, 1f)),
             )
         }
     }

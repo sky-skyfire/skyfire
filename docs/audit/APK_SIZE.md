@@ -232,8 +232,8 @@ PCM 那 1.81 MB 是本卡认定「不能动」的部分。如果哪天要重新�
 ## 9. 落地验证（2026-12-14 00:26，主会话执行）
 
 - `app/build.gradle.kts` 已加 `packaging { dex.useLegacyPackaging = !debugOnlyBuild }`（release 压缩，debug 不压）。
-- 最终 `assembleRelease`（含 COUI search/dialog/radio + I18n 懒加载 + release 签名）：**4,390,254 字节 = 4.39 MB**（−2,416,692 B，−35.5%）。
-- `unzip -v`：`classes.dex` 4,832,040 → `Defl:N 2,324,215`（52%）。
-- GSI 冷启动 3 次：580 / 618 / 579 ms，中位数 **580ms**（旧 release 基线 916ms；签名块不影响运行时）。
+- 最终 `assembleRelease`（1.10.76，含 COUI search/dialog/radio + I18n 懒加载 + 顶栏收起 + release 签名）：**4,390,153 字节 = 4.39 MB**（−2,416,793 B，−35.5%）。
+- `unzip -v`：`classes.dex` 4,832,352 → `Defl:N 2,324,155`（52%）。
+- GSI 冷启动 3 次：592 / 560 / 603 ms，中位数 **592ms**（旧 release 基线 916ms；签名块不影响运行时）。
 - release + 激进 COUI + COUI 搜索框截图正常（`release-final.png`）。
 - 结论：第一优先项已落地，收益与预估一致（预估 4.32 MB，实际 4.39 MB；多出的 0.07 MB 是后续 COUI 搜索/弹窗/单选代码与签名块）。

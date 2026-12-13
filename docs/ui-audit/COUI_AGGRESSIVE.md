@@ -32,8 +32,8 @@ COUI 引擎下，大部分 UI 已经走 COUI-Kit：
   - `CouiCard` + `CouiText`（`HomeTitle` / `ItemTitle` / `ItemSummary`）+ `PrimaryPill`。
   - 不再画同心圆、不再叠贴纸、不再用自定义 hero 图片。
 - `TabHeader` → `CouiTabHeader`（`TabHeader.kt:55-56`, `:122`）：
-  - `CouiText`（`HomeTitle` / `TopBar` / `ItemSummary`）。
-  - 不再做滚动收放，标题高度固定。
+  - 展开态 `CouiText(HomeTitle)`，滚动后交叉淡出到 `CouiText(TopBar)`；`collapse` 从 `rememberCollapse` 传入。
+  - 标题高度 40dp→24dp，副标题 `t < 0.3` 淡出，背景随 `t` 补色。
 - 卡片、分组、空状态、按钮原本就是 COUI 分支，不变。
 - 底栏原本就是 `CouiNavigationBar`，不变。
 
@@ -45,6 +45,8 @@ COUI 引擎下，大部分 UI 已经走 COUI-Kit：
 |---|---|---|
 | 普通 COUI | `coui-normal.png` | 淡紫 `secondaryContainer` 卡 + 132dp 大对勾环 + Miuix 标题 |
 | 激进 COUI | `coui-aggressive-final.png` | 白色 `CouiCard`、无对勾环、`HomeTitle` 标题、`PrimaryPill` 按钮 |
+
+- 顶栏收起实测（signed release 1.10.76）：上滑前「乐谱」bounds `[24,51][144,111]`（60px），上滑后 `[24,45][78,81]`（36px），副标题消失。
 
 - 冷启动：`am start -W` TotalTime **3337ms**（GSI，debug 包）。
 - `adb exec-out screencap` 与 `adb shell screencap -p` 都能出图；此前一次 COUI 黑图是旧进程/首帧时序，不是渲染故障。
