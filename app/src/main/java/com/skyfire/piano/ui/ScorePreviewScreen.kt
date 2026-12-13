@@ -584,7 +584,7 @@ private fun KeyGridPreviewCanvas(
     val lookahead = 1_800L
     val gridCount = min(keyCount, rows * colsSafe)
 
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         val labelW = 36.dp
         val topH = 22.dp
         Canvas(
@@ -783,7 +783,7 @@ private fun ScorePreviewCanvas(
     val rows = keyCount.coerceAtLeast(1)
 
     Box(modifier) {
-        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize()) {
             val labelW = 42.dp
             val rulerH = 24.dp
             Canvas(

@@ -6,8 +6,8 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Density
 import com.skyfire.piano.data.Prefs
 import com.skyfire.piano.ui.kit.LocalSkyUiEngine
@@ -57,10 +57,10 @@ private val SkyMaterialTypography = Typography()
 @Composable
 fun SkyTheme(config: ThemeConfig, content: @Composable () -> Unit) {
     val dark = skyIsDark(config.mode)
-    val context = LocalContext.current
+    val resources = LocalResources.current
     // 壁纸强调色：Android 12+ 的 system_accent1_500 就是 Material You 的种子色
-    val wallpaperSeed = remember(context) {
-        runCatching { context.getColor(android.R.color.system_accent1_500) }
+    val wallpaperSeed = remember(resources) {
+        runCatching { resources.getColor(android.R.color.system_accent1_500, null) }
             .getOrDefault(ThemeSeeds.defaultSeed(config.engine))
     }
     val seed = when {
