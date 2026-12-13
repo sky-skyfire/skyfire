@@ -75,6 +75,8 @@ internal fun AppIconScreen(state: MainState, onBack: () -> Unit) {
     val context = LocalContext.current
     val prefs = state.prefs
     val scope = rememberCoroutineScope()
+    // 应用名走 stringResource，跟着 Configuration 变化刷新（LocalContext.getString 不会）
+    val appName = stringResource(R.string.app_name)
 
     var packs by remember { mutableStateOf<List<AppIconPack>>(emptyList()) }
     var loading by remember { mutableStateOf(true) }
@@ -213,7 +215,7 @@ internal fun AppIconScreen(state: MainState, onBack: () -> Unit) {
                                 AppIconShortcut.pin(
                                     context = context,
                                     key = "${pack.id}_${entry.id}",
-                                    label = I18n.tr(context.getString(R.string.app_name)),
+                                    label = I18n.tr(appName),
                                     bitmap = bitmap,
                                 )
                             }

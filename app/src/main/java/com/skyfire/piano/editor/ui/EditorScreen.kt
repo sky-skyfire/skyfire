@@ -714,7 +714,7 @@ private fun PianoRoll(state: EditorState, modifier: Modifier) {
     val labelPaint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
     val rulerPaint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
 
-    BoxWithConstraints(modifier) {
+    Box(modifier) {
         Canvas(
             Modifier
                 .fillMaxSize()
@@ -1062,7 +1062,7 @@ private fun Scrubber(state: EditorState, modifier: Modifier) {
     val total = state.totalSlots()
     val cur = if (rev >= 0) state.cursor.coerceIn(0, total - 1) else 0
     val perPage = state.slotsPerPage
-    BoxWithConstraints(modifier.height(26.dp)) {
+    Box(modifier.height(26.dp)) {
         Canvas(
             Modifier
                 .fillMaxSize()
