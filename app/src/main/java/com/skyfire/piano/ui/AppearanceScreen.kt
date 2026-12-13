@@ -73,6 +73,9 @@ import com.skyfire.piano.ui.theme.APPLE_ENGINE_ENABLED
 import com.skyfire.piano.ui.theme.ThemeEngine
 import com.skyfire.piano.ui.theme.ThemeMode
 import com.skyfire.piano.ui.theme.ThemeSeeds
+import com.itos.coui.radiobutton.CouiRadioButtonDefaults
+import com.itos.coui.radiobutton.RadioButton as CouiRadioButton
+import com.itos.coui.theme.CouiTheme
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
@@ -819,6 +822,11 @@ private fun PreviewSwatch(color: Color, label: String, modifier: Modifier = Modi
 @Composable
 private fun ThemeEngineRow(engine: ThemeEngine, selected: Boolean, onClick: () -> Unit) {
     val colors = MiuixTheme.colorScheme
+    // 引擎单选：COUI 引擎下用 COUI 的 RadioButton（连续曲率圆环 + 主题色），
+    // 其它引擎保留原来手画的 20dp 圆环，保证 Miuix / Material / Apple 观感不变。
+    val coui = LocalSkyUiEngine.current == ThemeEngine.COUI
+    val couiAccent = CouiTheme.colorScheme.accent
+    val couiDark = CouiTheme.isDark
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -826,16 +834,25 @@ private fun ThemeEngineRow(engine: ThemeEngine, selected: Boolean, onClick: () -
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier
-                .size(20.dp)
-                .clip(CircleShape)
-                .border(
-                    width = if (selected) 6.dp else 1.5.dp,
-                    color = if (selected) colors.primary else colors.outline,
-                    shape = CircleShape,
-                ),
-        )
+        if (coui) {
+            CouiRadioButton(
+                modifier = Modifier.size(22.dp),
+                selected = selected,
+                enabled = true,
+                colors = CouiRadioButtonDefaults.colors(couiAccent, couiDark),
+            )
+        } else {
+            Box(
+                Modifier
+                    .size(20.dp)
+                    .clip(CircleShape)
+                    .border(
+                        width = if (selected) 6.dp else 1.5.dp,
+                        color = if (selected) colors.primary else colors.outline,
+                        shape = CircleShape,
+                    ),
+            )
+        }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
