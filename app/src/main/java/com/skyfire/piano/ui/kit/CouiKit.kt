@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.itos.coui.backdrop.CouiBackdrop
+import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.effect.CouiFloatingRenderer
 import com.itos.coui.effect.couiButtonFeedback
 import com.itos.coui.icons.CouiIcons
@@ -46,11 +47,15 @@ import com.itos.coui.menu.couiMenuAnchor
 import com.itos.coui.menu.rememberCouiMenuAnchor
 import com.itos.coui.navigation.CouiNavigationItem
 import com.itos.coui.navigation.NavigationBar
+import com.itos.coui.search.CouiSearchBarDefaults
+import com.itos.coui.search.SearchBar
+import com.itos.coui.search.rememberCouiSearchBarState
 import com.itos.coui.segmentbutton.SegmentedControl
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text as CouiText
 import com.itos.coui.theme.CouiTheme
 import com.skyfire.piano.i18n.I18n
+import com.skyfire.piano.ui.theme.ThemeEngine
 
 /**
  * COUI（ColorOS 17）引擎的公共部件。
@@ -292,5 +297,71 @@ fun CouiNavigationBar(
         items = items,
         selectedIndex = selectedIndex,
         onSelection = onSelection,
+    )
+}
+
+/**
+ * 搜索框（COUI 引擎走 `SearchBar`，其余引擎仍走 [TextField]）。
+ *
+ * COUI-Kit 没有通用单行文本框，只有搜索形态的 `SearchBar`：
+ * - 收起态 = 一条 40dp 高的胶囊（`CouiCapsuleShape`），显示占位符；
+ * - 点一下展开：自动接管焦点并弹出输入法，右侧滑出「取消」；
+ * - 输入时通过 [onQueryChange] 回调，**收起态不会回调**（COUI 实现里
+ *   `onQueryChange` 有 `expanded` 判断，见 SearchBarKt），所以收起态
+ *   只能显示、不能直接编辑——这是 ColorOS 搜索条的交互模型；
+ * - 点「取消」收起时顺带清空关键词，和 ColorOS 一致：退出搜索，
+ *   列表恢复全量，不留下一个看不见的过滤条件。
+ *
+ * 两个实现细节（`javap` 核过字节码，别照直觉改）：
+ * 1. `backdrop` 是**必填**参数。默认值取自 `LocalCouiToolbarBackdrop` /
+ *    `LocalCouiBackdrop`，这里不是顶栏作用域、两个都为空时 SearchBar 直接
+ *    抛 `IllegalStateException("搜索需要显式 backdrop 或独立的顶栏作用域")`。
+ * 2. **不能**把主页那张 `couiBackdrop` 传进来：主页正文被
+ *    `Modifier.couiBackdrop(...)` 录制，搜索框本身在录制子树里，
+ *    采样自己会自反馈。给它一张独立的、没挂录制源的 backdrop，SearchBar
+ *    就走 `colors.fallbackBackground`（主题 `container`）实心胶囊，
+ *    和 ColorOS 设置页的搜索条观感一致，也不额外常驻一张全屏图层。
+ *
+ * 注意 `SearchBar` 自带 16dp 横向外边距（`CouiSearchBarDefaults.horizontalMargin`），
+ * 放进已经有 16dp 内容内边距的列表后总缩进是 32dp——这是 COUI 自己的规格。
+ */
+@Composable
+fun CouiSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+) {
+    if (LocalSkyUiEngine.current != ThemeEngine.COUI) {
+        // 另外三套引擎的观感不在这里改：仍然交给统一的 TextField 分发。
+        TextField(
+            value = query,
+            onValueChange = onQueryChange,
+            modifier = modifier,
+            label = placeholder,
+            useLabelAsPlaceholder = true,
+        )
+        return
+    }
+    val dark = CouiTheme.isDark
+    var expanded by remember { mutableStateOf(false) }
+    val state = rememberCouiSearchBarState(expanded)
+    val backdrop = rememberCouiBackdrop()
+    SearchBar(
+        modifier = modifier,
+        state = state,
+        query = query,
+        onQueryChange = onQueryChange,
+        onExpandedChange = { nowExpanded ->
+            expanded = nowExpanded
+            if (!nowExpanded && query.isNotEmpty()) onQueryChange("")
+        },
+        placeholder = I18n.tr(placeholder),
+        cancelText = I18n.tr("取消"),
+        clearDescription = I18n.tr("清除"),
+        dark = dark,
+        backdrop = backdrop,
+        onSearch = {},
+        colors = CouiSearchBarDefaults.colors(dark),
     )
 }

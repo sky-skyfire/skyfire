@@ -68,6 +68,7 @@ import com.skyfire.piano.ui.components.StatusHero
 import com.skyfire.piano.ui.kit.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.CouiNavigationBar
 import com.skyfire.piano.ui.kit.CouiRow
+import com.skyfire.piano.ui.kit.CouiSearchField
 import com.itos.coui.backdrop.couiBackdrop
 import com.itos.coui.backdrop.rememberCouiBackdrop
 import com.itos.coui.effect.CouiFloatingRenderer
@@ -76,7 +77,6 @@ import com.itos.coui.theme.CouiTheme
 import com.skyfire.piano.ui.kit.appleSurface
 import com.skyfire.piano.ui.kit.Scaffold
 import com.skyfire.piano.ui.kit.Text
-import com.skyfire.piano.ui.kit.TextField
 import com.skyfire.piano.ui.theme.ThemeEngine
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.SkyHaptics
@@ -575,11 +575,10 @@ private fun SongListTab(
             }
             item(key = "search") {
                 Spacer(Modifier.height(12.dp))
-                TextField(
-                    value = state.query,
-                    onValueChange = { state.query = it },
-                    label = "搜索乐谱",
-                    useLabelAsPlaceholder = true,
+                CouiSearchField(
+                    query = state.query,
+                    onQueryChange = { state.query = it },
+                    placeholder = "搜索乐谱",
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
