@@ -108,7 +108,7 @@ dependencies {
     // Miuix Navigation3：二级页模板（NavDisplay + 预测性返回 + 左滑返回）
     implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.4")
     // Material 3 界面引擎：和 Miuix 引擎二选一（版本跟 miuix 0.9.4 的 window-size-class 对齐）
-    implementation("org.jetbrains.compose.material3:material3-android:1.12.0-alpha03")
+    implementation("org.jetbrains.compose.material3:material3-android:1.13.0")
     // 主题引擎的调色盘生成：Miuix 运行时本来就带这个库，这里显式声明才能编译期调用
     implementation("com.materialkolor:material-color-utilities:5.0.1")
     implementation("androidx.activity:activity-compose:1.13.0")
