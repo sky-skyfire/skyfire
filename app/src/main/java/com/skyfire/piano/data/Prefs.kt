@@ -160,6 +160,11 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         get() = sp.getString(K_THEME_ENGINE, "coui") ?: "coui"
         set(v) = sp.edit().putString(K_THEME_ENGINE, v).apply()
 
+    /** 激进 COUI：COUI 引擎下优先用组件库，关闭自定义绘制的状态卡/标题 */
+    var couiAggressive: Boolean
+        get() = sp.getBoolean(K_COUI_AGGRESSIVE, false)
+        set(v) = sp.edit().putBoolean(K_COUI_AGGRESSIVE, v).apply()
+
     /** 桌面图标样式（alias 的 id）：default / aurora / night / sakura */
     var appIcon: String
         get() = sp.getString(K_APP_ICON, "default") ?: "default"
@@ -691,6 +696,7 @@ class Prefs private constructor(private val sp: SharedPreferences) {
         private const val K_DISCLAIMER = "disclaimer_accepted"
         private const val K_HAPTICS = "haptics"
         private const val K_REVEAL_ENGINES = "reveal_hidden_engines"
+        private const val K_COUI_AGGRESSIVE = "coui_aggressive"
         private const val K_CLOUD_ENABLED = "cloud_enabled"
         private const val K_CLOUD_ALLOW_HTTP = "cloud_allow_http"
         private const val K_FAVORITES = "favorites"

@@ -92,6 +92,7 @@ class MainState(val ctx: Context) {
 
     /** 外观：引擎 / 自定义种子色 / 取色风格 / 规范 / AMOLED；同样放在 state 里让界面当帧重绘 */
     var themeEngine by mutableStateOf(prefs.themeEngine)
+    var couiAggressive by mutableStateOf(prefs.couiAggressive)
     var seedColor by mutableIntStateOf(prefs.seedColor)
     var paletteStyle by mutableStateOf(prefs.paletteStyle)
     var colorSpec by mutableStateOf(prefs.colorSpec)
@@ -114,6 +115,7 @@ class MainState(val ctx: Context) {
     /** 当前完整的主题配置（SkyTheme 和外观页共用一份） */
     fun themeConfig(): ThemeConfig = ThemeConfig(
         engine = ThemeEngine.from(themeEngine),
+        couiAggressive = couiAggressive,
         mode = ThemeMode.from(theme),
         dynamicColor = dynamicColor,
         seedColor = seedColor,

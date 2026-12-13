@@ -17,13 +17,18 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.skyfire.piano.ui.kit.LocalCouiAggressive
 import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.kit.couiPageColors
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.theme.ThemeEngine
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -47,6 +52,10 @@ fun TabHeader(
     /** 二级页：标题左边挂一个「‹」，跟着标题一起收小，但一直在 */
     onBack: (() -> Unit)? = null,
 ) {
+    if (LocalCouiAggressive.current) {
+        CouiTabHeader(title, subtitle, modifier, compact, onBack)
+        return
+    }
     if (LocalSkyUiEngine.current == ThemeEngine.MATERIAL) {
         MaterialTabHeader(title, subtitle, collapse, modifier, compact, onBack)
         return
@@ -100,6 +109,55 @@ fun TabHeader(
                 modifier = Modifier
                     .padding(top = if (compact) 0.dp else 2.dp)
                     .alpha((1f - t * 3.3f).coerceIn(0f, 1f)),
+            )
+        }
+    }
+}
+
+/**
+ * 激进 COUI 的页标题：直接用 COUI 的 HomeTitle / TopBar 字号与颜色，
+ * 不再做「滚动时 30sp → 19sp」的自定义收放。
+ */
+@Composable
+private fun CouiTabHeader(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier,
+    compact: Boolean,
+    onBack: (() -> Unit)?,
+) {
+    val colors = couiPageColors()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(top = if (compact) 4.dp else 10.dp, bottom = 6.dp),
+    ) {
+        androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
+            if (onBack != null) {
+                CouiText(
+                    text = "‹",
+                    kind = CouiTextKind.TopBar,
+                    color = colors.accent,
+                    modifier = Modifier
+                        .tapHaptic(onClick = onBack)
+                        .padding(end = 8.dp),
+                )
+            }
+            CouiText(
+                text = I18n.tr(title),
+                kind = if (compact) CouiTextKind.TopBar else CouiTextKind.HomeTitle,
+                color = colors.title,
+                maxLines = 1,
+            )
+        }
+        if (!subtitle.isNullOrBlank()) {
+            CouiText(
+                text = I18n.tr(subtitle),
+                kind = CouiTextKind.ItemSummary,
+                color = colors.summary,
+                maxLines = 1,
+                modifier = Modifier.padding(top = 2.dp),
             )
         }
     }

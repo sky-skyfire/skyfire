@@ -86,6 +86,9 @@ import top.yukonga.miuix.kmp.window.WindowDialog as MiuixWindowDialog
  */
 val LocalSkyUiEngine = staticCompositionLocalOf { ThemeEngine.MIUIX }
 
+/** 激进 COUI：只在 COUI 引擎下由 SkyTheme 置为 true。 */
+val LocalCouiAggressive = staticCompositionLocalOf { false }
+
 @Composable
 private fun isMaterial(): Boolean = LocalSkyUiEngine.current == ThemeEngine.MATERIAL
 

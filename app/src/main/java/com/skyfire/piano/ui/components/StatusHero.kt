@@ -56,7 +56,12 @@ import com.skyfire.piano.ui.Glyphs
 import com.skyfire.piano.ui.MainState
 import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
+import com.skyfire.piano.ui.kit.LocalCouiAggressive
 import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.kit.CouiCard
+import com.skyfire.piano.ui.kit.couiPageColors
+import com.itos.coui.text.CouiTextKind
+import com.itos.coui.text.Text as CouiText
 import com.skyfire.piano.ui.kit.AppleButtonSecondary
 import com.skyfire.piano.ui.kit.AppleButtonPrimary
 import com.skyfire.piano.ui.kit.AppleText
@@ -90,6 +95,10 @@ fun StatusHero(
         decodeStickers(state.prefs.heroStickers)
     }
     val engine = LocalSkyUiEngine.current
+    if (engine == ThemeEngine.COUI && LocalCouiAggressive.current) {
+        StatusHeroCoui(model, modifier)
+        return
+    }
     state.heroCardRev
     val imagePath = state.prefs.homeCardImage
     val heroImage by produceState<ImageBitmap?>(null, imagePath) {
@@ -135,6 +144,50 @@ fun StatusHero(
             else -> StatusHeroMiuix(model, Modifier.fillMaxWidth(), bgAlpha)
         }
         StickerLayer(stickers, Modifier.matchParentSize())
+    }
+}
+
+/**
+ * 激进 COUI 的状态卡：只用 COUI 的 Card / Text / Button，不画同心圆、不叠贴纸。
+ * 颜色、字号、圆角全部交给 COUI-Kit，和 ColorOS 原生设置页同一套。
+ */
+@Composable
+private fun StatusHeroCoui(model: StatusModel, modifier: Modifier) {
+    val colors = couiPageColors()
+    CouiCard(modifier) {
+        Column(Modifier.fillMaxWidth().padding(20.dp)) {
+            if (model.badges.isNotEmpty()) {
+                CouiText(
+                    text = model.badges.joinToString(" · "),
+                    kind = CouiTextKind.ItemSummary,
+                    color = colors.summary,
+                )
+                Spacer(Modifier.height(10.dp))
+            }
+            CouiText(text = model.status, kind = CouiTextKind.HomeTitle, color = colors.title)
+            Spacer(Modifier.height(2.dp))
+            CouiText(text = model.headline, kind = CouiTextKind.ItemTitle, color = colors.title)
+            Spacer(Modifier.height(4.dp))
+            CouiText(text = model.meta, kind = CouiTextKind.ItemSummary, color = colors.summary, maxLines = 1)
+            if (model.missing.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                model.missing.forEach { action ->
+                    CouiText(
+                        text = action.label,
+                        kind = CouiTextKind.ItemSummary,
+                        color = colors.accent,
+                        modifier = Modifier.tapHaptic(onClick = action.onClick),
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PrimaryPill(text = model.primary.label, onClick = model.primary.onClick)
+                model.secondary?.let { action ->
+                    GhostPill(text = action.label, onClick = action.onClick)
+                }
+            }
+        }
     }
 }
 

@@ -9,6 +9,8 @@ package com.skyfire.piano.ui.theme
 data class ThemeConfig(
     /** 界面引擎：Miuix（HyperOS 风格）或 Material 3（Google 风格） */
     val engine: ThemeEngine = ThemeEngine.MIUIX,
+    /** 激进 COUI：开启后 COUI 引擎优先用组件库，不自己画状态卡/标题 */
+    val couiAggressive: Boolean = false,
     val mode: ThemeMode = ThemeMode.SYSTEM,
     /** 从壁纸取强调色；打开时忽略 [seedColor] */
     val dynamicColor: Boolean = true,

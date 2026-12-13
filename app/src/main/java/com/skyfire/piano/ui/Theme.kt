@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.unit.Density
 import com.skyfire.piano.data.Prefs
+import com.skyfire.piano.ui.kit.LocalCouiAggressive
 import com.skyfire.piano.ui.kit.LocalSkyUiEngine
 import com.skyfire.piano.ui.theme.AppleThemeTokens
 import com.skyfire.piano.ui.theme.LocalAppleTokens
@@ -100,6 +101,7 @@ fun SkyTheme(config: ThemeConfig, content: @Composable () -> Unit) {
 
     CompositionLocalProvider(
         LocalSkyUiEngine provides config.engine,
+        LocalCouiAggressive provides (config.engine == ThemeEngine.COUI && config.couiAggressive),
         LocalAppleTokens provides draftInk,
         LocalDensity provides scaledDensity,
     ) {
@@ -119,6 +121,7 @@ fun SkyTheme(config: ThemeConfig, content: @Composable () -> Unit) {
 /** 从 SharedPreferences 读出完整外观配置（悬浮窗在非 Compose 上下文里也要用）。 */
 fun Prefs.themeConfig(): ThemeConfig = ThemeConfig(
     engine = ThemeEngine.from(themeEngine),
+    couiAggressive = couiAggressive,
     mode = ThemeMode.from(theme),
     dynamicColor = dynamicColor,
     seedColor = seedColor,

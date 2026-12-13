@@ -180,6 +180,30 @@ fun AppearanceScreen(state: MainState, onBack: () -> Unit) {
                         prefs.themeEngine = ThemeEngine.COUI.id
                     },
                 )
+                if (state.themeEngine == ThemeEngine.COUI.id) {
+                    DividerLine()
+                    SettingRow(
+                        title = "激进 COUI",
+                        subtitle = if (state.couiAggressive) {
+                            "全部优先使用 COUI 组件，关闭自定义状态卡/标题"
+                        } else {
+                            "保留自定义绘制的状态卡和标题"
+                        },
+                        trailing = {
+                            Switch(
+                                checked = state.couiAggressive,
+                                onCheckedChange = {
+                                    state.couiAggressive = it
+                                    prefs.couiAggressive = it
+                                },
+                            )
+                        },
+                        onClick = {
+                            state.couiAggressive = !state.couiAggressive
+                            prefs.couiAggressive = state.couiAggressive
+                        },
+                    )
+                }
                 if (APPLE_ENGINE_ENABLED || state.revealHiddenEngines || state.themeEngine == ThemeEngine.APPLE.id) {
                     DividerLine()
                     ThemeEngineRow(

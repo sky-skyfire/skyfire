@@ -44,7 +44,8 @@ Skyfire 只用 tar / gzip / bzip2 / zip，已在 `app/proguard-rules.pro` 加：
 
 - 安装 release 包成功，冷启动 916ms，进程正常，主界面完整。
 - 状态卡、搜索栏、空状态「重新扫描曲库」、底栏均正常，无 R8 裁剪导致的缺类。
-- **COUI 引擎在这台 GSI 上黑屏**（首帧后整屏黑，UI 树正常）；切到 **Miuix** 引擎后显示正常。真机（荣耀 BVL-AN16）需要再确认 COUI。
+- **COUI 引擎复测正常**：手动截图和 `adb screencap` 都能出图；此前一次黑图是旧进程/首帧时序，不是 COUI 渲染故障。
+- 激进 COUI 模式已在 COUI 下验证：状态卡改为 `CouiCard`，见 `docs/ui-audit/COUI_AGGRESSIVE.md`。
 - 真机启动/卡顿数据未采集；本报告只有 release 构建与 GSI 启动结果。
 
 ## 已知限制
