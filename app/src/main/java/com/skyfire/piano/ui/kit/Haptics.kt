@@ -1,7 +1,6 @@
 package com.skyfire.piano.ui.kit
 
 import android.content.Context
-import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -36,12 +35,7 @@ object SkyHaptics {
         val ctx = appContext ?: return
         if (!Prefs.get(ctx).haptics) return
         val v = vibrator ?: run {
-            val svc = if (Build.VERSION.SDK_INT >= 31) {
-                (ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                ctx.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-            }
+            val svc = (ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
             svc?.also { vibrator = it }
         } ?: return
         if (!v.hasVibrator()) return

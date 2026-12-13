@@ -702,8 +702,7 @@ class SongRepo(private val ctx: Context, private val prefs: Prefs) {
     private fun appVersion(): Long = runCatching {
         val pm = ctx.packageManager
         val info = pm.getPackageInfo(ctx.packageName, 0)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) info.longVersionCode
-        else info.versionCode.toLong()
+        info.longVersionCode
     }.getOrDefault(0L)
 
     private fun saveCache() {
