@@ -325,6 +325,7 @@ fun MainScreen(
                                 onCalibrate = onCalibrate,
                                 onRequestOverlay = onRequestOverlay,
                                 onOpenPanel = onOpenPanel,
+                                onOpenFolder = onOpenFolder,
                                 listState = if (page == 1) state.favoritesScroll else state.songsScroll,
                                 favoritesOnly = page == 1,
                                 bottomInset = state.navContentInset,
@@ -536,6 +537,7 @@ private fun SongListTab(
     onCalibrate: () -> Unit,
     onRequestOverlay: () -> Unit,
     onOpenPanel: () -> Unit,
+    onOpenFolder: () -> Unit,
     listState: androidx.compose.foundation.lazy.LazyListState,
     favoritesOnly: Boolean = false,
     bottomInset: androidx.compose.ui.unit.Dp = 76.dp,
@@ -602,6 +604,8 @@ private fun SongListTab(
                                 state.songs.isEmpty() -> "把 Sky Studio 谱面放进上面的目录，或到设置里换路径"
                                 else -> "换个关键词试试"
                             },
+                            actionLabel = if (favoritesOnly) null else if (state.songs.isEmpty()) "重新扫描曲库" else "清除搜索",
+                            onAction = if (favoritesOnly) null else if (state.songs.isEmpty()) onOpenFolder else ({ state.query = "" }),
                         )
                     }
                 }

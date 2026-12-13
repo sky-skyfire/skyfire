@@ -695,7 +695,12 @@ fun SegmentedRow(
 
 /** 空状态块：不要只放一行小灰字。 */
 @Composable
-fun EmptyBlock(text: String, hint: String? = null) {
+fun EmptyBlock(
+    text: String,
+    hint: String? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
     if (LocalSkyUiEngine.current == ThemeEngine.COUI) {
         val scheme = CouiTheme.colorScheme
         CouiCard {
@@ -708,12 +713,22 @@ fun EmptyBlock(text: String, hint: String? = null) {
                     Spacer(Modifier.height(6.dp))
                     Text(text = hint, fontSize = 11.sp, color = scheme.onSurfaceVariant)
                 }
+                if (actionLabel != null && onAction != null) {
+                    Spacer(Modifier.height(10.dp))
+                    PrimaryPill(text = actionLabel, onClick = onAction)
+                }
             }
         }
         return
     }
     if (LocalSkyUiEngine.current == ThemeEngine.APPLE) {
-        AppleEmpty(text = text, hint = hint)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            AppleEmpty(text = text, hint = hint)
+            if (actionLabel != null && onAction != null) {
+                Spacer(Modifier.height(10.dp))
+                AppleButtonPrimary(text = actionLabel, onClick = onAction)
+            }
+        }
         return
     }
     val colors = MiuixTheme.colorScheme
@@ -729,6 +744,10 @@ fun EmptyBlock(text: String, hint: String? = null) {
         if (hint != null) {
             Spacer(Modifier.height(6.dp))
             Text(text = hint, fontSize = 11.sp, color = colors.onSurfaceVariantSummary)
+        }
+        if (actionLabel != null && onAction != null) {
+            Spacer(Modifier.height(10.dp))
+            PrimaryPill(text = actionLabel, onClick = onAction)
         }
     }
 }

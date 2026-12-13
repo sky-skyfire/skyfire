@@ -3,6 +3,7 @@ package com.skyfire.piano.ui.components
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -272,12 +273,12 @@ private fun StatusHeroMaterial(model: StatusModel, modifier: Modifier, bgAlpha: 
         Surface(
             modifier = modifier.fillMaxWidth(),
             shape = shape,
-            color = colors.primary.copy(alpha = bgAlpha),
-            contentColor = colors.onPrimary,
+            color = colors.primaryContainer.copy(alpha = bgAlpha),
+            contentColor = colors.onPrimaryContainer,
         ) {
             Box(
                 Modifier.drawBehind {
-                    drawStatusRings(colors.onPrimary.copy(alpha = 0.16f))
+                    drawStatusRings(colors.onPrimaryContainer.copy(alpha = 0.16f))
                 }
             ) {
                 Column(
@@ -288,7 +289,7 @@ private fun StatusHeroMaterial(model: StatusModel, modifier: Modifier, bgAlpha: 
                     verticalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        model.badges.forEach { HeroTagMaterial(it, colors.onPrimary) }
+                        model.badges.forEach { HeroTagMaterial(it, colors.onPrimaryContainer) }
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         M3Text(
@@ -305,7 +306,7 @@ private fun StatusHeroMaterial(model: StatusModel, modifier: Modifier, bgAlpha: 
                             text = I18n.tr(model.meta),
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = FontFamily.Monospace,
-                            color = colors.onPrimary.copy(alpha = 0.76f),
+                            color = colors.onPrimaryContainer.copy(alpha = 0.72f),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -314,8 +315,8 @@ private fun StatusHeroMaterial(model: StatusModel, modifier: Modifier, bgAlpha: 
                         onClick = model.primary.onClick,
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = colors.onPrimary,
-                            contentColor = colors.primary,
+                            containerColor = colors.primary,
+                            contentColor = colors.onPrimary,
                         ),
                     ) {
                         M3Text(
@@ -456,7 +457,9 @@ private fun StatusHeroMiuix(model: StatusModel, modifier: Modifier, bgAlpha: Flo
     val colors = MiuixTheme.colorScheme
     if (model.ready) {
         Card(
-            modifier = modifier.fillMaxWidth(),
+            modifier = modifier
+                .fillMaxWidth()
+                .border(0.8.dp, colors.primary.copy(alpha = 0.14f), RoundedCornerShape(24.dp)),
             cornerRadius = 24.dp,
             insideMargin = PaddingValues(0.dp),
             colors = CardDefaults.defaultColors(color = colors.secondaryContainer.copy(alpha = bgAlpha)),
@@ -466,9 +469,9 @@ private fun StatusHeroMiuix(model: StatusModel, modifier: Modifier, bgAlpha: Flo
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 8.dp, bottom = 6.dp)
-                        .size(132.dp),
+                        .size(112.dp),
                 ) {
-                    Glyphs.RingCheck(colors.primary.copy(alpha = 0.16f))
+                    Glyphs.RingCheck(colors.primary.copy(alpha = 0.12f))
                 }
                 Column(
                     modifier = Modifier
