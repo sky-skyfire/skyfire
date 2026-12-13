@@ -47,6 +47,14 @@ export ANDROID_SDK_ROOT=$ANDROID_HOME
 - 不要升 Miuix 到 0.9.5-rc、COUI alpha，除非任务明确要求。
 - 记录 before/after 版本、构建结果和失败回滚点。
 
+## 构建锁
+
+- 多 agent 并行时，所有 Gradle 命令必须串行，避免两个 daemon 抢内存：
+  ```bash
+  flock /tmp/skyfire-gradle.lock -c 'ANDROID_HOME=/home/shorin/tools/android ./gradlew :app:assembleDebug'
+  ```
+- 不要同时跑 `assembleRelease` 和 `testDebugUnitTest`。
+
 ## 工作区
 
 - 每个任务用 `--workspace worktree --branch wt/<task>`，不要直接改 main。
