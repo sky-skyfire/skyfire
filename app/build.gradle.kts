@@ -113,7 +113,7 @@ dependencies {
     implementation("com.materialkolor:material-color-utilities:5.0.1")
     implementation("androidx.activity:activity-compose:1.13.0")
     implementation("androidx.core:core-ktx:1.18.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     // 解压：tar / tar.gz / tgz / gz / bz2（7z、rar 另说，见 Archive.kt）
