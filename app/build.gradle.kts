@@ -108,16 +108,16 @@ dependencies {
     // Miuix Navigation3：二级页模板（NavDisplay + 预测性返回 + 左滑返回）
     implementation("top.yukonga.miuix.kmp:miuix-nav-android:0.9.4")
     // Material 3 界面引擎：和 Miuix 引擎二选一（版本跟 miuix 0.9.4 的 window-size-class 对齐）
-    implementation("org.jetbrains.compose.material3:material3-android:1.12.0-alpha03")
+    implementation("org.jetbrains.compose.material3:material3-android:1.13.0")
     // 主题引擎的调色盘生成：Miuix 运行时本来就带这个库，这里显式声明才能编译期调用
     implementation("com.materialkolor:material-color-utilities:5.0.1")
     implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.core:core-ktx:1.18.0")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
+    implementation("androidx.core:core-ktx:1.19.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
     // 解压：tar / tar.gz / tgz / gz / bz2（7z、rar 另说，见 Archive.kt）
-    implementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("org.apache.commons:commons-compress:1.28.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
