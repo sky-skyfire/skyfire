@@ -22,3 +22,6 @@ dist/
 bub.xml
 cache_*.xml
 patch_*.py
+
+# 多智能体 worktree
+.worktrees/
