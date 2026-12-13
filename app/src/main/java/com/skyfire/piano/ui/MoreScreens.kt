@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -118,7 +119,7 @@ internal fun MemoryScreen(state: MainState, onBack: () -> Unit) {
     val scope = rememberCoroutineScope()
 
     var running by remember { mutableStateOf(false) }
-    var tick by remember { mutableStateOf(0) }
+    var tick by remember { mutableIntStateOf(0) }
     var confirm by remember { mutableStateOf<String?>(null) }
     var sizes by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
 

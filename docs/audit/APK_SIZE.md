@@ -153,7 +153,7 @@ R8 本身是干活的：`usage.txt` 删了 61,909 行、`seeds.txt` 只保 2,580
 
 - **对象**：`resources.arsc`，当前 109,652 字节（Stored）。
 - **证据**：97 个 `RES_TABLE_TYPE` chunk 中 82 个属于非 zh/en 语言，合计 **63,960 字节**；这些语言的字符串值约 26 KB（1,066 条值）。裁掉后 arsc 预计从 109,652 → **约 19 KB**，即 −0.09 MB。
-- **落地方式**：
+- **落地方式**（`javap` 已确认 AGP 9.5.1 的 `ApplicationAndroidResources.localeFilters: Set<String>` 存在）：
 
   ```kotlin
   androidResources { localeFilters += listOf("zh", "en") }

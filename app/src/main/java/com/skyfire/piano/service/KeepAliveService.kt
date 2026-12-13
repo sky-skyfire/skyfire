@@ -9,7 +9,6 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
-import android.net.Uri
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -17,6 +16,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.skyfire.piano.MainActivity
 import com.skyfire.piano.R
 import com.skyfire.piano.core.Logx
@@ -125,7 +125,7 @@ class KeepAliveService : Service() {
             }
             val direct = Intent(
                 Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                Uri.parse("package:${ctx.packageName}"),
+                "package:${ctx.packageName}".toUri(),
             ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             val ok = runCatching { ctx.startActivity(direct) }.isSuccess
             if (!ok) {

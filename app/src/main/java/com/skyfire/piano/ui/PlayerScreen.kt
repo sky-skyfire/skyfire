@@ -45,6 +45,7 @@ import java.io.File
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -212,7 +213,7 @@ private fun PreviewSection(song: com.skyfire.piano.data.SongInfo) {
     var sheet by remember { mutableStateOf<com.skyfire.piano.editor.core.Sheet?>(null) }
     var loading by remember { mutableStateOf(true) }
     var playing by remember { mutableStateOf(false) }
-    var posMs by remember { mutableStateOf(0) }
+    var posMs by remember { mutableIntStateOf(0) }
     var drag by remember { mutableStateOf<Float?>(null) }
 
     LaunchedEffect(song.path) {

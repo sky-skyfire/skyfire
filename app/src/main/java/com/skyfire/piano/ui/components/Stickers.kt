@@ -3,7 +3,6 @@ package com.skyfire.piano.ui.components
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -44,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import com.skyfire.piano.ui.kit.Slider
 import com.skyfire.piano.ui.kit.Text
 import kotlinx.coroutines.Dispatchers
@@ -105,7 +105,7 @@ fun encodeStickers(list: List<Sticker>): String {
 }
 
 private fun decodeSticker(resolver: ContentResolver, path: String): ImageBitmap? = runCatching {
-    val uri = Uri.parse(path)
+    val uri = path.toUri()
     val source = ImageDecoder.createSource(resolver, uri)
     val bitmap: Bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
         val max = 512

@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.skyfire.piano.data.SheetImport
 import com.skyfire.piano.data.StoragePaths
 import com.skyfire.piano.ui.components.DividerLine
@@ -127,7 +128,7 @@ internal fun ToolsScreen(state: MainState, onBack: () -> Unit) {
                         var saved = 0
                         var why = ""
                         var fellBack = false
-                        val tree = outTree?.let { runCatching { Uri.parse(it) }.getOrNull() }
+                        val tree = outTree?.let { runCatching { it.toUri() }.getOrNull() }
                         made.forEach { src ->
                             // 自定义目录优先，写不进去就退回转换输出 —— 别让转出来的东西白扔
                             var done = tree != null && runCatching { writeIntoSaf(ctx, tree, src) }
