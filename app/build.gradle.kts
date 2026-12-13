@@ -112,7 +112,7 @@ dependencies {
     // 主题引擎的调色盘生成：Miuix 运行时本来就带这个库，这里显式声明才能编译期调用
     implementation("com.materialkolor:material-color-utilities:5.0.1")
     implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.core:core-ktx:1.18.0")
+    implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")
