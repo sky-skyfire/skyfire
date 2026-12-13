@@ -47,6 +47,14 @@ export ANDROID_SDK_ROOT=$ANDROID_HOME
 - 不要升 Miuix 到 0.9.5-rc、COUI alpha，除非任务明确要求。
 - 记录 before/after 版本、构建结果和失败回滚点。
 
+## 模型路由（按倍率）
+
+- **WorkBuddy Self 只跑低倍率**：`hy4std` x0.29、`fast-model` x0.15、`deepseek-v4.1-flash` x0.11、`balanced-model` x0.50。
+- **倍率 ≥0.69 的模型不要走 WorkBuddy**：`deep-model` x1.0、`kimi-k3.1-pro` x0.97、`glm-5.4` x0.69，改用绿萝中转站 `custom:gpt`。
+- **绿萝实测可用**：`MiniMax-M4`、`deepseek-v4.1-flash`、`deepseek-v4.1-flash-1017`。
+- **绿萝当前 502，不要用**：`glm-5.3`、`glm-5.4`、`kimi-k3*`、`qwen4-max`、小写 `minimax-*`。
+- 高价值评审 / UI / 架构 → 绿萝 `MiniMax-M4`；批量改码 → 绿萝或 WorkBuddy 的 `deepseek-v4.1-flash`。
+
 ## 构建锁
 
 - 多 agent 并行时，所有 Gradle 命令必须串行，避免两个 daemon 抢内存：
