@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "skyfire"
 include(":app")
+// 乐谱核心格式转换模块（com.skysheet）独立维护：submodule → ../../sky-sheet-kit-kotlin
+includeBuild("libs/sky-sheet-kit-kotlin")

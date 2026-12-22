@@ -127,6 +127,8 @@ dependencies {
     implementation("dev.rikka.shizuku:provider:13.1.5")
     // 解压：tar / tar.gz / tgz / gz / bz2（7z、rar 另说，见 Archive.kt）
     implementation("org.apache.commons:commons-compress:1.28.0")
+    // 乐谱核心格式转换（独立仓库 sky-sheet-kit-kotlin，com.skysheet 包）
+    implementation("com.skysheet:sky-sheet-kit:1.1.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

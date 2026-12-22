@@ -1,0 +1,3 @@
+[submodule "libs/sky-sheet-kit-kotlin"]
+	path = libs/sky-sheet-kit-kotlin
+	url = https://github.com/sky-skyfire/sky-sheet-kit-kotlin.git

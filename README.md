@@ -42,7 +42,11 @@ Skyfire 是一个面向 Sky 的本地演奏辅助工具：读取本机谱面，�
 
 ## 构建
 
-需要 JDK 21+、Android SDK 37（compileSdk 37）和 Gradle 9.6。首次构建前在项目根目录创建 `local.properties`：
+需要 JDK 21+、Android SDK 37（compileSdk 37）和 Gradle 9.6。首次构建前先拉取子模块（乐谱核心格式转换库 `sky-sheet-kit-kotlin`），并在项目根目录创建 `local.properties`：
+
+```bash
+git submodule update --init --recursive
+```
 
 ```properties
 sdk.dir=/path/to/Android/Sdk

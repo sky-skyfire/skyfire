@@ -10,6 +10,7 @@
 ## 构建与测试（本机）
 
 ```bash
+git submodule update --init --recursive   # libs/sky-sheet-kit-kotlin：乐谱核心格式转换独立仓库
 export ANDROID_HOME=/home/shorin/tools/android
 export ANDROID_SDK_ROOT=$ANDROID_HOME
 
@@ -18,6 +19,10 @@ export ANDROID_SDK_ROOT=$ANDROID_HOME
 ./gradlew :app:lintDebug
 ./gradlew :app:assembleRelease     # 只有 android-qa 跑
 ```
+
+- 乐谱核心格式转换（`com.skysheet`）已剥离到独立仓库 `sky-skyfire/sky-sheet-kit-kotlin`，
+  通过 Git 子模块 `libs/sky-sheet-kit-kotlin` + Gradle composite build 引用；
+  不要再把 `com/skysheet` 源码拷回 `app/src/main/java`。
 
 - SDK：`/home/shorin/tools/android`（platforms android-37.1 / build-tools 37.0.0）。
 - 修改 `app/src/main/jni/` 后，先设置 `ANDROID_NDK_HOME`，再运行 `bash tools/build_native.sh` 重编 `libskykbd.so`。
