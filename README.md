@@ -59,6 +59,8 @@ sdk.dir=/path/to/Android/Sdk
 ./gradlew :app:testDebugUnitTest
 ```
 
+工程分为 `:app`（Android）与 `:core`、`:cloud-engine` 两个纯 JVM 模块（保留原包名，供桌面端复用）；层间依赖由 `ArchitectureTest` 约束，可单独运行 `./gradlew :core:build :cloud-engine:build`。
+
 Release 构建会启用 R8 与资源压缩，并读取本地的 `keystore.properties`；该文件不入库，缺少时回退 debug 签名。修改 `app/src/main/jni/` 下的 C 源码后，先设置 `ANDROID_NDK_HOME`，再运行 `bash tools/build_native.sh` 重编 `libskykbd.so`。
 
 ## 兼容性
