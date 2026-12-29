@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,7 +30,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.skyfire.piano.ui.kit.Switch
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.WindowDialog
 import java.io.File
 import java.util.zip.ZipInputStream
@@ -38,7 +38,7 @@ import com.skyfire.piano.ui.kit.tapHaptic
 /** 设置里的「编辑器」一行：决定底栏出不出现编辑页签 */
 @Composable
 internal fun EditorTabRow(state: MainState) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     SettingRow(
         title = "显示编辑页签",
         subtitle = if (state.editorTab) {
@@ -74,7 +74,7 @@ internal fun EditorTabRow(state: MainState) {
 @Composable
 internal fun InstrumentSection(state: MainState) {
     val ctx = LocalContext.current
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scope = rememberCoroutineScope()
 
     var instruments by remember { mutableStateOf(InstrumentStore.all(ctx)) }

@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.content.ClipData
 import com.skyfire.piano.i18n.I18n
 import android.content.ClipboardManager
@@ -27,7 +28,6 @@ import com.skyfire.piano.ui.kit.Switch
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.theme.ThemeEngine
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 调试设置：只能从「关于 → 版本号」连续点 5 次进入。
@@ -38,7 +38,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 internal fun DebugScreen(state: MainState, onBack: () -> Unit) {
     val ctx = LocalContext.current
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scope = rememberCoroutineScope()
 
     val pkg = remember {

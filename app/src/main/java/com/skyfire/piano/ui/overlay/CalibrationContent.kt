@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui.overlay
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -37,7 +38,6 @@ import com.skyfire.piano.core.keys.KeyPoint
 import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
 /**
@@ -57,7 +57,7 @@ fun CalibrationContent(
     preview: Boolean = false,
     onSave: () -> Unit = {},
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val density = LocalDensity.current
     val index = points.size.coerceAtMost(target - 1)
     val row = index / cols + 1
@@ -165,7 +165,7 @@ private fun PillButton(
     danger: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val bg = when {
         !enabled -> colors.surfaceVariant
         danger -> colors.error.copy(alpha = 0.12f)

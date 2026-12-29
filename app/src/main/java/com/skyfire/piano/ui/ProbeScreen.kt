@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,7 +35,6 @@ import com.skyfire.piano.ui.components.GhostPill
 import com.skyfire.piano.ui.components.PrimaryPill
 import kotlinx.coroutines.flow.MutableStateFlow
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
 /** 收到的注入次数（按 15 键序号）。用来验证「触摸真的落地了」。 */
@@ -66,7 +66,7 @@ fun ProbeScreen(
     onCalibrate: () -> Unit,
     onPlayTest: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val coui = LocalSkyUiEngine.current == ThemeEngine.COUI
     // 格子是这张页面的主要视觉；COUI 下换成连续曲率圆角和卡片色，
     // 其它引擎保持原来的 14dp 圆角。文字/按钮已经走 ui.kit，无需另接。

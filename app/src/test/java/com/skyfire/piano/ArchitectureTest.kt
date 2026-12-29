@@ -91,4 +91,33 @@ class ArchitectureTest {
         }
         assertTrue("core 不应 import Android/Compose：\n" + bad.joinToString("\n"), bad.isEmpty())
     }
+
+    @Test
+    fun `ui-kit 模块不回依赖 app`() {
+        val kitRoot = File("../ui-kit/src/main/java")
+        if (!kitRoot.isDirectory) return
+        val allowedPrefixes = listOf(
+            "$base.ui.kit", "$base.ui.theme", "$base.ui.liquid", "$base.i18n",
+        )
+        val bad = ArrayList<String>()
+        kitRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { file ->
+            val text = file.readText()
+            for (m in Regex("^import\\s+($base\\.[\\w.]+)", RegexOption.MULTILINE).findAll(text)) {
+                val imp = m.groupValues[1]
+                if (allowedPrefixes.none { imp == it || imp.startsWith("$it.") }) {
+                    bad += "${file.relativeTo(kitRoot)}: $imp"
+                }
+            }
+        }
+        assertTrue("ui-kit 不应依赖 app 的其它层：\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test
+    fun `app 页面不直接使用 MiuixTheme 取色`() {
+        val bad = srcRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }
+            .filter { it.readText().contains("top.yukonga.miuix.kmp.theme.MiuixTheme") }
+            .map { it.relativeTo(srcRoot).toString() }
+            .toList()
+        assertTrue("请改用 ui.theme.SkyColors.current：\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
 }

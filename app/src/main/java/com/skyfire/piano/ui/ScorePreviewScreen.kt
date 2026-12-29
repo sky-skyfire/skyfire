@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.overlay.formatMs
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -144,7 +145,7 @@ fun ScorePreviewScreen(
     onBack: () -> Unit,
 ) {
     val ctx = LocalContext.current
-    val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scope = rememberCoroutineScope()
 
     var sheet by remember { mutableStateOf<Sheet?>(null) }
@@ -521,7 +522,7 @@ fun ScorePreviewScreen(
 
 @Composable
 private fun ModeChip(text: String, active: Boolean, onClick: () -> Unit) {
-    val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
@@ -540,7 +541,7 @@ private fun ModeChip(text: String, active: Boolean, onClick: () -> Unit) {
 
 @Composable
 private fun RoleChip(label: String, color: Color, checked: Boolean, onClick: () -> Unit) {
-    val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
@@ -580,7 +581,7 @@ private fun KeyGridPreviewCanvas(
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val labelPaint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
     val colsSafe = cols.coerceAtLeast(1)
     val rows = ((keyCount + colsSafe - 1) / colsSafe).coerceAtLeast(1)
@@ -776,7 +777,7 @@ private fun ScorePreviewCanvas(
     onSeek: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val colors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val labelPaint = remember { android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG) }
     val beatMs = (60_000.0 / sheet.bpm.coerceAtLeast(1.0)).coerceAtLeast(40.0)
     val total = sheet.durationMs.coerceAtLeast(1L)

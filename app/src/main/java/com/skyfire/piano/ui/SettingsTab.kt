@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.theme.THEME_DARK
 import com.skyfire.piano.ui.theme.THEME_LIGHT
 import androidx.compose.ui.Alignment
@@ -72,7 +73,6 @@ import com.skyfire.piano.ui.kit.Slider
 import com.skyfire.piano.ui.kit.Switch
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.kit.TextField
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.WindowDialog
 
 private val SETTINGS_CATEGORIES = listOf("常用", "注入", "曲库", "界面", "后台", "关于")
@@ -99,7 +99,7 @@ fun SettingsTab(
     onCloudPull: (Float) -> Unit = {},
     onCloudRelease: (Float) -> Unit = {},
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val prefs = state.prefs
     val category = state.settingsCategory
     // 调试模式开启后才在「关于」右边多一个「调试」页；关掉立刻消失
@@ -832,7 +832,7 @@ fun SettingsTab(
                         "正在读取插件列表…"
                     },
                     trailing = {
-                        Text("›", fontSize = 16.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                        Text("›", fontSize = 16.sp, color = SkyColors.current.onSurfaceVariantSummary)
                     },
                     onClick = { state.sub = "cloud" },
                 )
@@ -877,7 +877,7 @@ fun SettingsTab(
                     Text(
                         "›",
                         fontSize = 18.sp,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        color = SkyColors.current.onSurfaceVariantSummary,
                     )
                 },
                 onClick = { state.sub = "appearance" },
@@ -923,7 +923,7 @@ fun SettingsTab(
                 title = "乐器音色",
                 subtitle = com.skyfire.piano.data.InstrumentStore.summary(state.ctx),
                 trailing = {
-                    Text("›", fontSize = 16.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text("›", fontSize = 16.sp, color = SkyColors.current.onSurfaceVariantSummary)
                 },
                 onClick = { state.sub = "instruments" },
             )
@@ -938,7 +938,7 @@ fun SettingsTab(
                 title = "格式转换",
                 subtitle = "把 js / json / zip 谱面转成 txt，放进 Sky音乐/转换输出",
                 trailing = {
-                    Text("›", fontSize = 16.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text("›", fontSize = 16.sp, color = SkyColors.current.onSurfaceVariantSummary)
                 },
                 onClick = { state.sub = "tools" },
             )
@@ -953,7 +953,7 @@ fun SettingsTab(
                 title = "内存管理",
                 subtitle = "运行内存、缓存占用、清理",
                 trailing = {
-                    Text("›", fontSize = 16.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text("›", fontSize = 16.sp, color = SkyColors.current.onSurfaceVariantSummary)
                 },
                 onClick = { state.sub = "memory" },
             )
@@ -1402,29 +1402,11 @@ fun SettingsTab(
         }
 
         if (cat == "曲库") {
-        SectionHeader("数据")
-        SeparatedGroupCard {
-            SettingRow(
-                title = "导出设置",
-                subtitle = "将当前主题、键位与注入方式导出为 JSON 文件。",
-                onClick = { exportSettingsLauncher.launch("skyfire-settings.json") },
+            SettingsDataSection(
+                onExportSettings = { exportSettingsLauncher.launch("skyfire-settings.json") },
+                onExportKeys = { exportKeysLauncher.launch("skyfire-keymap.json") },
+                onImportKeys = { importKeysLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) },
             )
-            DividerLine()
-            SettingRow(
-                title = "导出键位",
-                subtitle = "导出当前方案的键位坐标，可用于存档或更换设备。",
-                onClick = { exportKeysLauncher.launch("skyfire-keymap.json") },
-            )
-            DividerLine()
-            SettingRow(
-                title = "导入键位",
-                subtitle = "选择之前导出的 skyfire-keymap.json，按当前屏幕比例套用。",
-                onClick = {
-                    importKeysLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
-                },
-            )
-        }
-
         }
 
         if (cat == "调试") {
@@ -1435,47 +1417,7 @@ fun SettingsTab(
         }
 
         if (cat == "关于") {
-        SectionHeader("关于")
-        SeparatedGroupCard {
-            SettingRow(
-                title = "萤火琴匣",
-                subtitle = "${state.versionName} · 本地自动演奏；云曲库插件需主动联网。",
-                trailing = {
-                    Text("›", fontSize = 16.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                },
-                onClick = { state.sub = "about" },
-            )
-            DividerLine()
-            SettingRow(
-                title = "运行方式",
-                subtitle = "谱面解析、键位标定与触摸注入均在本机完成，仅云曲库联网。",
-            )
-            DividerLine()
-            SettingRow(
-                title = "数据位置",
-                subtitle = "数据存放于应用私有目录，不修改原有曲库。",
-            )
-            DividerLine()
-            SettingRow(
-                title = "开源许可",
-                subtitle = "Kotlin、Compose、Miuix、COUI 等组件及各自许可证",
-                trailing = {
-                    Text("›", fontSize = 16.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                },
-                onClick = { state.sub = "about" },
-            )
-            DividerLine()
-            SettingRow(
-                title = "第三方云曲库",
-                subtitle = "插件由第三方提供，应用只读取其声明的接口；请自行确认来源与授权。",
-            )
-            DividerLine()
-            SettingRow(
-                title = "版权与免责",
-                subtitle = "© 2026 萤火琴匣 · 与任何游戏官方无关；软件按现状提供。",
-            )
-        }
-
+            SettingsAboutSection(state)
         }
             }
         }

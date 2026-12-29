@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -45,7 +46,6 @@ import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.theme.ThemeEngine
 import kotlinx.coroutines.delay
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 覆盖层里的提示语：倒计时期间说明还不能关。 */
 private const val DISCLAIMER_HINT = "请先阅读以下条款。倒计时结束前不会显示可关闭的按钮。"
@@ -76,13 +76,13 @@ fun DisclaimerDialog(onAccept: () -> Unit) {
     val cardColor = if (material) {
         MaterialTheme.colorScheme.surfaceContainerHigh
     } else {
-        MiuixTheme.colorScheme.surface
+        SkyColors.current.surface
     }
-    val onSurface = if (material) MaterialTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurface
+    val onSurface = if (material) MaterialTheme.colorScheme.onSurface else SkyColors.current.onSurface
     val muted = if (material) {
         MaterialTheme.colorScheme.onSurfaceVariant
     } else {
-        MiuixTheme.colorScheme.onSurfaceVariantSummary
+        SkyColors.current.onSurfaceVariantSummary
     }
 
     Dialog(

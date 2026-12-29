@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui.overlay
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -63,7 +64,6 @@ import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Slider
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.kit.TextField
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.max
 import com.skyfire.piano.ui.components.edgeFade
 import com.skyfire.piano.ui.kit.tapHaptic
@@ -124,7 +124,7 @@ fun PanelContent(
     level: Int,
     onLevelChange: (Int) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     // 一级里收藏过滤：默认全部
     var onlyFavorites by rememberSaveable { mutableStateOf(false) }
     val cloudOn = cloudEnabled && cloudMode
@@ -372,7 +372,7 @@ private fun LibraryHeader(
     onCollapse: () -> Unit,
     onClose: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -408,7 +408,7 @@ private fun SearchRow(
     onFocusChange: (Boolean) -> Unit,
     onQueryChange: (String) -> Unit = {},
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val kb = LocalSoftwareKeyboardController.current
     val scope = rememberCoroutineScope()
     var focused by remember { mutableStateOf(false) }
@@ -471,7 +471,7 @@ private fun FilterChips(
                     state = listState,
                     modifier = Modifier
                         .weight(1f)
-                        .edgeFade(listState.canScrollBackward, listState.canScrollForward, MiuixTheme.colorScheme.surface),
+                        .edgeFade(listState.canScrollBackward, listState.canScrollForward, SkyColors.current.surface),
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -501,7 +501,7 @@ fun cloudDisplayName(name: String): String =
 
 @Composable
 private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     top.yukonga.miuix.kmp.basic.Button(
         onClick = onClick,
         modifier = Modifier.height(34.dp),
@@ -542,7 +542,7 @@ private fun CloudSongList(
     onFavorite: (String) -> Unit,
     onPick: (String) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     when {
         loading && songs.isEmpty() -> Hint("正在读取云端曲库…")
         error != null -> Hint(error)
@@ -613,7 +613,7 @@ private fun SongList(
     onlyFavorites: Boolean,
     onPick: (SongInfo) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     when {
         songs.isEmpty() && loading -> Hint(
             when (val t = com.skyfire.piano.platform.ScanProgress.total) {
@@ -666,7 +666,7 @@ private fun SongList(
 
 @Composable
 private fun Hint(text: String) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -688,7 +688,7 @@ private fun PlayerHeader(
     onBack: () -> Unit,
     onFavorite: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Column(Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -730,7 +730,7 @@ private fun PlayerControls(
     onLayoutR3: () -> Unit,
     showLayoutR3: Boolean,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     var dragging by remember { mutableStateOf(false) }
     var localProgress by remember { mutableFloatStateOf(0f) }
     val maxMs = max(1L, state.totalMs)
@@ -858,7 +858,7 @@ private fun Modifier.dragArea(onDrag: (Float, Float) -> Unit): Modifier = pointe
 
 @Composable
 private fun GhostMini(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         modifier = modifier
             .height(26.dp)
@@ -886,7 +886,7 @@ private fun RoundIcon(onClick: () -> Unit, content: @Composable () -> Unit) {
 
 @Composable
 private fun SpeedStep(label: String, onClick: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         modifier = Modifier
             .size(26.dp)

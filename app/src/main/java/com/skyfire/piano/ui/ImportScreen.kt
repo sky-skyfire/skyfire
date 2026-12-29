@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -40,7 +41,6 @@ import com.skyfire.piano.ui.components.SectionHeader
 import com.skyfire.piano.ui.components.SettingRow
 import kotlinx.coroutines.launch
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 设置 → 导入乐谱。
@@ -50,7 +50,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
  */
 @Composable
 internal fun ImportScreen(state: MainState, onBack: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scope = rememberCoroutineScope()
 
     // 进度和结果都存在 MainState 里：这页一返回就被销毁，remember 的东西会跟着没，
@@ -387,6 +387,6 @@ private fun Count(label: String, value: Int, color: androidx.compose.ui.graphics
             color = color,
         )
         Spacer(Modifier.width(4.dp))
-        Text(label, fontSize = 11.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+        Text(label, fontSize = 11.sp, color = SkyColors.current.onSurfaceVariantSummary)
     }
 }

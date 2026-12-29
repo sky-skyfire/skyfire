@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.kit.Glyphs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -40,7 +41,6 @@ import kotlinx.coroutines.launch
 import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.WindowDialog
 import com.skyfire.piano.ui.kit.tapHaptic
 
@@ -50,7 +50,7 @@ import com.skyfire.piano.ui.kit.tapHaptic
  */
 @Composable
 private fun MoveButton(enabled: Boolean, onClick: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         modifier = Modifier
             .size(32.dp)
@@ -78,7 +78,7 @@ fun BadScreen(
     onBack: () -> Unit,
     onMove: suspend (List<String>) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scope = rememberCoroutineScope()
     var confirmAll by remember { mutableStateOf(false) }
     var confirmOne by remember { mutableStateOf<BadFile?>(null) }

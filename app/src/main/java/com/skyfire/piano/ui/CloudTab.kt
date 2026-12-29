@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.kit.Glyphs
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -85,13 +86,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 import com.skyfire.piano.ui.kit.SkyHaptics
 
 @Composable
 internal fun CloudTab(state: MainState, bottomInset: Dp = 76.dp) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val engineNow = LocalSkyUiEngine.current
     val listState = rememberLazyListState()
     val collapse = rememberCollapse(listState)
@@ -399,7 +399,7 @@ internal fun CloudTabsBar(
 ) {
     if (labels.isEmpty()) return
     val engine = LocalSkyUiEngine.current
-    val miuix = MiuixTheme.colorScheme
+    val miuix = SkyColors.current
     if (engine == ThemeEngine.COUI && android.os.Build.VERSION.SDK_INT >= 34) {
         CouiCloudTabs(
             labels = labels,
@@ -519,7 +519,7 @@ internal fun CouiCloudTabs(
 
 @Composable
 internal fun CloudPill(text: String, selected: Boolean, onClick: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     top.yukonga.miuix.kmp.basic.Button(
         onClick = onClick,
         cornerRadius = 12.dp,
@@ -568,7 +568,7 @@ internal fun CloudCategoryChip(
         AppleChip(text = text, onClick = onClick, selected = selected, subtle = subtle)
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         Modifier
             .height(34.dp)
@@ -656,7 +656,7 @@ internal fun CloudTabRow(
         }
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Row(
         Modifier
             .fillMaxWidth()

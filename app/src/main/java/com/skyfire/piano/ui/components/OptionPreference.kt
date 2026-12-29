@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui.components
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -63,7 +64,6 @@ import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.kit.CouiPopupRow
 import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.theme.ThemeEngine
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
 import com.skyfire.piano.ui.kit.SkyHaptics
 
@@ -96,7 +96,7 @@ fun OptionPreference(
         )
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     // 自由小窗/分屏下改用窗口中央的固定位置，别跟着触点乱跑；全屏保留原来的触点弹层
     val smallWindow = LocalContext.current.findActivity()?.isInMultiWindowMode == true
     var open by remember { mutableStateOf(false) }

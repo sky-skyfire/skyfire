@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.kit.Glyphs
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -85,7 +86,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 import com.skyfire.piano.ui.kit.SkyHaptics
 
@@ -99,7 +99,7 @@ import com.skyfire.piano.ui.kit.SkyHaptics
 internal fun CloudPluginsScreen(state: MainState, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
 
     // 插件列表与安装包目录都缓存到 MainState：进入本页不再重复读盘/解密；
     // 安装、删除、改密钥等操作后由 refresh() 主动失效。

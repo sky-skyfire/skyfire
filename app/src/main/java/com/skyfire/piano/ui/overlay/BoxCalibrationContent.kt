@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui.overlay
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -46,7 +47,6 @@ import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.kit.tapHaptic
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -74,7 +74,7 @@ fun BoxCalibrationContent(
     onSave: (List<CalibBox>) -> Unit,
     onCancel: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val density = LocalDensity.current
     val boxes = remember { mutableStateListOf<CalibBox>() }
     var selected by remember { mutableIntStateOf(0) }

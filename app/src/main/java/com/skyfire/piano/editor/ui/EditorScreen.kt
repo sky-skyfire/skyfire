@@ -1,5 +1,6 @@
 package com.skyfire.piano.editor.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -66,7 +67,6 @@ import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Scaffold
 import com.skyfire.piano.ui.kit.Slider
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.WindowDialog
 import com.skyfire.piano.ui.components.GhostPill
 import com.skyfire.piano.ui.components.PrimaryPill
@@ -107,7 +107,7 @@ internal fun EditorScreen(
     val ctx = LocalContext.current
     val state = remember { EditorState(ctx) }
     val scope = rememberCoroutineScope()
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     // 读一下 rev：任何编辑都会让它 +1，整屏跟着重组（音符数、层2 计数、网格）
     val rev = state.rev
     var saveMime by remember { mutableStateOf("txt") }

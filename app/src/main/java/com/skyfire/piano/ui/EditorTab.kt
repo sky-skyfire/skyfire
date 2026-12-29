@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +38,6 @@ import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.kit.TextField
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.File
 
 /**
@@ -53,7 +53,7 @@ internal fun EditorTab(
     bottomInset: Dp = 76.dp,
 ) {
     val ctx = LocalContext.current
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scope = rememberCoroutineScope()
     val listState = rememberLazyListState()
 
@@ -229,7 +229,7 @@ internal fun EditorTab(
 
 @Composable
 private fun FileRow(file: File, enabled: Boolean, onClick: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val ext = file.extension.lowercase()
     val tag = when (ext) {
         "txt" -> ""

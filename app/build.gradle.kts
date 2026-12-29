@@ -109,6 +109,8 @@ dependencies {
     implementation(project(":core"))
     // 声明式云曲库引擎（纯 JVM，Android 侧只补存储/TLS/Keystore）
     implementation(project(":cloud-engine"))
+    // 四套 UI 引擎的 kit/theme/liquid 与 i18n（Android library）
+    implementation(project(":ui-kit"))
     // COUI-Kit：ColorOS 17 风格组件（第四套界面引擎）
     implementation("io.github.itoseo:coui:0.0.1-alpha24")
     // COUI 官方图标（底栏、箭头、菜单指示）

@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.theme.THEME_SYSTEM
 import com.skyfire.piano.ui.theme.THEME_DARK
 import com.skyfire.piano.ui.theme.THEME_LIGHT
@@ -80,7 +81,6 @@ import com.skyfire.piano.ui.theme.ThemeSeeds
 import com.itos.coui.radiobutton.CouiRadioButtonDefaults
 import com.itos.coui.radiobutton.RadioButton as CouiRadioButton
 import com.itos.coui.theme.CouiTheme
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
 /**
@@ -91,7 +91,7 @@ import com.skyfire.piano.ui.kit.tapHaptic
  */
 @Composable
 fun AppearanceScreen(state: MainState, onBack: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val prefs = state.prefs
     var showCustomColor by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -719,7 +719,7 @@ fun AppearanceScreen(state: MainState, onBack: () -> Unit) {
 
 @Composable
 private fun PalettePreview(state: MainState) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val engine = ThemeEngine.from(state.themeEngine)
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -805,7 +805,7 @@ private fun PalettePreview(state: MainState) {
 
 @Composable
 private fun PreviewSwatch(color: Color, label: String, modifier: Modifier = Modifier) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val r = 10.dp
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
@@ -825,7 +825,7 @@ private fun PreviewSwatch(color: Color, label: String, modifier: Modifier = Modi
 
 @Composable
 private fun ThemeEngineRow(engine: ThemeEngine, selected: Boolean, onClick: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     // 引擎单选：COUI 引擎下用 COUI 的 RadioButton（连续曲率圆环 + 主题色），
     // 其它引擎保留原来手画的 20dp 圆环，保证 Miuix / Material / Apple 观感不变。
     val coui = LocalSkyUiEngine.current == ThemeEngine.COUI
@@ -890,7 +890,7 @@ private fun ColorSwatchGrid(
     onPick: (Int) -> Unit,
     onCustom: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         maxItemsInEachRow = 7,
@@ -956,7 +956,7 @@ private fun SwatchCell(
     onClick: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         modifier = Modifier
             .size(38.dp)
@@ -981,7 +981,7 @@ private fun PaletteStyleChips(
     selected: PaletteStyle,
     onSelect: (PaletteStyle) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -1015,7 +1015,7 @@ private fun CustomColorDialog(
     onDismiss: () -> Unit,
     onConfirm: (Int) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val initialHsv = remember(initial) { FloatArray(3).also { AndroidColor.colorToHSV(initial, it) } }
     var hue by remember { mutableFloatStateOf(initialHsv[0]) }
     var saturation by remember { mutableFloatStateOf(initialHsv[1]) }
@@ -1100,7 +1100,7 @@ private fun ColorSlider(
     valueText: String,
     onChange: (Float) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(title, fontSize = 12.sp, color = colors.onSurface)
@@ -1135,7 +1135,7 @@ private fun BackdropSwatchRow(
     onPick: (String) -> Unit,
     onPickImage: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -1173,7 +1173,7 @@ private fun BackdropTile(
     isImageAction: Boolean = false,
     onClick: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier

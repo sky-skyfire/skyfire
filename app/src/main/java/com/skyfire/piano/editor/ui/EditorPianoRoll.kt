@@ -1,5 +1,6 @@
 package com.skyfire.piano.editor.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -66,7 +67,6 @@ import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Scaffold
 import com.skyfire.piano.ui.kit.Slider
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.WindowDialog
 import com.skyfire.piano.ui.components.GhostPill
 import com.skyfire.piano.ui.components.PrimaryPill
@@ -83,7 +83,7 @@ private val ROLE_ACCOMP = Color(0xFFFFB340)
 /** 编辑器层号（1/2/3）→ 声部颜色；0 = 没有。 */
 @Composable
 internal fun PianoRoll(state: EditorState, modifier: Modifier) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val rev = state.rev
     val slots = state.slotsPerPage
     val slotMs = state.sheet.slotMs
@@ -329,7 +329,7 @@ internal fun PianoRoll(state: EditorState, modifier: Modifier) {
 /** 15 键录入：点一下就把音写到当前格，同格连点 = 和弦 */
 @Composable
 internal fun Scrubber(state: EditorState, modifier: Modifier) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val rev = state.rev
     val total = state.totalSlots()
     val cur = if (rev >= 0) state.cursor.coerceIn(0, total - 1) else 0

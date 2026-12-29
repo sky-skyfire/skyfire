@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui.components
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.background
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -70,7 +71,6 @@ import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.SkyHaptics
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.theme.ThemeEngine
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
 /** 每行一张小卡（SukiSU-Nova 的 Material 排法），只在 Material 引擎下生效 */
@@ -155,7 +155,7 @@ fun GroupCard(
         }
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Card(
         modifier = modifier.fillMaxWidth(),
         cornerRadius = 18.dp,
@@ -188,7 +188,7 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
         )
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -232,7 +232,7 @@ fun DividerLine(modifier: Modifier = Modifier) {
     val color = if (LocalSkyUiEngine.current == ThemeEngine.MATERIAL) {
         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)
     } else {
-        MiuixTheme.colorScheme.dividerLine
+        SkyColors.current.dividerLine
     }
     HorizontalDivider(
         modifier = modifier.padding(start = 16.dp),
@@ -363,7 +363,7 @@ fun SettingRow(
         return
     }
 
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     // Miuix：大卡里的一行按下时整行收一点，圆角底铺满整行
     val scale by animateFloatAsState(if (pressed) 0.99f else 1f, label = "rowScale")
     Column(modifier.fillMaxWidth()) {
@@ -451,7 +451,7 @@ fun StatusPill(text: String, ok: Boolean) {
         }
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val tint = if (ok) colors.primary else colors.error
     Box(
         modifier = Modifier
@@ -509,7 +509,7 @@ fun PrimaryPill(
         }
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     top.yukonga.miuix.kmp.basic.Button(
         onClick = tap,
         modifier = modifier.height(42.dp),
@@ -582,7 +582,7 @@ fun GhostPill(
         }
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     top.yukonga.miuix.kmp.basic.Button(
         onClick = tap,
         modifier = modifier.height(42.dp),
@@ -662,7 +662,7 @@ fun SegmentedRow(
         }
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -731,7 +731,7 @@ fun EmptyBlock(
         }
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -807,7 +807,7 @@ fun ScanBlock(path: String? = null) {
         }
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Column(
         modifier = Modifier
             .fillMaxWidth()

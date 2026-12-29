@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.app.ActivityManager
 import android.content.Context
 import androidx.compose.foundation.background
@@ -47,7 +48,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.WindowDialog
 import java.io.File
 
@@ -64,7 +64,7 @@ internal fun SubPage(
     onBack: () -> Unit,
     content: @Composable (Modifier) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scroll = state.subScroll(key)
     Box(
         Modifier
@@ -115,7 +115,7 @@ internal fun InstrumentsScreen(state: MainState, onBack: () -> Unit) {
 @Composable
 internal fun MemoryScreen(state: MainState, onBack: () -> Unit) {
     val ctx = LocalContext.current
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scope = rememberCoroutineScope()
 
     var running by remember { mutableStateOf(false) }

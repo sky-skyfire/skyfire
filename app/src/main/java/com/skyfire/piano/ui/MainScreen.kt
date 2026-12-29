@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.overlay.formatMs
 import android.os.Build
 import androidx.compose.foundation.background
@@ -79,7 +80,6 @@ import com.skyfire.piano.ui.kit.appleSurface
 import com.skyfire.piano.ui.kit.Scaffold
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.theme.ThemeEngine
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.SkyHaptics
 import com.skyfire.piano.ui.kit.tapHaptic
 import androidx.compose.ui.semantics.Role
@@ -103,7 +103,7 @@ fun MainScreen(
     onInjectBackendChange: (String) -> Unit,
     onHumanizeChange: (Boolean) -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val material = LocalSkyUiEngine.current == ThemeEngine.MATERIAL
     val pageBackground = if (material) MaterialTheme.colorScheme.background else com.skyfire.piano.ui.kit.applePage(colors.background)
     // 角标：曲库数量 / 收藏数量；设置页没什么可数的就不挂。
@@ -544,7 +544,7 @@ private fun SongListTab(
     favoritesOnly: Boolean = false,
     bottomInset: androidx.compose.ui.unit.Dp = 76.dp,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     // pager 滑动时 page 内容每帧都会重组；两万首的过滤 + chunk 不能每帧重做
     val list = remember(state.songsRev, state.query, favoritesOnly, state.favoritesRev) {
         state.visibleSongs(favoritesOnly)
@@ -659,7 +659,7 @@ private fun SongRow(
         SongRowMaterial(song, favorite, onClick, onFavorite)
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val apple = LocalSkyUiEngine.current == ThemeEngine.APPLE
     val ink = com.skyfire.piano.ui.theme.LocalAppleTokens.current
     Row(

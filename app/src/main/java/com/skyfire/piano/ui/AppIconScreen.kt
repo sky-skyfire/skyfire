@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.graphics.BitmapFactory
 import com.skyfire.piano.i18n.I18n
 import com.skyfire.piano.platform.LauncherIcon
@@ -62,7 +63,6 @@ import com.skyfire.piano.ui.kit.Text
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
 /**
@@ -73,7 +73,7 @@ import com.skyfire.piano.ui.kit.tapHaptic
  */
 @Composable
 internal fun AppIconScreen(state: MainState, onBack: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val context = LocalContext.current
     val prefs = state.prefs
     val scope = rememberCoroutineScope()
@@ -278,7 +278,7 @@ internal fun AppIconScreen(state: MainState, onBack: () -> Unit) {
 
 @Composable
 private fun BuiltinGrid(selectedId: String, onSelect: (LauncherIcon) -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     LauncherIcons.all.chunked(4).forEach { row ->
         Row(
             Modifier.fillMaxWidth(),
@@ -329,7 +329,7 @@ private fun BuiltinGrid(selectedId: String, onSelect: (LauncherIcon) -> Unit) {
 
 @Composable
 private fun PackCard(pack: AppIconPack, onPin: (AppIconEntry) -> Unit, onDelete: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     GroupCard {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -390,7 +390,7 @@ private fun PackIcon(pack: AppIconPack, entry: AppIconEntry, onPin: (AppIconEntr
                 .fillMaxWidth()
                 .aspectRatio(1f)
                 .clip(RoundedCornerShape(14.dp))
-                .background(MiuixTheme.colorScheme.surface)
+                .background(SkyColors.current.surface)
                 .tapHaptic { onPin(entry) },
         ) {
             val image = bitmap
@@ -409,7 +409,7 @@ private fun PackIcon(pack: AppIconPack, entry: AppIconEntry, onPin: (AppIconEntr
                 .offset(x = 4.dp, y = 4.dp)
                 .size(20.dp)
                 .clip(CircleShape)
-                .background(MiuixTheme.colorScheme.primary),
+                .background(SkyColors.current.primary),
             contentAlignment = Alignment.Center,
         ) {
             Text("＋", fontSize = 12.sp, color = Color.White)

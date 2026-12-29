@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,7 +35,6 @@ import com.skyfire.piano.core.sheet.VoiceRole
 import com.skyfire.piano.i18n.I18n
 import com.skyfire.piano.ui.components.PrimaryPill
 import kotlinx.coroutines.launch
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -281,7 +281,7 @@ private fun NumberedSystemRow(
     hasLower: Boolean,
     modifier: Modifier,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val paint = remember {
         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             typeface = android.graphics.Typeface.DEFAULT
@@ -462,7 +462,7 @@ private fun GrandStaffSystemRow(
     positionMs: Long,
     modifier: Modifier,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val paint = remember {
         android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
             typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL)

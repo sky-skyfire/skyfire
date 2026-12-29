@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.overlay.formatMs
 import com.skyfire.piano.ui.kit.Glyphs
 import androidx.compose.foundation.background
@@ -36,7 +37,6 @@ import com.skyfire.piano.ui.components.PrimaryPill
 import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -71,7 +71,7 @@ fun PlayerScreen(
     onCalibrate: () -> Unit,
     onPreview: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         Modifier
             .fillMaxSize()
@@ -208,7 +208,7 @@ fun PlayerScreen(
 @Composable
 private fun PreviewSection(song: com.skyfire.piano.data.SongInfo) {
     val ctx = LocalContext.current
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scope = rememberCoroutineScope()
 
     val sampler = remember { com.skyfire.piano.editor.audio.Sampler(
@@ -390,7 +390,7 @@ private fun PreviewSection(song: com.skyfire.piano.data.SongInfo) {
 
 @Composable
 private fun CheckLine(text: String, ok: Boolean) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,

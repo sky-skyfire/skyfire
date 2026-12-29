@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.spring
@@ -68,7 +69,6 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.blur.blur
 import top.yukonga.miuix.kmp.blur.drawBackdrop
 import top.yukonga.miuix.kmp.blur.highlight.Highlight
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.math.sign
@@ -147,7 +147,7 @@ private fun DockedBar(
     modifier: Modifier = Modifier,
     navInset: Boolean = true,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val material = LocalSkyUiEngine.current == ThemeEngine.MATERIAL
     val barColor = if (material) MaterialTheme.colorScheme.surfaceContainer else colors.surface
     Column(
@@ -205,7 +205,7 @@ private fun FloatingBar(
         DockedBar(selected = selected, badges = badges, onSelect = onSelect, modifier = modifier, navInset = navInset)
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val shape = RoundedCornerShape(BAR_RADIUS)
     val surface = if (LocalSkyUiEngine.current == ThemeEngine.MATERIAL) {
         MaterialTheme.colorScheme.surfaceContainerHigh
@@ -493,7 +493,7 @@ private fun RowScope.NavCell(
     emphasis: Float = if (selected) 1f else 0f,
     pressed: Float = 0f,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val material = LocalSkyUiEngine.current == ThemeEngine.MATERIAL
     val apple = LocalSkyUiEngine.current == ThemeEngine.APPLE
     val ink = LocalAppleTokens.current
@@ -555,7 +555,7 @@ private fun RowScope.NavCell(
 
 @Composable
 private fun Badge(count: Int, modifier: Modifier = Modifier) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val material = LocalSkyUiEngine.current == ThemeEngine.MATERIAL
     val accent = if (material) MaterialTheme.colorScheme.primary else colors.primary
     val onAccent = if (material) MaterialTheme.colorScheme.onPrimary else colors.onPrimary

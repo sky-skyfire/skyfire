@@ -1,5 +1,6 @@
 package com.skyfire.piano
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.Manifest
 import android.content.Intent
 import android.os.Build
@@ -50,7 +51,6 @@ import com.skyfire.piano.ui.theme.skyIsDark
 import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -288,13 +288,13 @@ class MainActivity : ComponentActivity() {
                     .align(Alignment.BottomCenter)
                     .padding(horizontal = 24.dp),
                 cornerRadius = 14.dp,
-                colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surface),
+                colors = CardDefaults.defaultColors(color = SkyColors.current.surface),
             ) {
                 Text(
                     text = msg,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                     fontSize = 12.sp,
-                    color = MiuixTheme.colorScheme.onSurface,
+                    color = SkyColors.current.onSurface,
                 )
             }
         }

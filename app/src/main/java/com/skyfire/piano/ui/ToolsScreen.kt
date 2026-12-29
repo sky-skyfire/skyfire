@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -38,7 +39,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.io.File
 import android.content.Intent
 
@@ -46,7 +46,7 @@ import android.content.Intent
 @Composable
 internal fun ToolsScreen(state: MainState, onBack: () -> Unit) {
     val ctx = LocalContext.current
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val scope = rememberCoroutineScope()
     // 默认输出到 Sky音乐/转换输出，不再直接塞进曲库
     val defaultOutDir = remember { StoragePaths.convertDir() }
@@ -209,7 +209,7 @@ internal fun ToolsScreen(state: MainState, onBack: () -> Unit) {
                         Text(
                             if (outTree == null) "改 ›" else "换 ›",
                             fontSize = 12.sp,
-                            color = MiuixTheme.colorScheme.primary,
+                            color = SkyColors.current.primary,
                         )
                     },
                     onClick = { dirPicker.launch(null) },
@@ -330,7 +330,7 @@ internal fun ToolsScreen(state: MainState, onBack: () -> Unit) {
 
 @Composable
 private fun GroupText(text: String) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     GroupCard {
         Text(
             text = text,

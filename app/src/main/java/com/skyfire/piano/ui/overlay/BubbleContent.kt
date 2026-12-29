@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui.overlay
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -17,7 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.skyfire.piano.ui.kit.Glyphs
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
 /** 收起后的小球：点一下展开面板，拖动能挪位置。 */
@@ -27,7 +27,7 @@ fun BubbleContent(
     onDrag: (Float, Float) -> Unit,
     onExpand: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         modifier = Modifier
             .size(54.dp)

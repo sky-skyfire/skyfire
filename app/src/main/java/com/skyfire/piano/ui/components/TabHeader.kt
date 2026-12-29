@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui.components
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text as M3Text
@@ -33,7 +34,6 @@ import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text as CouiText
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.theme.ThemeEngine
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
 /**
@@ -62,7 +62,7 @@ fun TabHeader(
         MaterialTabHeader(title, subtitle, collapse, modifier, compact, onBack)
         return
     }
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val apple = LocalSkyUiEngine.current == ThemeEngine.APPLE
     val t = collapse.value.coerceIn(0f, 1f)
     Column(

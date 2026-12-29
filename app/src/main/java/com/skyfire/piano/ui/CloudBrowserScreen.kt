@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.kit.Glyphs
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -85,7 +86,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 import com.skyfire.piano.ui.kit.SkyHaptics
 
@@ -93,7 +93,7 @@ import com.skyfire.piano.ui.kit.SkyHaptics
 internal fun CloudBrowserScreen(state: MainState, plugin: CloudPlugin, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val listState = rememberLazyListState()
     val collapse = rememberCollapse(listState)
     val api = remember(plugin) { CloudApis.forPlugin(plugin) }

@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,7 +32,6 @@ import com.skyfire.piano.ui.components.StatusPill
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.kit.TextField
 import com.skyfire.piano.ui.kit.WindowDialog
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /**
  * 键盘模式二级页：选后端、管理多套方案、改每个音对应的物理键。
@@ -46,7 +46,7 @@ internal fun KeyboardScreen(
     onBackendChange: (String) -> Unit,
     onProfileChanged: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val profile = state.keyboardProfile
     var editIndex by remember { mutableStateOf<Int?>(null) }
     var keyDraft by remember { mutableStateOf("") }

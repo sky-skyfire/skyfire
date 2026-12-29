@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.components.StickerLayer
 import com.skyfire.piano.ui.components.decodeStickers
 import android.graphics.BitmapFactory
@@ -74,7 +75,6 @@ import com.skyfire.piano.ui.kit.appleSurface
 import com.skyfire.piano.ui.theme.AppleMetrics
 import com.skyfire.piano.ui.theme.LocalAppleTokens
 import com.skyfire.piano.ui.theme.ThemeEngine
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
 /**
@@ -115,7 +115,7 @@ fun StatusHero(
     val cardColor = when (engine) {
         ThemeEngine.APPLE -> LocalAppleTokens.current.sheet
         ThemeEngine.MATERIAL -> MaterialTheme.colorScheme.primary
-        else -> MiuixTheme.colorScheme.secondaryContainer
+        else -> SkyColors.current.secondaryContainer
     }
     val radius = when (engine) {
         ThemeEngine.APPLE -> AppleMetrics.R1.dp
@@ -511,7 +511,7 @@ private fun HeroTagMaterial(text: String, tint: Color) {
 
 @Composable
 private fun StatusHeroMiuix(model: StatusModel, modifier: Modifier, bgAlpha: Float = 1f) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     if (model.ready) {
         Card(
             modifier = modifier
@@ -654,7 +654,7 @@ private fun StatusHeroMiuix(model: StatusModel, modifier: Modifier, bgAlpha: Flo
 
 @Composable
 private fun HeroTagMiuix(text: String) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))
@@ -672,7 +672,7 @@ private fun HeroTagMiuix(text: String) {
 
 @Composable
 private fun MissingTagMiuix(action: StatusAction) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         modifier = Modifier
             .clip(RoundedCornerShape(8.dp))

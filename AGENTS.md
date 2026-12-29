@@ -3,9 +3,12 @@
 ## 项目
 
 - Kotlin 2.4.20 + Jetpack Compose，Gradle 多模块：`:app`（Android）+ `:core` / `:cloud-engine`（纯 JVM，保留原包名）+
-  `includeBuild` 的 `sky-sheet-kit-kotlin`。`compileSdk 37` / `minSdk 31` / `targetSdk 37`，JDK 21。
+  `:ui-kit`（Android library：`ui/kit`、`ui/theme`、`ui/liquid`、`i18n`）+ `includeBuild` 的 `sky-sheet-kit-kotlin`。
+  `compileSdk 37` / `minSdk 31` / `targetSdk 37`，JDK 21。
 - applicationId：`com.skyfire.piano`；应用名：萤火琴匣。
-- 4 套 UI 引擎：COUI / Miuix / Apple / Material。主题入口 `ui/theme/Theme.kt`，公共组件在 `ui/kit/` 与 `ui/kit/SkyComponents.kt`。
+- 4 套 UI 引擎：COUI / Miuix / Apple / Material。主题入口 `ui/theme/Theme.kt`（在 `:ui-kit`），公共组件在 `ui/kit/` 与 `ui/kit/SkyComponents.kt`。
+- 页面取色统一 `ui.theme.SkyColors.current`，不要直接 import `top.yukonga.miuix.kmp.theme.MiuixTheme`（`ArchitectureTest` 会拦）；
+  miuix 的 NavDisplay/blur 等引擎专属 API 仍可在 `MainScreen`/`BottomBar` 直接使用。
 - 分层方向：`root → ui* → service* → data → platform → core`；`core` 不得 import Android/Compose，
   `service` 不得 import ui。改层间依赖后跑 `ArchitectureTest`。`platform/` 是 App 内的 Android 胶水层
   （Logx、A11y、ScanProgress、TapSink、OverlayPanel 门面、AppLaunch 等）。

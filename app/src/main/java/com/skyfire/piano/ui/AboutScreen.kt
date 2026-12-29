@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import com.skyfire.piano.ui.kit.Glyphs
 import android.os.SystemClock
 
@@ -30,7 +31,6 @@ import com.skyfire.piano.ui.components.SectionHeader
 import com.skyfire.piano.ui.components.SettingRow
 import com.skyfire.piano.ui.kit.Switch
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 /** 用到的开源组件：名字 / 版本 / 许可 / 干了什么 / 项目主页 */
 private data class Lib(
@@ -152,7 +152,7 @@ private const val LICENSE_URL = "https://github.com/sky-skyfire/skyfire/blob/mai
 internal fun AboutScreen(state: MainState, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     fun openUrl(url: String) {
         runCatching { uriHandler.openUri(url) }
             .onFailure { state.toast("没有能打开链接的应用") }

@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui.components
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.content.ContentResolver
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
@@ -50,7 +51,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.tapHaptic
 
 /**
@@ -161,7 +161,7 @@ fun StickerEditorDialog(
     onSave: (Sticker) -> Unit,
     onDelete: () -> Unit,
 ) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     var s by remember(initial) { mutableStateOf(initial) }
     var boxSize by remember { mutableStateOf(Offset(1f, 1f)) }
     val bitmap = rememberStickerBitmap(s.path)

@@ -1,5 +1,6 @@
 package com.skyfire.piano.editor.ui
 
+import com.skyfire.piano.ui.theme.SkyColors
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
@@ -66,7 +67,6 @@ import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Scaffold
 import com.skyfire.piano.ui.kit.Slider
 import com.skyfire.piano.ui.kit.Text
-import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.WindowDialog
 import com.skyfire.piano.ui.components.GhostPill
 import com.skyfire.piano.ui.components.PrimaryPill
@@ -83,7 +83,7 @@ private val ROLE_ACCOMP = Color(0xFFFFB340)
 /** 编辑器层号（1/2/3）→ 声部颜色；0 = 没有。 */
 @Composable
 internal fun Chip(text: String, active: Boolean = false, onClick: () -> Unit) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         Modifier
             .clip(RoundedCornerShape(50))
@@ -105,7 +105,7 @@ private val KEY12 = arrayOf("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G�
 
 @Composable
 internal fun MetaPanel(state: EditorState) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     // bpm / 调性 / 层数都是 Sheet 里的普通字段（不是 snapshot state），
     // 得靠 rev 订阅一下，否则拖完条数字不跟着变
     val rev = state.rev
@@ -195,7 +195,7 @@ internal fun MetaPanel(state: EditorState) {
 
 @Composable
 internal fun GridPanel(state: EditorState, modifier: Modifier) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     Box(
         modifier
             .clip(RoundedCornerShape(16.dp))
@@ -221,7 +221,7 @@ internal fun GridPanel(state: EditorState, modifier: Modifier) {
 
 @Composable
 internal fun KeyboardPanel(state: EditorState) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val rev = state.rev
     val cursor = if (rev >= 0) state.cursor else 0
     Column(Modifier.fillMaxWidth()) {
@@ -260,7 +260,7 @@ internal fun KeyboardPanel(state: EditorState) {
 
 @Composable
 internal fun KeyButton(state: EditorState, key: Int, modifier: Modifier) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
     val layer = if (state.rev >= 0) state.layerAt(key) else 0
     val bg = when (layer) {
@@ -297,7 +297,7 @@ internal fun keyText(pitch: Int): String {
 /** 全曲进度条：拖一下到任意格，左右按钮跳头/尾 */
 @Composable
 internal fun SeekBar(state: EditorState) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val rev = state.rev
     val total = state.totalSlots()
     val cur = if (rev >= 0) state.cursor.coerceIn(0, total - 1) else 0
@@ -330,7 +330,7 @@ internal fun SeekBar(state: EditorState) {
 
 @Composable
 internal fun ToolPanel(state: EditorState) {
-    val colors = MiuixTheme.colorScheme
+    val colors = SkyColors.current
     val s: (String) -> String = { com.skyfire.piano.i18n.I18n.tr(it) }
     Column {
         Row(
