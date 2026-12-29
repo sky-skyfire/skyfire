@@ -1,5 +1,7 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.overlay.formatMs
+import com.skyfire.piano.ui.kit.Glyphs
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,18 +84,26 @@ fun PlayerScreen(
                 .padding(20.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
+                // 整块「‹ 返回」都能点：以前只有 36dp 圆钮可点，文字是死的
+                Row(
                     Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .background(colors.surfaceVariant)
-                        .tapHaptic { onBack() },
-                    contentAlignment = Alignment.Center,
+                        .clip(RoundedCornerShape(18.dp))
+                        .tapHaptic(role = Role.Button, onClickLabel = "返回") { onBack() }
+                        .padding(end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.size(16.dp)) { Glyphs.ChevronLeft(colors.onSurfaceSecondary) }
+                    Box(
+                        Modifier
+                            .size(36.dp)
+                            .clip(CircleShape)
+                            .background(colors.surfaceVariant),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(Modifier.size(16.dp)) { Glyphs.ChevronLeft(colors.onSurfaceSecondary) }
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Text("返回", fontSize = 13.sp, color = colors.onSurfaceSecondary)
                 }
-                Spacer(Modifier.width(12.dp))
-                Text("返回", fontSize = 13.sp, color = colors.onSurfaceSecondary)
                 Spacer(Modifier.weight(1f))
                 if (allowFavorite) {
                     Box(
@@ -100,7 +111,7 @@ fun PlayerScreen(
                             .size(36.dp)
                             .clip(CircleShape)
                             .background(colors.surfaceVariant)
-                            .tapHaptic { onFavorite() },
+                            .tapHaptic(role = Role.Button, onClickLabel = if (favorite) "取消收藏" else "收藏") { onFavorite() },
                         contentAlignment = Alignment.Center,
                     ) {
                         Box(Modifier.size(18.dp)) {
@@ -200,7 +211,7 @@ private fun PreviewSection(song: com.skyfire.piano.data.SongInfo) {
     val colors = MiuixTheme.colorScheme
     val scope = rememberCoroutineScope()
 
-    val sampler = remember { com.skyfire.piano.editor.core.Sampler(
+    val sampler = remember { com.skyfire.piano.editor.audio.Sampler(
         com.skyfire.piano.data.InstrumentStore.loader(ctx)
     ) }
     var instruments by remember { mutableStateOf(com.skyfire.piano.data.InstrumentStore.all(ctx)) }
@@ -263,6 +274,16 @@ private fun PreviewSection(song: com.skyfire.piano.data.SongInfo) {
 
     val total = maxOf(song.durationMs, 1)
     val shown = (drag ?: posMs.toFloat()).coerceIn(0f, total.toFloat())
+    // 小文件几十毫秒就解析完，直接显示「正在载入谱面…」会闪一帧；延迟 150ms 再出现
+    var showLoading by remember { mutableStateOf(false) }
+    LaunchedEffect(loading) {
+        if (loading) {
+            kotlinx.coroutines.delay(150)
+            showLoading = true
+        } else {
+            showLoading = false
+        }
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -315,9 +336,13 @@ private fun PreviewSection(song: com.skyfire.piano.data.SongInfo) {
             }
             Spacer(Modifier.height(2.dp))
             Text(
-                text = if (loading) "正在载入谱面…" else "${formatMs(shown.toInt().toLong())} / ${formatMs(total.toLong())}",
+                text = when {
+                    showLoading -> "正在载入谱面…"
+                    sheet == null -> "谱面无法解析，暂不能试听"
+                    else -> "${formatMs(shown.toInt().toLong())} / ${formatMs(total.toLong())}"
+                },
                 fontSize = 11.sp,
-                color = colors.onSurfaceVariantSummary,
+                color = if (sheet == null && !showLoading) colors.error else colors.onSurfaceVariantSummary,
             )
         }
     }

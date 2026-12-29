@@ -58,10 +58,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import com.skyfire.piano.ui.Glyphs
+import com.skyfire.piano.ui.kit.Glyphs
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.kit.CouiPopupRow
-import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.theme.ThemeEngine
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt

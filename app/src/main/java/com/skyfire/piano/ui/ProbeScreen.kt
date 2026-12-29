@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.itos.coui.shape.CouiShape
 import com.itos.coui.theme.CouiTheme
-import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.applePage
 import com.skyfire.piano.ui.theme.ThemeEngine
 import com.skyfire.piano.ui.components.GhostPill

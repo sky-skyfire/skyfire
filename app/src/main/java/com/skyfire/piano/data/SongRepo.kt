@@ -1,8 +1,8 @@
 package com.skyfire.piano.data
 
 import android.content.Context
-import com.skyfire.piano.core.Logx
-import com.skyfire.piano.core.ScanProgress
+import com.skyfire.piano.platform.Logx
+import com.skyfire.piano.platform.ScanProgress
 import com.skyfire.piano.core.sheet.KeyRows
 import com.skyfire.piano.core.sheet.Sheet
 import com.skyfire.piano.core.sheet.SheetFormatException

@@ -1,5 +1,8 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.platform.LauncherIcon
+import com.skyfire.piano.platform.LauncherIcons
+
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue

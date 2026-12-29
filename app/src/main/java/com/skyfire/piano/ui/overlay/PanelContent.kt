@@ -53,9 +53,9 @@ import com.skyfire.piano.core.sheet.SustainMode
 import com.skyfire.piano.data.CloudPlugin
 import com.skyfire.piano.data.CloudSearch
 import com.skyfire.piano.data.SongInfo
-import com.skyfire.piano.ui.Glyphs
-import com.skyfire.piano.ui.formatMs
-import com.skyfire.piano.ui.speedLabel
+import com.skyfire.piano.ui.kit.Glyphs
+import com.skyfire.piano.ui.overlay.formatMs
+import com.skyfire.piano.ui.overlay.speedLabel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.skyfire.piano.ui.kit.Card
@@ -98,6 +98,7 @@ fun PanelContent(
     cloudSearchError: String? = null,
     cloudLocalFavorites: Set<String>,
     cloudRemoteFavorites: Set<String>,
+    cloudDownloaded: Set<String> = emptySet(),
     onToggleCloudFavorite: (String) -> Unit,
     onDrag: (Float, Float) -> Unit,
     onCollapse: () -> Unit,
@@ -268,6 +269,7 @@ fun PanelContent(
                             pluginName = cloudPlugins.firstOrNull { it.id == cloudPluginId }?.name,
                             favorites = cloudFavorites,
                             remoteFavorites = cloudRemoteFavorites,
+                            downloaded = cloudDownloaded,
                             onlyFavorites = onlyFavorites,
                             onFavorite = onToggleCloudFavorite,
                             onPick = {
@@ -302,8 +304,8 @@ fun PanelContent(
                             onFocusChange(false)
                             onCalibrate()
                         }
-                        val scanTotal = com.skyfire.piano.core.ScanProgress.total
-                        val scanDone = com.skyfire.piano.core.ScanProgress.done
+                        val scanTotal = com.skyfire.piano.platform.ScanProgress.total
+                        val scanDone = com.skyfire.piano.platform.ScanProgress.done
                         GhostMini(
                             when {
                                 !loadingSongs -> "刷新"
@@ -535,6 +537,7 @@ private fun CloudSongList(
     pluginName: String?,
     favorites: Set<String>,
     remoteFavorites: Set<String>,
+    downloaded: Set<String>,
     onlyFavorites: Boolean,
     onFavorite: (String) -> Unit,
     onPick: (String) -> Unit,
@@ -586,6 +589,8 @@ private fun CloudSongList(
                         text = when {
                             busy == name -> "下载中…"
                             busy != null -> ""
+                            // 已下载的曲目点「预览」不会重新请求，标出来省得用户以为要联网
+                            com.skyfire.piano.data.CloudLibrary.stemOf(name) in downloaded -> "已下载"
                             else -> "预览"
                         },
                         fontSize = 10.5.sp,
@@ -611,9 +616,9 @@ private fun SongList(
     val colors = MiuixTheme.colorScheme
     when {
         songs.isEmpty() && loading -> Hint(
-            when (val t = com.skyfire.piano.core.ScanProgress.total) {
+            when (val t = com.skyfire.piano.platform.ScanProgress.total) {
                 0 -> "正在读取乐谱目录…"
-                else -> "正在读取乐谱目录… ${com.skyfire.piano.core.ScanProgress.done} / $t"
+                else -> "正在读取乐谱目录… ${com.skyfire.piano.platform.ScanProgress.done} / $t"
             },
         )
         songs.isEmpty() && onlyFavorites -> Hint("暂无收藏，可在二级面板点击星标收藏")

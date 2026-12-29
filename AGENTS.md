@@ -2,9 +2,13 @@
 
 ## 项目
 
-- Kotlin 2.4.20 + Jetpack Compose，单 `:app` 模块，`compileSdk 37` / `minSdk 31` / `targetSdk 37`，JDK 21。
+- Kotlin 2.4.20 + Jetpack Compose，Gradle 多模块：`:app`（Android）+ `:core` / `:cloud-engine`（纯 JVM，保留原包名）+
+  `includeBuild` 的 `sky-sheet-kit-kotlin`。`compileSdk 37` / `minSdk 31` / `targetSdk 37`，JDK 21。
 - applicationId：`com.skyfire.piano`；应用名：萤火琴匣。
-- 4 套 UI 引擎：COUI / Miuix / Apple / Material。主题入口 `ui/Theme.kt`，公共组件在 `ui/kit/` 与 `ui/SkyComponents.kt`。
+- 4 套 UI 引擎：COUI / Miuix / Apple / Material。主题入口 `ui/theme/Theme.kt`，公共组件在 `ui/kit/` 与 `ui/kit/SkyComponents.kt`。
+- 分层方向：`root → ui* → service* → data → platform → core`；`core` 不得 import Android/Compose，
+  `service` 不得 import ui。改层间依赖后跑 `ArchitectureTest`。`platform/` 是 App 内的 Android 胶水层
+  （Logx、A11y、ScanProgress、TapSink、OverlayPanel 门面、AppLaunch 等）。
 - release 已启用 R8 + `shrinkResources`；assets 里 15 个 PCM 采样约 1.79MB，`app/build.gradle.kts` 有注释说明不要加 `noCompress("wav")`。不要重复建议“开启 R8”。
 
 ## 构建与测试（本机）
@@ -14,11 +18,17 @@ git submodule update --init --recursive   # libs/sky-sheet-kit-kotlin：乐谱�
 export ANDROID_HOME=/home/shorin/tools/android
 export ANDROID_SDK_ROOT=$ANDROID_HOME
 
+./gradlew :core:build :cloud-engine:build   # 纯 JVM 模块
 ./gradlew :app:assembleDebug
 ./gradlew :app:testDebugUnitTest
+./gradlew :app:testDebugUnitTest --tests "*ArchitectureTest"   # 层间依赖约束
 ./gradlew :app:lintDebug
 ./gradlew :app:assembleRelease     # 只有 android-qa 跑
 ```
+
+- 公开镜像：以私有主干为唯一真源，`python3 tools/sync_public.py --check` 看漂移，
+  `python3 tools/sync_public.py --apply --commit` 同步到 `../skyfire`（排除内部 docs/plugins）；
+  不要在公开仓单独改功能再往回合。
 
 - 乐谱核心格式转换（`com.skysheet`）已剥离到独立仓库 `sky-skyfire/sky-sheet-kit-kotlin`，
   通过 Git 子模块 `libs/sky-sheet-kit-kotlin` + Gradle composite build 引用；

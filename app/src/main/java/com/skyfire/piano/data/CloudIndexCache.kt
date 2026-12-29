@@ -1,7 +1,7 @@
 package com.skyfire.piano.data
 
 import android.content.Context
-import com.skyfire.piano.core.Logx
+import com.skyfire.piano.platform.Logx
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File

@@ -1,6 +1,6 @@
 package com.skyfire.piano
 
-import com.skyfire.piano.editor.core.Sampler
+import com.skyfire.piano.editor.audio.Sampler
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

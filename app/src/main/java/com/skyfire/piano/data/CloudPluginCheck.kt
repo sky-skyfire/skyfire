@@ -1,7 +1,7 @@
 package com.skyfire.piano.data
 
 import android.content.Context
-import com.skyfire.piano.core.Logx
+import com.skyfire.piano.platform.Logx
 
 /**
  * 云曲库插件的静态校验 + 联网自检。

@@ -1,6 +1,6 @@
 package com.skyfire.piano
 
-import com.skyfire.piano.core.volume.parseVolumeKeyLine
+import com.skyfire.piano.service.parseVolumeKeyLine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -17,10 +17,10 @@ import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
-import com.skyfire.piano.MainActivity
+import com.skyfire.piano.platform.AppLaunch
 import com.skyfire.piano.R
-import com.skyfire.piano.core.Logx
-import com.skyfire.piano.core.volume.VolumeKeyDaemon
+import com.skyfire.piano.platform.Logx
+import com.skyfire.piano.service.VolumeKeyDaemon
 import com.skyfire.piano.data.Prefs
 
 /**
@@ -66,7 +66,7 @@ class KeepAliveService : Service() {
         val open = PendingIntent.getActivity(
             this,
             0,
-            Intent(this, MainActivity::class.java).apply {
+            AppLaunch.mainIntent(this).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             },
             PendingIntent.FLAG_IMMUTABLE,

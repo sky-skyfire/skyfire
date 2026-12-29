@@ -2,6 +2,8 @@ package com.skyfire.piano.ui
 
 import android.graphics.BitmapFactory
 import com.skyfire.piano.i18n.I18n
+import com.skyfire.piano.platform.LauncherIcon
+import com.skyfire.piano.platform.LauncherIcons
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts

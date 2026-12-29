@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.compose.ui.unit.sp
-import com.skyfire.piano.ui.kit.LocalCouiAggressive
-import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.theme.LocalCouiAggressive
+import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.couiPageColors
 import com.itos.coui.text.CouiTextKind
 import com.itos.coui.text.Text as CouiText

@@ -29,24 +29,24 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import com.skyfire.piano.core.A11y
+import com.skyfire.piano.platform.A11y
 import com.skyfire.piano.core.A11yToggle
-import com.skyfire.piano.core.Logx
-import com.skyfire.piano.core.play.GameDetect
-import com.skyfire.piano.core.volume.VolumeKeyDaemon
+import com.skyfire.piano.platform.Logx
+import com.skyfire.piano.service.play.GameDetect
+import com.skyfire.piano.service.VolumeKeyDaemon
 import com.skyfire.piano.core.Playback
 import com.skyfire.piano.data.Prefs
 import com.skyfire.piano.data.SongInfo
-import com.skyfire.piano.service.OverlayService
+import com.skyfire.piano.ui.overlay.OverlayService
 import com.skyfire.piano.shizuku.ShellAccess
 import com.skyfire.piano.ui.AppBackendHint
 import com.skyfire.piano.ui.MainScreen
 import com.skyfire.piano.ui.MainState
 import com.skyfire.piano.ui.DisclaimerDialog
 import com.skyfire.piano.ui.ProbeScreen
-import com.skyfire.piano.ui.SkyTheme
+import com.skyfire.piano.ui.theme.SkyTheme
 import com.skyfire.piano.ui.TapProbe
-import com.skyfire.piano.ui.skyIsDark
+import com.skyfire.piano.ui.theme.skyIsDark
 import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Text
@@ -134,9 +134,9 @@ class MainActivity : ComponentActivity() {
         // 升级后组件状态可能被重置；退到后台时补一次，避免在前台动 alias 被杀
         runCatching {
             val prefs = com.skyfire.piano.data.Prefs.get(this)
-            com.skyfire.piano.ui.LauncherIcons.applyIfNeeded(
+            com.skyfire.piano.platform.LauncherIcons.applyIfNeeded(
                 this,
-                com.skyfire.piano.ui.LauncherIcons.find(prefs.appIcon),
+                com.skyfire.piano.platform.LauncherIcons.find(prefs.appIcon),
                 prefs.appIconDynamic,
             )
         }
@@ -166,7 +166,7 @@ class MainActivity : ComponentActivity() {
             withContext(Dispatchers.IO) { state.refreshBackends() }
             // 高级功能开着（或键盘模式）就先把注入进程拉起来，别等按播放那一刻
             if ((state.prefs.shellTap || state.prefs.keyboardMode || state.prefs.gamepadMode) && backend != "none") {
-                com.skyfire.piano.core.play.ShellPlayback.warm(this@MainActivity)
+                com.skyfire.piano.service.play.ShellPlayback.warm(this@MainActivity)
             }
             state.refreshSongs()
             state.refreshBad()
@@ -306,12 +306,12 @@ class MainActivity : ComponentActivity() {
     private fun toggleService() {
         if (state.shellMode) {
             state.toast("正在检查 ${state.privilegedLabel}…")
-            com.skyfire.piano.core.play.ShellPlayback.warm(this) { ok ->
+            com.skyfire.piano.service.play.ShellPlayback.warm(this) { ok ->
                 runOnUiThread {
                     state.refreshPermissions()
                     state.toast(
-                        if (ok) "${state.privilegedLabel}已就绪：${com.skyfire.piano.core.play.ShellPlayback.detail}"
-                        else "注入进程起不来：${com.skyfire.piano.core.play.ShellPlayback.lastError}"
+                        if (ok) "${state.privilegedLabel}已就绪：${com.skyfire.piano.service.play.ShellPlayback.detail}"
+                        else "注入进程起不来：${com.skyfire.piano.service.play.ShellPlayback.lastError}"
                     )
                 }
             }
@@ -339,14 +339,14 @@ class MainActivity : ComponentActivity() {
             }
         )
         if (!state.shellTap) return
-        com.skyfire.piano.core.play.ShellPlayback.shutdown()
-        com.skyfire.piano.core.play.ShellPlayback.warm(this) { ok ->
+        com.skyfire.piano.service.play.ShellPlayback.shutdown()
+        com.skyfire.piano.service.play.ShellPlayback.warm(this) { ok ->
             runOnUiThread {
                 scope.launch {
                     withContext(Dispatchers.IO) { state.refreshBackends() }
                     state.toast(
-                        if (ok) "已切换：" + com.skyfire.piano.core.play.ShellPlayback.detail
-                        else "切换失败：" + com.skyfire.piano.core.play.ShellPlayback.lastError
+                        if (ok) "已切换：" + com.skyfire.piano.service.play.ShellPlayback.detail
+                        else "切换失败：" + com.skyfire.piano.service.play.ShellPlayback.lastError
                     )
                 }
             }
@@ -367,17 +367,17 @@ class MainActivity : ComponentActivity() {
         state.prefs.shellTap = on
         if (on) {
             state.toast("正在启动注入进程…")
-            com.skyfire.piano.core.play.ShellPlayback.warm(this) { ok ->
+            com.skyfire.piano.service.play.ShellPlayback.warm(this) { ok ->
                 runOnUiThread {
                     state.refreshPermissions()
                     state.toast(
                         if (ok) "${state.privilegedLabel}已就绪，可以不开无障碍"
-                        else "起不来：${com.skyfire.piano.core.play.ShellPlayback.lastError}"
+                        else "起不来：${com.skyfire.piano.service.play.ShellPlayback.lastError}"
                     )
                 }
             }
         } else {
-            com.skyfire.piano.core.play.ShellPlayback.shutdown()
+            com.skyfire.piano.service.play.ShellPlayback.shutdown()
             state.refreshPermissions()
             state.toast("已关闭${state.privilegedLabel}，回到无障碍手势")
         }
@@ -420,12 +420,12 @@ class MainActivity : ComponentActivity() {
                 else -> "正在切回触摸注入…"
             }
         )
-        com.skyfire.piano.core.play.ShellPlayback.shutdown()
+        com.skyfire.piano.service.play.ShellPlayback.shutdown()
         if (target != "touch" || state.shellTap) {
-            com.skyfire.piano.core.play.ShellPlayback.warm(this) { ok ->
+            com.skyfire.piano.service.play.ShellPlayback.warm(this) { ok ->
                 runOnUiThread {
                     state.refreshPermissions()
-                    state.shellDetail = com.skyfire.piano.core.play.ShellPlayback.detail
+                    state.shellDetail = com.skyfire.piano.service.play.ShellPlayback.detail
                     if (!ok && target != "touch") {
                         // 起不来就退回触摸，别留下「开关亮着、设备没有」的假状态
                         state.keyboardMode = false
@@ -434,10 +434,10 @@ class MainActivity : ComponentActivity() {
                         com.skyfire.piano.core.Playback.update {
                             it.copy(gamepadMode = false)
                         }
-                        com.skyfire.piano.core.play.ShellPlayback.shutdown()
+                        com.skyfire.piano.service.play.ShellPlayback.shutdown()
                         state.toast(
                             (if (target == "gamepad") "手柄模式起不来：" else "键盘模式起不来：") +
-                                (com.skyfire.piano.core.play.ShellPlayback.lastError ?: "未知错误") +
+                                (com.skyfire.piano.service.play.ShellPlayback.lastError ?: "未知错误") +
                                 "，已退回触摸",
                         )
                     } else {
@@ -446,7 +446,7 @@ class MainActivity : ComponentActivity() {
                                 "keyboard" -> "键盘模式已就绪："
                                 "gamepad" -> "手柄模式已就绪："
                                 else -> "已切回触摸注入："
-                            } + com.skyfire.piano.core.play.ShellPlayback.detail,
+                            } + com.skyfire.piano.service.play.ShellPlayback.detail,
                         )
                     }
                 }
@@ -457,14 +457,14 @@ class MainActivity : ComponentActivity() {
     private fun restartKeyboardIfNeeded() {
         if (!state.keyboardMode) return
         state.toast("正在应用键盘方案…")
-        com.skyfire.piano.core.play.ShellPlayback.shutdown()
-        com.skyfire.piano.core.play.ShellPlayback.warm(this) { ok ->
+        com.skyfire.piano.service.play.ShellPlayback.shutdown()
+        com.skyfire.piano.service.play.ShellPlayback.warm(this) { ok ->
             runOnUiThread {
                 state.refreshPermissions()
-                state.shellDetail = com.skyfire.piano.core.play.ShellPlayback.detail
+                state.shellDetail = com.skyfire.piano.service.play.ShellPlayback.detail
                 state.toast(
-                    if (ok) "键盘方案已生效：" + com.skyfire.piano.core.play.ShellPlayback.detail
-                    else "键盘方案启动失败：" + com.skyfire.piano.core.play.ShellPlayback.lastError
+                    if (ok) "键盘方案已生效：" + com.skyfire.piano.service.play.ShellPlayback.detail
+                    else "键盘方案启动失败：" + com.skyfire.piano.service.play.ShellPlayback.lastError
                 )
             }
         }
@@ -480,14 +480,14 @@ class MainActivity : ComponentActivity() {
             return
         }
         state.toast("正在切换键盘后端…")
-        com.skyfire.piano.core.play.ShellPlayback.shutdown()
-        com.skyfire.piano.core.play.ShellPlayback.warm(this) { ok ->
+        com.skyfire.piano.service.play.ShellPlayback.shutdown()
+        com.skyfire.piano.service.play.ShellPlayback.warm(this) { ok ->
             runOnUiThread {
                 state.refreshPermissions()
-                state.shellDetail = com.skyfire.piano.core.play.ShellPlayback.detail
+                state.shellDetail = com.skyfire.piano.service.play.ShellPlayback.detail
                 state.toast(
-                    if (ok) "键盘后端已切换：" + com.skyfire.piano.core.play.ShellPlayback.detail
-                    else "键盘后端起不来：" + com.skyfire.piano.core.play.ShellPlayback.lastError
+                    if (ok) "键盘后端已切换：" + com.skyfire.piano.service.play.ShellPlayback.detail
+                    else "键盘后端起不来：" + com.skyfire.piano.service.play.ShellPlayback.lastError
                 )
             }
         }
@@ -588,7 +588,7 @@ class MainActivity : ComponentActivity() {
         if (!state.serviceOk) {
             if (state.shellMode) {
                 state.toast("注入进程还在起，稍等一下再按播放")
-                com.skyfire.piano.core.play.ShellPlayback.warm(this)
+                com.skyfire.piano.service.play.ShellPlayback.warm(this)
                 return
             }
             state.toast("先开启演奏服务（无障碍）")

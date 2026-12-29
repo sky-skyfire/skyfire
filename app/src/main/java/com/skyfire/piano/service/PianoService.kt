@@ -8,16 +8,16 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
-import com.skyfire.piano.core.Logx
-import com.skyfire.piano.core.volume.VolumeActions
-import com.skyfire.piano.core.volume.VolumeKeyDaemon
+import com.skyfire.piano.platform.Logx
+import com.skyfire.piano.service.VolumeActions
+import com.skyfire.piano.service.VolumeKeyDaemon
 import com.skyfire.piano.core.PianoController
 import com.skyfire.piano.core.Playback
 import com.skyfire.piano.core.PlayState
 import com.skyfire.piano.core.keys.KeyLayout
-import com.skyfire.piano.core.play.A11ySink
-import com.skyfire.piano.core.play.GameDetect
-import com.skyfire.piano.core.play.PlaybackEngine
+import com.skyfire.piano.service.play.A11ySink
+import com.skyfire.piano.service.play.GameDetect
+import com.skyfire.piano.service.play.PlaybackEngine
 import com.skyfire.piano.core.sheet.Sheet
 import com.skyfire.piano.core.sheet.SustainMode
 import com.skyfire.piano.data.Prefs
@@ -54,6 +54,7 @@ class PianoService : AccessibilityService(), PianoController {
         super.onServiceConnected()
         Logx.init(this)
         instance = this
+        Playback.setA11yOnline(true)
         engine = PlaybackEngine(this, A11ySink(this), prefs).also { it.start() }
         Playback.bindA11y(this)
         stateScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()).also { s ->
@@ -103,6 +104,7 @@ class PianoService : AccessibilityService(), PianoController {
         stateScope?.cancel()
         stateScope = null
         instance = null
+        Playback.setA11yOnline(false)
         targetPackage = null
         Playback.unbind(this)
         engine?.shutdown()
@@ -158,7 +160,7 @@ class PianoService : AccessibilityService(), PianoController {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         engine?.onDisplayChanged()
-        com.skyfire.piano.core.play.ShellPlayback.onDisplayChanged()
+        com.skyfire.piano.service.play.ShellPlayback.onDisplayChanged()
     }
 
     // ---------------- 无障碍回调 ----------------

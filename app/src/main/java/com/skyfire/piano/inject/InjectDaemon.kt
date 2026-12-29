@@ -9,6 +9,8 @@ import com.skyfire.piano.core.keys.GamepadInput
 import com.skyfire.piano.core.keys.GamepadMap
 import com.skyfire.piano.core.keys.PadKind
 import com.skyfire.piano.core.keys.KeyboardMap
+import com.skyfire.piano.core.plan.AbsPlan
+import com.skyfire.piano.core.plan.KeyPlan
 import java.lang.reflect.Method
 import java.util.concurrent.atomic.AtomicBoolean
 

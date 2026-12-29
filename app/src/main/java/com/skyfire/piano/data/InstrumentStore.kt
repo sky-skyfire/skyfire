@@ -2,8 +2,8 @@ package com.skyfire.piano.data
 
 import android.content.Context
 import android.net.Uri
-import com.skyfire.piano.core.Logx
-import com.skyfire.piano.editor.core.SampleLoader
+import com.skyfire.piano.platform.Logx
+import com.skyfire.piano.editor.audio.SampleLoader
 import java.io.File
 import java.util.zip.ZipInputStream
 

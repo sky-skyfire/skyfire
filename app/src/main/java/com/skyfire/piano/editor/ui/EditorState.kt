@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.skyfire.piano.editor.core.Codec
 import com.skyfire.piano.editor.core.Note
-import com.skyfire.piano.editor.core.Sampler
+import com.skyfire.piano.editor.audio.Sampler
 import com.skyfire.piano.editor.core.Sheet
 import com.skyfire.piano.editor.core.defaultDurationMs
 import com.skyfire.piano.editor.core.nearestDurationSlots

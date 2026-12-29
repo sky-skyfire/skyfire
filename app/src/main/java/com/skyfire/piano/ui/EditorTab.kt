@@ -27,7 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.skyfire.piano.core.Logx
+import com.skyfire.piano.platform.Logx
 import com.skyfire.piano.data.SheetImport
 import com.skyfire.piano.data.Storage
 import kotlinx.coroutines.Dispatchers

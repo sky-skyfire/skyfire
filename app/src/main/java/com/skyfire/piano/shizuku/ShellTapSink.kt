@@ -5,11 +5,11 @@ import android.graphics.PointF
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import com.skyfire.piano.core.Logx
-import com.skyfire.piano.core.play.TapSink
+import com.skyfire.piano.platform.Logx
+import com.skyfire.piano.platform.TapSink
 import com.skyfire.piano.core.sheet.GestureWindow
-import com.skyfire.piano.inject.AbsPlan
-import com.skyfire.piano.inject.KeyPlan
+import com.skyfire.piano.core.plan.AbsPlan
+import com.skyfire.piano.core.plan.KeyPlan
 import kotlin.math.roundToInt
 import kotlin.math.max
 import java.io.BufferedWriter

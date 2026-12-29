@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.overlay.formatMs
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -57,7 +58,7 @@ import com.skyfire.piano.core.sheet.VoiceRole
 import com.skyfire.piano.data.InstrumentStore
 import com.skyfire.piano.data.Prefs
 import com.skyfire.piano.data.SongInfo
-import com.skyfire.piano.editor.core.Sampler
+import com.skyfire.piano.editor.audio.Sampler
 import com.skyfire.piano.i18n.I18n
 import com.skyfire.piano.ui.components.PrimaryPill
 import com.skyfire.piano.ui.kit.Card

@@ -41,7 +41,7 @@ import com.skyfire.piano.i18n.I18n
 import com.skyfire.piano.ui.components.PrimaryPill
 import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
-import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.theme.ThemeEngine
 import kotlinx.coroutines.delay

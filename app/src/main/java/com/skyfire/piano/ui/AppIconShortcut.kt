@@ -13,7 +13,6 @@ import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.net.toUri
-import com.skyfire.piano.MainActivity
 import com.skyfire.piano.shizuku.ShellAccess
 
 /**

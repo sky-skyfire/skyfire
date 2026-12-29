@@ -213,6 +213,27 @@ class CoreLogicTest {
     }
 
     @Test
+    fun `总时长要算上最后一个音的延音`() {
+        // bpm=60 → 一拍 1000ms，VIOLIN 主音 1.8 拍；只取 timeMs 会让进度条提前到顶
+        assertEquals(3000L, Timeline.totalMs(demoSheet(), 1f, SustainMode.OFF))
+        assertEquals(4800L, Timeline.totalMs(demoSheet(), 1f, SustainMode.VIOLIN))
+        // 显式 dur 优先于延音档位
+        val explicit = demoSheet().copy(
+            notes = listOf(Note(0, 0), Note(3000, 3, durationMs = 500)),
+        )
+        assertEquals(3500L, Timeline.totalMs(explicit, 1f, SustainMode.VIOLIN))
+    }
+
+    @Test
+    fun `总时长不依赖音符顺序`() {
+        // 云端/编辑器出来的谱面可能没排序：last() 会取到中间的音，进度条表现为「突然到末尾」
+        val shuffled = demoSheet().copy(
+            notes = listOf(Note(3000, 3), Note(0, 0), Note(1000, 2)),
+        )
+        assertEquals(3000L, Timeline.totalMs(shuffled, 1f, SustainMode.OFF))
+    }
+
+    @Test
     fun `解析出的真实谱面能编译成窗口`() {
         // 两小节 16 分音符，和弦 + 单音混合
         val notes = (0 until 32).map { Note(it * 125L, it % 15) }

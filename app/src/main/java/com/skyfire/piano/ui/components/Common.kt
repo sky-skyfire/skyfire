@@ -66,7 +66,7 @@ import com.skyfire.piano.ui.kit.CouiSectionTitle
 import com.skyfire.piano.ui.kit.CouiSegmented
 import com.skyfire.piano.ui.kit.couiPageColors
 import com.itos.coui.theme.CouiTheme
-import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.SkyHaptics
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.theme.ThemeEngine
@@ -761,12 +761,12 @@ fun EmptyBlock(
  */
 @Composable
 fun ScanBlock(path: String? = null) {
-    val total = com.skyfire.piano.core.ScanProgress.total
-    val done = com.skyfire.piano.core.ScanProgress.done
+    val total = com.skyfire.piano.platform.ScanProgress.total
+    val done = com.skyfire.piano.platform.ScanProgress.done
     if (LocalSkyUiEngine.current == ThemeEngine.APPLE) {
         AppleProgress(
             text = "正在读取乐谱目录…",
-            progress = if (total > 0) com.skyfire.piano.core.ScanProgress.fraction else null,
+            progress = if (total > 0) com.skyfire.piano.platform.ScanProgress.fraction else null,
             countText = if (total > 0) "已扫描 ${fmtCount(done)} / ${fmtCount(total)}" else null,
             path = path,
         )
@@ -788,7 +788,7 @@ fun ScanBlock(path: String? = null) {
                 if (total > 0) {
                     Spacer(Modifier.height(12.dp))
                     top.yukonga.miuix.kmp.basic.LinearProgressIndicator(
-                        progress = com.skyfire.piano.core.ScanProgress.fraction,
+                        progress = com.skyfire.piano.platform.ScanProgress.fraction,
                         modifier = Modifier.fillMaxWidth(),
                         height = 4.dp,
                     )
@@ -825,7 +825,7 @@ fun ScanBlock(path: String? = null) {
         if (total > 0) {
             Spacer(Modifier.height(12.dp))
             top.yukonga.miuix.kmp.basic.LinearProgressIndicator(
-                progress = com.skyfire.piano.core.ScanProgress.fraction,
+                progress = com.skyfire.piano.platform.ScanProgress.fraction,
                 modifier = Modifier.fillMaxWidth(),
                 height = 4.dp,
             )

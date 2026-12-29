@@ -1,7 +1,7 @@
 package com.skyfire.piano.data
 
 import android.content.Context
-import com.skyfire.piano.core.Logx
+import com.skyfire.piano.platform.Logx
 import com.skysheet.convertBytes
 import java.io.File
 import java.security.MessageDigest

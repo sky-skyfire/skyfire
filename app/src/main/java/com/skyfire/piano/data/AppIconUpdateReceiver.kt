@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.UserManager
 import android.util.Log
-import com.skyfire.piano.ui.LauncherIcons
+import com.skyfire.piano.platform.LauncherIcons
 
 /**
  * App 更新后把桌面图标恢复成用户选的那一个。

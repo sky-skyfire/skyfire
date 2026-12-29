@@ -1,5 +1,8 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.theme.THEME_SYSTEM
+import com.skyfire.piano.ui.theme.THEME_DARK
+import com.skyfire.piano.ui.theme.THEME_LIGHT
 import android.content.Intent
 import android.graphics.Color as AndroidColor
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import com.skyfire.piano.ui.components.DividerLine
 import com.skyfire.piano.ui.components.GhostPill
 import com.skyfire.piano.data.Prefs
+import com.skyfire.piano.platform.LauncherIcons
 import com.skyfire.piano.ui.components.GroupCard
 import com.skyfire.piano.ui.components.PrimaryPill
 import com.skyfire.piano.ui.components.SectionHeader
@@ -62,7 +66,7 @@ import com.skyfire.piano.ui.kit.Card
 import com.skyfire.piano.ui.kit.CardDefaults
 import com.skyfire.piano.ui.kit.Slider
 import com.skyfire.piano.ui.kit.AppleButtonSecondary
-import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.Switch
 import com.skyfire.piano.ui.kit.Text
 import com.skyfire.piano.ui.kit.WindowDialog

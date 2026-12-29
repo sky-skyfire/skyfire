@@ -4,7 +4,7 @@ import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import com.skyfire.piano.MainActivity
+import com.skyfire.piano.platform.AppLaunch
 
 /**
  * 自定义图标快捷方式的入口。
@@ -29,10 +29,10 @@ class AppIconShortcutActivity : ComponentActivity() {
             if (component != null) {
                 startActivity(Intent(launcherIntent).setComponent(component))
             } else {
-                startActivity(Intent(this, MainActivity::class.java))
+                startActivity(AppLaunch.mainIntent(this))
             }
         } catch (_: Throwable) {
-            runCatching { startActivity(Intent(this, MainActivity::class.java)) }
+            runCatching { startActivity(AppLaunch.mainIntent(this)) }
         } finally {
             finish()
         }

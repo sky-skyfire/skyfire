@@ -1,5 +1,7 @@
 package com.skyfire.piano.ui.kit
 
+import com.skyfire.piano.ui.theme.LocalCouiAggressive
+import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -84,11 +86,6 @@ import top.yukonga.miuix.kmp.window.WindowDialog as MiuixWindowDialog
  * Miuix 引擎走原组件，Material 引擎走 Material 3。颜色仍然来自同一套主题，
  * 所以两种引擎混排也不会出现「Miuix 蓝按钮 + Material 紫滑杆」。
  */
-val LocalSkyUiEngine = staticCompositionLocalOf { ThemeEngine.MIUIX }
-
-/** 激进 COUI：只在 COUI 引擎下由 SkyTheme 置为 true。 */
-val LocalCouiAggressive = staticCompositionLocalOf { false }
-
 @Composable
 private fun isMaterial(): Boolean = LocalSkyUiEngine.current == ThemeEngine.MATERIAL
 

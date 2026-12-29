@@ -59,7 +59,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.android.awaitFrame
 import kotlinx.coroutines.launch
 import com.skyfire.piano.ui.kit.HorizontalDivider
-import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.appleSurface
 import com.skyfire.piano.ui.theme.LocalAppleTokens
 import com.skyfire.piano.ui.theme.ThemeEngine

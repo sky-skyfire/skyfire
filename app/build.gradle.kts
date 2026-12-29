@@ -31,8 +31,8 @@ android {
         // 只跑 Android 12（API 31）以上；target 跟进到 Android 17（API 37）
         minSdk = 31
         targetSdk = 37
-        versionCode = 155
-        versionName = "1.10.76"
+        versionCode = 156
+        versionName = "1.10.77"
         ndk {
             // 只带 arm64 采样；模拟器 x86_64 也能跑（采样是 PCM，不依赖 ABI）
             abiFilters += listOf("arm64-v8a", "x86_64")
@@ -105,6 +105,10 @@ kotlin {
 }
 
 dependencies {
+    // 纯 JVM 核心逻辑：谱面 / 键位 / 时间轴 / 编辑器编解码
+    implementation(project(":core"))
+    // 声明式云曲库引擎（纯 JVM，Android 侧只补存储/TLS/Keystore）
+    implementation(project(":cloud-engine"))
     // COUI-Kit：ColorOS 17 风格组件（第四套界面引擎）
     implementation("io.github.itoseo:coui:0.0.1-alpha24")
     // COUI 官方图标（底栏、箭头、菜单指示）

@@ -7,7 +7,6 @@ import android.os.VibratorManager
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import com.skyfire.piano.data.Prefs
 
 /**
  * 全局按键振动：走系统 Vibrator 的短促轻振，不再依赖具体控件是否带 haptic 语义。
@@ -21,6 +20,10 @@ import com.skyfire.piano.data.Prefs
  */
 object SkyHaptics {
 
+    /** 振动总开关由 App 注入（读 Prefs），kit 层不直接依赖 data 包。 */
+    @Volatile
+    var enabledProvider: (Context) -> Boolean = { true }
+
     @Volatile
     private var appContext: Context? = null
 
@@ -33,7 +36,7 @@ object SkyHaptics {
 
     fun tick() {
         val ctx = appContext ?: return
-        if (!Prefs.get(ctx).haptics) return
+        if (!enabledProvider(ctx)) return
         val v = vibrator ?: run {
             val svc = (ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager)?.defaultVibrator
             svc?.also { vibrator = it }

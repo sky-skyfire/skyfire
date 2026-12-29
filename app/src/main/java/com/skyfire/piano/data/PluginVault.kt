@@ -3,7 +3,7 @@ package com.skyfire.piano.data
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import com.skyfire.piano.core.Logx
+import com.skyfire.piano.platform.Logx
 import org.json.JSONObject
 import java.io.File
 import java.security.KeyStore

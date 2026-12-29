@@ -1,5 +1,7 @@
 package com.skyfire.piano.core.play
 
+import com.skyfire.piano.service.play.GameDetect
+import com.skyfire.piano.service.play.parseForegroundPackage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

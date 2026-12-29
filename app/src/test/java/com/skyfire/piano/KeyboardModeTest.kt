@@ -2,7 +2,7 @@ package com.skyfire.piano
 
 import com.skyfire.piano.core.keys.KeyboardMap
 import com.skyfire.piano.core.sheet.KeyRows
-import com.skyfire.piano.inject.KeyPlan
+import com.skyfire.piano.core.plan.KeyPlan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

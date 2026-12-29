@@ -1,6 +1,6 @@
 package com.skyfire.piano
 
-import com.skyfire.piano.inject.AbsPlan
+import com.skyfire.piano.core.plan.AbsPlan
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

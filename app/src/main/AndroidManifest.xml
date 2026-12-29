@@ -204,7 +204,7 @@
         </service>
 
         <service
-            android:name=".service.OverlayService"
+            android:name=".ui.overlay.OverlayService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property

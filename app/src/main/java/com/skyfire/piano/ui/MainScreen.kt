@@ -1,5 +1,6 @@
 package com.skyfire.piano.ui
 
+import com.skyfire.piano.ui.overlay.formatMs
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.scrollBy
@@ -48,7 +49,7 @@ import top.yukonga.miuix.kmp.nav.core.NavKey
 import top.yukonga.miuix.kmp.nav.core.NavDisplayEffects
 import top.yukonga.miuix.kmp.nav.core.NavDisplay
 import androidx.compose.ui.graphics.graphicsLayer
-import com.skyfire.piano.ui.Glyphs
+import com.skyfire.piano.ui.kit.Glyphs
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -64,8 +65,8 @@ import com.skyfire.piano.ui.components.DividerLine
 import com.skyfire.piano.ui.components.EmptyBlock
 import com.skyfire.piano.ui.components.GroupCard
 import com.skyfire.piano.ui.components.SectionHeader
-import com.skyfire.piano.ui.components.StatusHero
-import com.skyfire.piano.ui.kit.LocalSkyUiEngine
+import com.skyfire.piano.ui.StatusHero
+import com.skyfire.piano.ui.theme.LocalSkyUiEngine
 import com.skyfire.piano.ui.kit.CouiNavigationBar
 import com.skyfire.piano.ui.kit.CouiRow
 import com.skyfire.piano.ui.kit.CouiSearchField
@@ -81,6 +82,7 @@ import com.skyfire.piano.ui.theme.ThemeEngine
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.skyfire.piano.ui.kit.SkyHaptics
 import com.skyfire.piano.ui.kit.tapHaptic
+import androidx.compose.ui.semantics.Role
 
 @Composable
 fun MainScreen(
@@ -208,7 +210,7 @@ fun MainScreen(
                         if (target != null) {
                             if (!scrolling && page == target) navTarget = null
                         } else if (state.tab != page) {
-                            com.skyfire.piano.core.Logx.log("界面", "tab ${state.tab}→$page scrolling=$scrolling")
+                            com.skyfire.piano.platform.Logx.log("界面", "tab ${state.tab}→$page scrolling=$scrolling")
                             state.tab = page
                         }
                     }
@@ -707,7 +709,7 @@ private fun SongRow(
             Modifier
                 .size(30.dp)
                 .clip(CircleShape)
-                .tapHaptic { onFavorite() },
+                .tapHaptic(role = Role.Button, onClickLabel = if (favorite) "取消收藏" else "收藏") { onFavorite() },
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.size(16.dp)) {
@@ -719,7 +721,7 @@ private fun SongRow(
                 .size(30.dp)
                 .clip(CircleShape)
                 .background(if (apple) ink.tint else colors.primary)
-                .tapHaptic { onClick() },
+                .tapHaptic(role = Role.Button, onClickLabel = "播放") { onClick() },
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.size(12.dp)) { Glyphs.Play(if (apple) ink.onInk else colors.onPrimary) }
@@ -753,7 +755,8 @@ private fun SongRowCoui(
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(36.dp).clip(CircleShape).tapHaptic { onFavorite() },
+                    Modifier.size(36.dp).clip(CircleShape)
+                        .tapHaptic(role = Role.Button, onClickLabel = if (favorite) "取消收藏" else "收藏") { onFavorite() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.size(18.dp)) {
@@ -765,7 +768,7 @@ private fun SongRowCoui(
                         .size(32.dp)
                         .clip(CircleShape)
                         .background(scheme.accent)
-                        .tapHaptic { onClick() },
+                        .tapHaptic(role = Role.Button, onClickLabel = "播放") { onClick() },
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(Modifier.size(12.dp)) { Glyphs.Play(scheme.onAccent) }
